@@ -1,0 +1,627 @@
+% ------------------------------------------------------------------------------------
+%                       TECNICHE DI DECOMPOSIZIONE
+% ------------------------------------------------------------------------------------
+
+\chapter{Decomposizione}
+
+Introduciamo ora delle \textit{ulteriori tecniche di risoluzione} per
+problemi di ottimizzazione.
+
+Per cominciare, immaginiamo di avere un problema in cui la \textbf{matrice dei vincoli}
+assume una \textbf{struttura a blocchi} come quella mostrata 
+in figura~\ref{fig:06_01_MatriceVincoliEsempio}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[scale=1.05]
+        % --- Intestazioni colonne ---
+        \node[font=\large\bfseries, nord10] at (1.0, 4.85) {$x$};
+        \node[font=\large\bfseries, nord14] at (3.0, 4.85) {$y$};
+        \node[font=\large\bfseries, nord12] at (5.0, 4.85) {$z$};
+
+        % --- Sfondo matrice ---
+        \fill[nord6!15] (0, 0) rectangle (6, 4.5);
+
+        % --- Blocchi diagonali non nulli ---
+        \foreach \cx/\cy/\col/\letr in {0/3.0/nord10/X, 2.0/1.5/nord14/Y, 4.0/0.0/nord12/Z} {
+            \fill[\col!15] (\cx, \cy) rectangle (\cx+2.0, \cy+1.5);
+            \node[\col] at (\cx+1, \cy+0.75) {\letr};
+        }
+
+        % --- Griglia della matrice ---
+        \draw[thick, nord0] (0, 0) rectangle (6, 4.5);
+        \draw[thick, nord3] (2.0, 0) -- (2.0, 4.5);
+        \draw[thick, nord3] (4.0, 0) -- (4.0, 4.5);
+        \draw[thick, nord3] (0, 1.5) -- (6, 1.5);
+        \draw[thick, nord3] (0, 3.0) -- (6, 3.0);
+
+        % --- Elementi nulli fuori diagonale ---
+        \foreach \x/\y in {3.0/3.75, 5.0/3.75, 1.0/2.25, 5.0/2.25, 1.0/0.75, 3.0/0.75} {
+            \node[font=\Large, nord3] at (\x, \y) {$0$};
+        }
+    \end{tikzpicture}
+    \caption{Matrice dei vincoli di esempio}
+    \label{fig:06_01_MatriceVincoliEsempio}
+\end{figure}
+
+\begin{remark}
+    Notiamo che si tratta essenzialmente di \textbf{tre problemi separati}, dato che
+    \textbf{nessun vincolo coinvolge variabili provenienti da due insiemi} 
+    (tra $x,y,z$).
+\end{remark}
+
+E' intuitivo capire che l'algoritmo \textbf{branch and bound} (almeno la versione che abbiamo discusso
+noi) è \textbf{pessimo} se applicato a problemi di questo tipo. 
+Per capire meglio, consideriamo la figura~\ref{fig:06_02_BaBTerribile}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[scale=1.0]
+        % --- LIVELLO 1: Sotto-albero B&B del problema x ---
+        \filldraw[fill=nord10!15, draw=nord10, ultra thick, line join=round] 
+            (0, 5.2) -- (-2.6, 3.2) -- (2.6, 3.2) -- cycle;
+        \node[font=\Large\bfseries, nord10] at (0, 3.95) {$x$};
+
+        % Foglie lungo la base dell'albero x
+        \foreach \lx in {-2.4, -0.8, 0.8, 2.4} {
+            \filldraw[fill=white, draw=nord10, very thick] (\lx, 3.2) circle (2.5pt);
+        }
+
+        % --- LIVELLO 2: Sotto-alberi y replicati su ogni foglia di x ---
+        \foreach \lx in {-2.4, -0.8, 0.8, 2.4} {
+            \filldraw[fill=nord14!18, draw=nord14, very thick, line join=round] 
+                (\lx, 3.2) -- (\lx - 0.65, 1.7) -- (\lx + 0.65, 1.7) -- cycle;
+            \node[font=\bfseries, nord14] at (\lx, 2.2) {$y$};
+        }
+
+        % --- LIVELLO 3: Sotto-alberi z replicati sulle foglie di y ---
+        % (Mostrati esplicitamente sotto il primo sotto-albero y, come alla lavagna)
+        \foreach \zx in {-2.95, -2.40, -1.85} {
+            \filldraw[fill=white, draw=nord14, thick] (\zx, 1.7) circle (2pt);
+            \filldraw[fill=nord12!20, draw=nord12, thick, line join=round] 
+                (\zx, 1.7) -- (\zx - 0.25, 0.5) -- (\zx + 0.25, 0.5) -- cycle;
+            \node[font=\footnotesize\bfseries, nord12] at (\zx, 0.9) {$z$};
+        }
+
+        % Puntini per indicare la ripetizione sotto gli altri sotto-alberi y
+        \node[font=\large\bfseries, nord3] at (0.8, 1.1) {$\cdots$};
+
+        % --- Annotazioni laterali dei livelli ---
+        \draw[nord3, thin, dashed] (2.8, 3.2) -- (3.6, 3.2);
+        \draw[nord3, thin, dashed] (3.2, 1.7) -- (3.6, 1.7);
+        \draw[nord3, thin, dashed] (-1.5, 0.5) -- (3.6, 0.5);
+
+        \node[right, font=\footnotesize, align=left, nord0] at (3.7, 4.2) 
+            {\textcolor{nord10}{\textbf{Albero $x$}} ($n_1$ nodi)};
+        \node[right, font=\footnotesize, align=left, nord0] at (3.7, 2.45) 
+            {\textcolor{nord14}{\textbf{Alberi $y$}} ($\times n_2$ per ogni foglia di $x$)};
+        \node[right, font=\footnotesize, align=left, nord0] at (3.7, 1.1) 
+            {\textcolor{nord12}{\textbf{Alberi $z$}} ($\times n_3$ per ogni foglia di $y$)};
+    \end{tikzpicture}
+    \caption{Albero associato all'esecuzione di B\&B nel caso d'esempio}
+    \label{fig:06_02_BaBTerribile}
+\end{figure}
+
+\begin{remark}[PROBLEMA DI B\&B]
+    In pratica, per \textbf{ogni foglia} del primo problema, dobbiamo 
+    \textbf{risolvere ciascuno degli altri problemi}.
+
+    Di conseguenza, il \textbf{numero di nodi} diventa (\textit{stima molto approssimativa}):
+    \[
+        O(n_{1}\cdot n_{2}\cdot n_{3})
+    \] 
+    Dove $n_i$ è il \textit{numero di nodi} associato all'esecuzione di \textit{B\&B}
+    sul problema $i$ (dove $i$ si riferisce a $x,y,z$).
+    Tuttavia è semplice capire che in realtà ce ne \textbf{basterebbero}:
+    \[
+        O(n_{1}+n_{2}+n_{3})
+    \] 
+\end{remark}
+
+In poche parole, l'\textbf{algoritmo} è \textbf{inefficiente} perchè
+\textbf{non tiene conto della possibile \textit{decomposizione}} del problema
+in \textit{"sottoproblemi"}.
+
+\begin{warn}
+    In realtà, tutti gli algoritmi moderni sono \textit{perfettamente in grado}
+    di accorgersi della \textit{decomposizione}. 
+\end{warn}
+
+Chiaramente, quello visto sopra era un \textit{esempio banale} in cui bastava 
+considerare \textit{tre sottoproblemi distinti}, \textit{risolverli singolarmente},
+e poi \textit{unire le soluzioni}.
+
+Ora complichiamo leggermente la questione supponendo che i 
+\textbf{problemi non siano \textit{del tutto indipendenti}}, e che quindi vi
+siano delle \textbf{\textit{"sovrapposizioni"}} tra gli \textbf{insiemi delle variabili}
+all'interno della matrice dei vincoli, come mostrato in 
+figura~\ref{fig:06_03_VincoliNonIndipendenti}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[scale=1.05]
+        % --- Intestazioni colonne (gruppi di variabili) ---
+        \node[font=\large\bfseries, nord10] at (1.0, 4.85) { $x$ };
+        \node[font=\large\bfseries, nord14] at (3.0, 4.85) { $y$ };
+        \node[font=\large\bfseries, nord12] at (5.0, 4.85) { $z$ };
+
+        % --- Sfondo matrice ---
+        \fill[nord6!15] (0, -1.1) rectangle (6, 4.5);
+
+        % --- Blocchi diagonali non nulli ---
+        \foreach \cx/\cy/\col/\letr in {0/3.0/nord10/X, 2.0/1.5/nord14/Y, 4.0/0.0/nord12/Z} {
+            \fill[\col!15] (\cx, \cy) rectangle (\cx+2.0, \cy+1.5);
+            \node[\col] at (\cx+1, \cy+0.75) {\letr};
+        }
+
+        % --- Blocco inferiore condiviso (vincoli su X, Y, Z) ---
+        \fill[nord11!15] (0, -1.1) rectangle (6, 0.0);
+        \node[nord11] at (3.0, -0.55) { X, Y, Z };
+
+        % --- Griglia della matrice ---
+        \draw[thick, nord0] (0, -1.1) rectangle (6, 4.5);
+        \draw[thick, nord3] (2.0, 0.0) -- (2.0, 4.5);
+        \draw[thick, nord3] (4.0, 0.0) -- (4.0, 4.5);
+        \draw[thick, nord3] (0, 0.0) -- (6, 0.0);
+        \draw[thick, nord3] (0, 1.5) -- (6, 1.5);
+        \draw[thick, nord3] (0, 3.0) -- (6, 3.0);
+
+        % --- Elementi nulli fuori diagonale ---
+        \foreach \x/\y in {3.0/3.75, 5.0/3.75, 1.0/2.25, 5.0/2.25, 1.0/0.75, 3.0/0.75} {
+            \node[font=\Large, nord3] at (\x, \y) { 0 };
+        }
+    \end{tikzpicture}
+    \caption{Vincoli non del tutto indipendenti}
+    \label{fig:06_03_VincoliNonIndipendenti}
+\end{figure}
+
+In casi del genere, chiaramente, dovremmo ricorrere a \textbf{metodi più sofisticati}.
+Di seguito, vedremo alcuni esempi di \textbf{tecniche di decomposizione} da
+applicare a problemi di questo tipo.
+
+\section{Decomposizione di Benders}
+
+La prima tecnica che introduciamo è la \textbf{decomposizione di Benders}, che
+risulta particolarmente efficace quando la matrice dei vincoli assume una
+forma come quella in figura~\ref{fig:06_04_BendersMatrice}, ovvero quando 
+\textbf{una o più variabili sono comuni a tutti i vincoli}, mentre le altre sono 
+\textit{"presenti in blocchi"}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[scale=0.90]
+        % --- Intestazioni colonne (variabili complicanti x e blocchi y_i) ---
+        \node[font=\large\bfseries, nord11] at (-0.7, 4.85) {$x$};
+        \node[font=\large\bfseries, nord10] at (1.0, 4.85) {$y_1$};
+        \node[font=\large\bfseries, nord14] at (3.0, 4.85) {$y_2$};
+        \node[font=\large\bfseries, nord12] at (5.0, 4.85) {$y_3$};
+
+        % --- Sfondo matrice ---
+        \fill[nord6!15] (-1.4, 0.0) rectangle (6.0, 4.5);
+
+        % --- Blocco verticale condiviso (variabili complicanti x) ---
+        \fill[nord11!15] (-1.4, 0.0) rectangle (0.0, 4.5);
+        \node[nord11] at (-0.7, 2.25) { X };
+
+        % --- Blocchi diagonali non nulli ---
+        \foreach \cx/\cy/\col/\letr in {0/3.0/nord10/Y_1, 2.0/1.5/nord14/Y_2, 4.0/0.0/nord12/Y_3} {
+            \fill[\col!15] (\cx, \cy) rectangle (\cx+2.0, \cy+1.5);
+            \node[\col] at (\cx+1, \cy+0.75) {$\letr$};
+        }
+
+        % --- Griglia della matrice ---
+        \draw[thick, nord0] (-1.4, 0.0) rectangle (6.0, 4.5);
+        \draw[thick, nord3] (0.0, 0.0) -- (0.0, 4.5);
+        \draw[thick, nord3] (2.0, 0.0) -- (2.0, 4.5);
+        \draw[thick, nord3] (4.0, 0.0) -- (4.0, 4.5);
+        \draw[thick, nord3] (0.0, 1.5) -- (6.0, 1.5);
+        \draw[thick, nord3] (0.0, 3.0) -- (6.0, 3.0);
+
+        % --- Elementi nulli fuori diagonale ---
+        \foreach \x/\y in {3.0/3.75, 5.0/3.75, 1.0/2.25, 5.0/2.25, 1.0/0.75, 3.0/0.75} {
+            \node[font=\Large, nord3] at (\x, \y) { 0 };
+        }
+    \end{tikzpicture}
+    \caption{Vincoli con variabili comuni}
+    \label{fig:06_04_BendersMatrice}
+\end{figure}
+
+\subsection{Stochastic Programming}
+
+Prima di illustare la tecnica, vediamo una \textbf{tipica situazione}
+in cui questa viene \textbf{applicata} per comprenderne l'utilità.
+
+\begin{remark}[INCERTEZZA SUI DATI]
+    Nel mondo reale, spesso \textbf{\textit{non} siamo} perfettamente \textbf{sicuri}
+    della \textbf{veridicità dei dati}. 
+\end{remark}
+
+Infatti svariati problemi hanno a che fare con una intrinseca \textbf{incertezza sui dati}: 
+pensiamo per esempio alla \textbf{\textit{portfolio optimization}} in ambito finanziario.
+
+Esistono due paradigmi per affrontare tali problemi:
+\begin{enumerate}
+    \item \textbf{Robust optimizazion}: consiste nel determinare delle \textit{soluzioni ammissibili}
+        che \textit{rimagano tali anche alla luce dell'incertezza sui dati}, alla condizione
+        che \textit{rimangano vere le assunzioni fatte in partenza} (e.g. distribuzioni 
+        statistiche dei dati).
+    \item \textbf{Metodi stocastici}: sono metodi \textit{alternativi} alla \textit{robust optimization},
+        che permettono di \textbf{ottenere modelli \textit{"meno rigidi"}} dei problemi
+        da risolvere.
+\end{enumerate}
+
+La \textbf{decomposizione di Benders} è particolarmente utile per risolvere problemi
+usando il secondo paradigma. Per capire meglio, consideriamo una 
+\textbf{tipica funzione obiettivo} di questi problemi:
+\[
+    \text{min } c^\top x + \mathbb{E}_{\omega}[d_{\omega}^\top y_{\omega}]
+\]
+Dove:
+\begin{itemize}
+    \item Le varibili $x$ sono chiamate \textbf{decisioni di primo livello}, e sono 
+        \textit{comuni a tutti gli scenari}.
+    \item Il vettore $c$ indica i \textit{costi unitari} associati alle
+        variabili $x$.
+    \item Le variabili $y$ sono chiamate \textbf{variabili di ricorso}, e
+        \textit{dipendono da quale scenario si manifesta}.
+    \item Il vettore $d$ indica i \textit{costi unitari} associati alle
+        variabili $y$.
+    \item I pedici $\omega$ si riferiscono agli \textbf{eventi} (possibili scenari), e 
+        \textit{modellano l'incertezza} nei dati (che variano in base allo scenario).
+\end{itemize}
+
+Discutiamo ora la \textbf{componente stocastica} della funzione obiettivo e vediamo
+come possiamo semplificarla per renderne più facile la trattazione:
+
+\begin{remark}[DISCRETIZZAZIONE DELLA COMPONENTE STOCASTICA]
+    La funzione obiettivo tiene conto dell'\textbf{aspettazione del \textit{costo di ricorso}}
+    sui \textit{possibili scenari} $\omega\in \Omega$.
+    Avremmo quindi:
+    \[
+        \mathbb{E}_{\omega}[d_{\omega}^\top y_{\omega}] = 
+        \int_{\Omega} d_{\omega}^\top y_{\omega} d \mathbb{P}(\omega)
+    \] 
+    Per \textbf{semplicità}, possiamo \textbf{approssimare lo spazio degli scenari} con
+    un \textbf{insieme discreto finito} $S=\{1,\ldots ,|S|\}$, per cui
+    l'aspettazione assume la seguente forma:
+    \[
+        \mathbb{E}_{\omega}[d_{\omega}^\top y_{\omega}] \approx
+        \sum_{i=1}^{|S|} p_i d_i^\top y_i
+    \] 
+    (E \textit{rinominiamo} $d_i^\top \coloneqq p_i d_i^\top$ per comodità).
+\end{remark}
+
+Con questa discretizzazione, otteniamo la seguente formulazione del problema:
+\[
+    \begin{cases}
+        \displaystyle\text{min } c^\top x + \sum_{i=1}^{|S|} d_i^\top y_i \\
+        Tx + Q_i y_i \ge r_i & \forall i = 1,\ldots , |S|
+    \end{cases}
+\]
+Notiamo subito che un problema così descritto presenta una matrice dei vincoli 
+proprio come quella che avevamo visto in figura~\ref{fig:06_04_BendersMatrice}. 
+
+Detto ciò, chiariamo meglio i \textit{ruoli} delle \textit{variabili di primo livello}
+e delle \textit{variabili di ricorso}: le variabili di primo livello $x$ devono essere 
+\textbf{scelte \textit{"qui ed ora"}}, \textbf{prima di sapere quale scenario} $i \in S$ 
+si manifesterà effettivamente. 
+
+Di conseguenza, una volta osservata la realizzazione dello scenario $i$, la 
+\textbf{sola decisione} $x$ potrebbe \textbf{non essere sufficiente} a 
+\textbf{soddisfare i vincoli} specifici di quello scenario; cioè potrebbe accadere: 
+\[
+    Tx \not\ge r_i
+\]
+
+\begin{remark}[RECUPERARE L'AMMISSIBILITA']
+    I vincoli della forma:
+    \[
+        Tx + Q_i y_i \ge r_i \qquad \forall i = 1, \ldots, |S|
+    \]
+    servono quindi per \textbf{\textit{recuperare l'ammissibilità}}: 
+    le variabili $y_i$ rappresentano le \textbf{azioni correttive} 
+    (\textit{di ricorso} appunto) che, attraverso la matrice $Q_i$, permettono di 
+    \textbf{riportare il sistema entro i vincoli} nello scenario $i$, 
+    pagando però una \textit{penalità} $d_i^\top y_i$ nella funzione obiettivo.
+\end{remark}
+
+\subsection{Problemi master e slave}
+
+Ora che abbiamo dato una panoramica sui \textit{casi di applicazione} e introdotto
+le \textbf{tipologie di variabili} in gioco, possiamo procedere con 
+l'\textbf{idea alla base} della \textbf{decomposizione di Benders}.
+
+In particolare, consideriamo un \textit{caso facile}, in cui la matrice dei vincoli 
+presenta \textbf{un blocco solo}, schematizzato quindi come in 
+figura~\ref{fig:06_05_SchematizzazioneEsempioSingoloBlocco}.
+La formulazione del problema è invece la seguente:
+\[
+    \begin{cases}
+        \text{min } c^\top x + d^\top y \\ 
+        Ax \ge b \\ 
+        Tx + Qy \ge r \\ 
+        y \ge 0 \\ 
+        x \in \mathbb{N}^n
+    \end{cases}
+\]
+
+\begin{warn}
+    E' \textbf{necessario} che le \textbf{variabili di ricorso siano continue}.
+    Questo perchè l'algoritmo funziona solo se \textit{una volta fissato} $x$, il
+    \textit{problema nelle sole variabili} $y$ è un \textbf{problema PL}
+    (infatti vedremo di seguito che faremo ricorso alla \textbf{dualità}).
+\end{warn}
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[scale=0.90]
+        % --- Intestazioni colonne (gruppi di variabili) ---
+        \node[font=\large\bfseries, nord11] at (1.0, 3.35) { x };
+        \node[font=\large\bfseries, nord10] at (3.0, 3.35) { y };
+
+        % --- Sfondo matrice ---
+        \fill[nord6!15] (0, 0) rectangle (4.0, 3.0);
+
+        % --- Blocchi non nulli ---
+        % Blocco A (vincoli solo su x: Ax >= b)
+        \fill[nord11!15] (0, 1.5) rectangle (2.0, 3.0);
+        \node[nord11] at (1.0, 2.25) { A };
+
+        % Blocco T (parte su x dei vincoli misti: Tx + Qy >= r)
+        \fill[nord11!15] (0, 0.0) rectangle (2.0, 1.5);
+        \node[nord11] at (1.0, 0.75) { T };
+
+        % Blocco Q (parte su y dei vincoli misti: Tx + Qy >= r)
+        \fill[nord10!15] (2.0, 0.0) rectangle (4.0, 1.5);
+        \node[nord10] at (3.0, 0.75) { Q };
+
+        % --- Elemento nullo (in alto a destra) ---
+        \node[font=\Large, nord3] at (3.0, 2.25) { 0 };
+
+        % --- Griglia della matrice ---
+        \draw[thick, nord0] (0, 0) rectangle (4.0, 3.0);
+        \draw[thick, nord3] (2.0, 0.0) -- (2.0, 3.0);
+        \draw[thick, nord3] (0.0, 1.5) -- (4.0, 1.5);
+    \end{tikzpicture}
+    \caption{Esempio a singolo blocco}
+    \label{fig:06_05_SchematizzazioneEsempioSingoloBlocco}
+\end{figure}
+
+Vogliamo \textbf{minimizzare} $c^\top x + \phi(x)$, dove $\phi(x)$ è il 
+\textbf{costo minimo delle variabili} $y$ una volta scelto $x$:
+\[
+    \phi(x) = \text{min } \{d^\top y \;|\; Qy \ge r - Tx \;,\; y\ge 0 \}
+\]
+Intuitivamente, è chiaro anche che \textbf{non conosciamo in anticipo} la forma esplicita
+della funzione $\phi(x)$.
+
+Per \textit{"aggirare"} questo ostacolo, \textbf{sostituiamo} l'intero contributo 
+$\phi(x)$ con una \textbf{variabile scalare} $\eta$.
+Otteniamo così il \textbf{problema master}:
+
+\begin{definition}[PROBLEMA MASTER]
+    \[
+        \begin{cases}
+            \text{min } c^\top x + \eta \\ 
+            Ax \ge b \\ 
+            \eta \ge \underline{u}
+        \end{cases}
+    \]
+\end{definition}
+
+Tale forma è un \textbf{rilassamento del problema} di partenza, che 
+possiamo quindi risolvere \textbf{all'ottimo} per ottenere una soluzione:
+\[
+    (x^*, \eta^* )
+\]
+
+\begin{remark}[INTERPRETAZIONE]
+    La coppia fornita dalla risoluzione del rilassamento è composta da:
+    \begin{itemize}
+        \item $x^*$: \textbf{soluzione parziale}, che fissa solo le 
+            variabili di primo livello.
+        \item $\eta^*$: una \textbf{stima ottimistica} che il master fa su
+            \textit{quanto costerà completare} $x^*$ scegliendo
+            opportunamente le variabili $y$.
+    \end{itemize}
+\end{remark}
+
+Avendo \textbf{risolto un rilassamento}, \textbf{\textit{non} è detto che la soluzione sia accettabile}.
+Distinguiamo tre casi:
+\begin{enumerate}
+    \item La soluzione $x^*$ è \textbf{completabile} al costo $\eta^*$ 
+        (quindi $\phi(x^*) = \eta^*$), e, in particolare, è \textbf{anche ottima} .
+    \item La soluzione $x^*$ è \textbf{completabile}, ma \textbf{\textit{non al costo previsto}}
+        dal master (ovvero $\phi(x^*)>\eta^*$).
+    \item La soluzione $x^*$ \textbf{\textit{non è completabile}} (il sistema
+        $Qy \ge r -Tx^*$ è \textit{impossibile}).
+\end{enumerate}
+
+Se ci troviamo nei \textbf{casi 2 e 3}, che rappresentano dei \textbf{fallimenti}, 
+allora dobbiamo \textbf{aggiungere dei vincoli \textit{correttivi}} al 
+\textbf{problema master}, detti \textbf{tagli di Benders} (\textit{Benders cuts}):
+\[
+    \begin{cases}
+        \text{min } c^\top x + \eta \\ 
+        Ax \ge b \\ 
+        \text{Benders cuts} \\ 
+        \eta \ge \underline{u}
+    \end{cases}
+\]
+
+Chiaramente, questi tagli \textit{non sono arbitrari}. Devono infatti:
+\begin{itemize}
+    \item Correggere \textit{al rialzo} la \textit{stima} di $\eta$ nel
+        \textit{caso 2} (\textit{optimality cut}).
+    \item \textit{Vietare} il valore di $x^*$ nel \textit{caso 3}
+        (\textit{feasibility cut}).
+\end{itemize}
+
+Prima di ottenere questi tagli, dobbiamo innanzitutto \textit{capire in quale caso ci troviamo}.
+Per farlo, dobbiamo considerare il \textbf{problema slave} (che funge da 
+\textit{solution checker} per il master):
+
+\begin{definition}[PROBLEMA SLAVE]
+    \textbf{Fissiamo} le \textbf{variabili di primo livello} al valore
+    \textbf{restituito dal master}:
+    \[
+        \begin{cases}
+            \text{min } d^\top y \\ 
+            Qy \ge r - Tx^* \\ 
+            y \ge 0
+        \end{cases}
+    \]
+\end{definition}
+
+Lo \textbf{slave} ed il \textbf{suo duale} ci permettono sia di 
+\textbf{capire in quale caso ci troviamo}, sia di \textbf{ottenere i tagli di Benders}.
+Per capire meglio, chiamiamo $y^*$ la \textbf{soluzione dello slave} 
+(e $z^*\coloneqq d^\top y^*$) e distinguiamo fra i casi seguenti:
+\begin{enumerate}
+    \item $z^* = \eta^*$: ci troviamo nel \textit{caso 1 di prima}, e quindi 
+        $(x^*, y^*)$ è \textbf{soluzione ottima}.
+    \item $\eta^* < z^* < +\infty$: ci troviamo nel \textit{caso 2 di prima} (soluzione
+        completabile ad un costo superiore del previsto). Il \textbf{duale} avrà
+        allora \textbf{ottimo finito}.
+    \item $z^* = +\infty$: ci troviamo nel \textit{caso 3 di prima}, ovvero quello in cui $x^*$
+        \textbf{non è completabile}. Allora il problema è \textbf{impossibile} e
+        il \textbf{duale è illimitato}.
+\end{enumerate}
+
+\subsection{Tagli di Benders}
+
+Vediamo adesso come sfruttare le proprietà del duale per ottenere i
+\textbf{tagli di Benders}.
+Per prima cosa, associando un vettore di variabili duali $\pi \ge 0$ ai vincoli 
+$Qy \ge r - Tx^*$ del problema \textit{slave}, scriviamo il \textbf{problema duale dello slave}:
+\[
+     \max \left\{ \pi^\top (r - Tx^*) \;\middle|\; \pi^\top Q \le d^\top, \; \pi \ge 0 \right\}
+\]
+
+Il caso 1 è chiaramente un \textit{caso banale}: se si verifica, \textbf{il problema è risolto}.
+Analizziamo quindi gli altri due, partendo con il \textbf{caso 2}:
+
+\begin{theorem}
+    Se $\eta^* < z^* < +\infty$, allora:
+    \[
+        \exists \, \pi \ge 0 \text{ t.c.} \quad
+        \begin{aligned}
+            &\text{a) } \eta + \pi^\top Tx \ge \pi^\top r \text{ è valido} \\
+            &\text{b) } \eta^* + \pi^\top Tx^* < \pi^\top r
+        \end{aligned}
+    \]
+\end{theorem}
+
+\begin{proof}
+    Poiché il problema primale \textit{slave} ha ottimo finito $z^*$, per il \textbf{teorema 
+    della dualità forte} anche il duale ammette una soluzione ottima $\pi \ge 0$ 
+    con lo stesso valore obiettivo:
+    \[
+        \pi^\top (r - Tx^*) = z^* \qquad \text{e} \qquad \pi^\top Q \le d^\top
+    \]
+    \begin{itemize}
+        \item \textbf{Dimostrazione di b):} dall'ipotesi $z^* > \eta^*$ segue immediatamente 
+            che $\pi^\top (r - Tx^*) > \eta^*$. Riordinando i termini otteniamo:
+            \[
+                \eta^* + \pi^\top Tx^* < \pi^\top r
+            \]
+            Il taglio viola dunque la coppia corrente $(x^*, \eta^*)$ escludendola dal master.
+
+        \item \textbf{Dimostrazione di a):} consideriamo una qualunque soluzione ammissibile 
+            $(x, y)$ del problema originale (che soddisfa quindi $Tx + Qy \ge r$ e $y \ge 0$) 
+            e una variabile $\eta$ che sovrastimi il costo di ricorso ($\eta \ge d^\top y$). 
+            Moltiplicando il vincolo $Tx + Qy \ge r$ per $\pi^\top \ge 0$ e sommando la 
+            disuguaglianza $\eta \ge d^\top y$, otteniamo:
+            \[
+                \eta + \pi^\top Tx + \pi^\top Qy \ge d^\top y + \pi^\top r
+            \]
+            Portando $d^\top y$ al primo membro e raccogliendo $y$, la relazione diventa:
+            \[
+                \eta + \pi^\top Tx + \underbrace{(\pi^\top Q - d^\top) y}_{\le 0} \ge \pi^\top r
+            \]
+            Poiché $\pi$ è ammissibile per il duale ($\pi^\top Q - d^\top \le 0^\top$) e $y \ge 0$, 
+            la quantità $(\pi^\top Q - d^\top)y$ è \textbf{non positiva}. Trascurando tale termine 
+            al primo membro, la disuguaglianza resta a maggior ragione verificata:
+            \[
+                \eta + \pi^\top Tx \ge \pi^\top r
+            \]
+    \end{itemize}
+\end{proof}
+
+Concludiamo con il \textbf{caso 3}:
+
+\begin{theorem}
+    Se $z^* = +\infty$, allora esiste un vettore $\pi \ge 0$ tale che:
+    \[
+        \exists \, \pi \ge 0 \text{ t.c.} \quad
+        \begin{aligned}
+            &\text{a) } \pi^\top Tx \ge \pi^\top r \text{ è valido} \\
+            &\text{b) } \pi^\top Tx^* < \pi^\top r
+        \end{aligned}
+    \]
+\end{theorem}
+
+\begin{proof}
+    Consideriamo nuovamente il problema duale. Per i teoremi della dualità nella 
+    Programmazione Lineare, se il primale \textit{slave} è impossibile ($z^* = +\infty$), 
+    allora il duale risulta \textbf{illimitato} superiormente \textit{(escludendo il caso 
+        degenere in cui $\mathcal{D} = \emptyset$, visto che $\pi = \underline{0}$ è 
+    soluzione ammissibile banale)}, e quindi il suo cono di recessione contiene 
+    un \textbf{raggio estremo} $\pi \ge 0$ lungo il quale l'
+    \textit{obiettivo cresce indefinitamente}, 
+    ovvero tale che:
+    \[
+        \pi^\top Q \le 0^\top \qquad \text{e} \qquad \pi^\top (r - Tx^*) > 0
+    \]
+    \begin{itemize}
+        \item \textbf{Dimostrazione di b):} riscrivendo la seconda condizione del raggio 
+            otteniamo direttamente $\pi^\top r - \pi^\top Tx^* > 0$, cioè:
+            \[
+                \pi^\top Tx^* < \pi^\top r
+            \]
+            Il taglio esclude quindi la soluzione inammissibile $x^*$.
+
+        \item \textbf{Dimostrazione di a):} consideriamo una qualunque soluzione ammissibile 
+            $(x, y)$ del problema di partenza (per cui $Tx + Qy \ge r$ e $y \ge 0$) e 
+            aggreghiamo i vincoli moltiplicando entrambi i membri per il raggio $\pi^\top \ge 0$:
+            \[
+                \pi^\top Tx + \underbrace{\pi^\top Qy}_{\le 0} \ge \pi^\top r
+            \]
+            Dato che $\pi^\top Q \le 0^\top$ e $y \ge 0$, il prodotto scalare $\pi^\top Qy$ è 
+            necessariamente non positivo; eliminandolo dal primo membro otteniamo quindi:
+            \[
+                \pi^\top Tx \ge \pi^\top r
+            \]
+    \end{itemize}
+\end{proof}
+
+\subsection{Algoritmo di Benders}
+
+Alla luce di quanto detto sopra, possiamo riassumere le informazioni e
+concludere che l'\textbf{algoritmo di Benders} deve effettuare i 
+seguenti passaggi:
+
+\begin{definition}[ALGORITMO DI BENDERS]
+    L'algoritmo deve:
+    \begin{enumerate}
+        \item Risolvere il \textbf{problema master} corrente ottenendo $(x^*, \eta^*)$ 
+            (\textit{lower bound} $LB = c^\top x^* + \eta^*$).
+        \item Fissare $x = x^*$ e risolvere lo \textbf{slave} per ottenere $z^*$:
+            \begin{enumerate}
+                \item Se $z^* = \eta^*$, la coppia $(x^*, y^*)$ è \textbf{ottima} e 
+                    l'algoritmo \textbf{termina}.
+                \item Se $\eta^* < z^* < +\infty$, \textbf{risolvere il duale} per ottenere $\pi$
+                    e aggiungere al master l'\textbf{optimality cut}:
+                    \[
+                        \eta + \pi^\top Tx \ge \pi^\top r
+                    \]
+                    (ed aggiornare eventualmente l'\textit{upper bound} $UB = c^\top x^* + z^*$).
+                \item Se $z^* = +\infty$, \textbf{risolvere il duale} per ottenere $\pi$
+                    e aggiungere al master il \textbf{feasibility cut}:
+                    \[
+                        \pi^\top Tx \ge \pi^\top r
+                    \]
+            \end{enumerate}
+        \item \textbf{Ripetere} dal passo 1 finché $UB - LB = \le \varepsilon$ (entro una tolleranza prefissata).
+    \end{enumerate}
+\end{definition}
