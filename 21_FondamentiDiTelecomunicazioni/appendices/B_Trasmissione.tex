@@ -723,3 +723,248 @@ di decisione, che mostriamo in figura~\ref{fig:B_07_EsempioMD_ConfiniRegioni}.
     \caption{Determinazione dei confini tra le regioni di decisione}
     \label{fig:B_07_EsempioMD_ConfiniRegioni}
 \end{figure}
+
+\section{Probabilità di errore con base unidimensionale}
+\label{sec:B_4_BaseUnidimensionale}
+
+Consideriamo la \textit{trasmissione di bit} con i seguenti dati:
+\begin{itemize}
+    \item \textbf{Bit-rate} $R_b = 2 \text{ Mbit}/s$
+    \item \textbf{Ampiezza} dei segnali $A = 4 \text{ V}$
+    \item \textbf{Varianza} del \textbf{rumore} $\sigma^2 = 10^{-7} \text{ V}^2\cdot \text{s}$
+\end{itemize}
+
+E supponiamo che i dati siano trasmessi usando le seguenti forme d'onda:
+\[
+    \begin{aligned}
+        s_{1}(t) = 0 & & s_{2}(t) = h(t) & &
+        s_{3}(t) = 2h(t) & & s_{4}(t) = 10h(t)
+    \end{aligned}
+\]
+Dove $h(t)$ è:
+\[
+    h(t) = \begin{cases}
+        A \left( \frac{t}{T} \right)^2 & 0 < t < T \\ 
+        0 & \text{altrimenti}
+    \end{cases}
+\]
+
+\begin{exa}
+    Vogliamo:
+    \begin{itemize}
+        \item Determinare le \textbf{regioni di decisione} del ricevitore MD.
+        \item Calcolare \textbf{upper e lower bound} per la \textbf{probabilità di errore}
+            del ricevitore.
+        \item Provare a \textbf{calcolare} in maniera \textbf{esatta}
+            la \textbf{probabilità di errore}.
+    \end{itemize}
+\end{exa}
+
+\paragraph{Scelta della base e costellazione}
+Chiaramente, \textbf{tutti i segnali sono linearmente dipendenti}, in quanto sono 
+\textit{tutti proporzionali} al segnale $h(t)$. Possiamo quindi scegliere
+$h(t)$ \textbf{normalizzato} come \textbf{unico elemento della base ortonormale}.
+Calcoliamone allora l'energia:
+\[
+    E_h = \int_{-\infty}^{+\infty} |h(t)| dt = \frac{A^2}{T^4} \int_0^{T} t^4 dt = 
+    \frac{A^2}{T^4} \frac{T^5}{5} = \frac{A^2 T}{5}
+\]
+
+E la nostra base sarà quindi:
+\[
+    \mathcal{B} = \{\phi_{1}(t)\} = \left\{ \frac{h(t)}{\sqrt{E_h}} \right\}
+\]
+
+Con:
+\[
+    \phi_{1}(t) = \begin{cases}
+        \sqrt{\frac{5}{T}} \left( \frac{t}{T} \right)^2 & 0 < t < T \\ 
+        0 & \text{altrimenti}
+    \end{cases}
+\]
+
+Le \textbf{rappresentazioni vettoriali} dei segnali risultano pertanto essere:
+\[
+    \begin{aligned}
+        \mathbf{s}_1 &= \begin{bmatrix} 0 \end{bmatrix} \\
+        \mathbf{s}_2 &= \begin{bmatrix} A \sqrt{\frac{T}{5}} \end{bmatrix}
+            = \begin{bmatrix} \sqrt{E_h}  \end{bmatrix} \\
+        \mathbf{s}_3 &= \begin{bmatrix} 2A \sqrt{\frac{T}{5}} \end{bmatrix} 
+            = \begin{bmatrix} 2\sqrt{E_h} \end{bmatrix}  \\
+        \mathbf{s}_4 &= \begin{bmatrix} 10A \sqrt{\frac{T}{5}} \end{bmatrix}
+            = \begin{bmatrix} 10\sqrt{E_h} \end{bmatrix} 
+    \end{aligned}
+\]
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        thick,
+        >=Stealth,
+        % Stile per i punti della costellazione
+        signal/.style={circle, fill=nord0, inner sep=2.5pt}
+        ]
+
+        % Asse orizzontale (unico asse della base)
+        \draw[->] (-1, 0) -- (11.5, 0) node[right] {\(\phi_1\)};
+
+        % Punti
+        \node[signal] (s1) at (0, 0) {};
+        \node[signal] (s2) at (1, 0) {};
+        \node[signal] (s3) at (2, 0) {};
+        \node[signal] (s4) at (10, 0) {};
+
+        % Etichette dei simboli
+        \node[below=0.2cm] at (s1) {\(\mathbf{s}_1 = [0]\)};
+        \node[above=0.2cm] at (s2) {\(\mathbf{s}_2 = [\sqrt{E_h}]\)};
+        \node[below=0.2cm] at (s3) {\(\mathbf{s}_3 = [2\sqrt{E_h}]\)};
+        \node[below=0.2cm] at (s4) {\(\mathbf{s}_4 = [10\sqrt{E_h}]\)};
+    \end{tikzpicture}
+    \caption{Costellazione unidimensionale associata all'esempio}
+\end{figure}
+
+Le \textbf{regioni di decisione} sono \textit{particolarmente facili da ottenere}:
+i confini sono dati dai \textit{punti medi} dei \textit{segmenti} che 
+uniscono \textit{punti adiacenti della costellazione}.
+Queste regioni sono mostrate in figura~\ref{fig:B:_09_RegioniDecisioneUnidimensionale}:
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        thick,
+        >=Stealth,
+        signal/.style={circle, fill=nord0, inner sep=2.5pt}
+        ]
+
+        % --- Regioni di Decisione (sfondo) ---
+        % I confini sono i punti medi: 0.5, 1.5, 6
+        \fill[nord10, opacity=0.15] (-1, -0.8) rectangle (0.5, 0.8);  % R1
+        \fill[nord14, opacity=0.15] (0.5, -0.8) rectangle (1.5, 0.8); % R2
+        \fill[nord15, opacity=0.15] (1.5, -0.8) rectangle (6, 0.8);   % R3
+        \fill[nord11, opacity=0.15] (6, -0.8) rectangle (11.5, 0.8);  % R4
+
+        % Asse orizzontale
+        \draw[->] (-1, 0) -- (11.5, 0) node[right] {\(\phi_1\)};
+
+        % Confini di decisione (linee verticali tratteggiate)
+        \draw[dashed, ultra thick, nord3] (0.5, -0.8) -- (0.5, 0.8);
+        \draw[dashed, ultra thick, nord3] (1.5, -0.8) -- (1.5, 0.8);
+        \draw[dashed, ultra thick, nord3] (6, -0.8) -- (6, 0.8);
+
+        % Punti
+        \node[signal] (s1) at (0, 0) {};
+        \node[signal] (s2) at (1, 0) {};
+        \node[signal] (s3) at (2, 0) {};
+        \node[signal] (s4) at (10, 0) {};
+
+        % Etichette dei simboli
+        \node[above=0.1cm, font=\small] at (s1) {\(\mathbf{s}_1\)};
+        \node[above=0.1cm, font=\small] at (s2) {\(\mathbf{s}_2\)};
+        \node[above=0.1cm, font=\small] at (s3) {\(\mathbf{s}_3\)};
+        \node[above=0.1cm, font=\small] at (s4) {\(\mathbf{s}_4\)};
+
+        % Etichette delle regioni
+        \node[font=\bfseries, text=nord10] at (-0.25, 1.2) {\(R_1\)};
+        \node[font=\bfseries, text=nord14] at (1, 1.2) {\(R_2\)};
+        \node[font=\bfseries, text=nord15] at (3.75, 1.2) {\(R_3\)};
+        \node[font=\bfseries, text=nord11] at (8.75, 1.2) {\(R_4\)};
+
+        % Annotazioni dei confini
+        \node[below, font=\scriptsize, text=nord3] at (0.5, -0.8) {\(0.5\sqrt{E_h}\)};
+        \node[below, font=\scriptsize, text=nord3] at (1.5, -0.8) {\(1.5\sqrt{E_h}\)};
+        \node[below, font=\scriptsize, text=nord3] at (6, -0.8) {\(6\sqrt{E_h}\)};
+    \end{tikzpicture}
+    \caption{Regioni di decisione associate all'esempio}
+    \label{fig:B:_09_RegioniDecisioneUnidimensionale}
+\end{figure}
+
+\paragraph{Probabilità di errore}
+Passiamo ora al calcolo della probabilità di errore. Per prima cosa, calcoliamo il
+\textbf{periodo di simbolo} $T$:
+\[
+    T = T_b\cdot \log_{2}M = \frac{\log_{2} M}{R_b} = 10^{-6} \text{ s}
+\]
+
+E abbiamo inoltre:
+\[
+    \sigma = \sqrt{\sigma^2} \approx 3.16\cdot 10^{-4} 
+\]
+
+Ora notiamo che la \textbf{distanza minima} risulta essere:
+\[
+    \begin{aligned}
+        d_{min} &= d_{s_{1}s_{2}} = d_{s_{2}s_{3}} = \sqrt{E_h} \\ 
+                &= \sqrt{\frac{A^2 T}{5}} \approx 1.79\cdot 10^{-3}
+    \end{aligned}
+\]
+
+Il \textbf{numero di punti} con \textbf{vicini a distanza minima} è $N_{min}=3$
+($\mathbf{s_{1}}$, $\mathbf{s_{2}}$ e $\mathbf{s_{3}}$ hanno tutti almeno un vicino
+a distanza $d_{min}$).
+
+Abbiamo quindi:
+\[
+    \begin{aligned}
+        \frac{N_{min}}{M} Q \left( \frac{d_{min}}{2 \sigma} \right) &\le P_e
+        \le (M-1) Q \left( \frac{d_{min}}{2 \sigma} \right) \\ 
+        \frac{3}{4} Q (2.832) &\le P_e \le 3 Q ( 2.832 )
+    \end{aligned}
+\]
+
+Visto che abbiamo a che fare con un esempio piuttosto semplice, possiamo
+anche calcolare la \textbf{probabilità esatta di errore}:
+\[
+    \begin{aligned}
+        P_e &= \frac{1}{M} \sum_{m=1}^M P_e(m) \\ 
+            &= \frac{1}{4} ( P[\mathbf{r} \not\in R_{1} \;|\; a_{0} = 1]
+            + P[\mathbf{r} \not\in R_{2} \;|\; a_{0} = 2] \\
+            &+ P[\mathbf{r} \not\in R_{3} \;|\; a_{0} = 3] 
+            + P[\mathbf{r} \not\in R_{4} \;|\; a_{0} = 4] )
+    \end{aligned}
+\]
+
+Calcoliamo queste probabilità di errore una alla volta.
+
+Per quanto riguarda $s_{1}$, si incorre in un errore se il rumore 
+\textit{spinge il vettore} $\mathbf{r}$ \textbf{oltre il confine destro} a $0.5\sqrt{E_h}$. 
+Abbiamo quindi:
+\[
+    \begin{aligned}
+        P_e(1) &= P[\mathbf{r} = \underline{0} + \mathbf{w} > 0.5E_h \;|\; a_{0} = 1] \\
+               &= Q \left( \frac{0.5\sqrt{E_h}}{\sigma} \right) \\
+            &= Q (2.832) 
+    \end{aligned}
+\]
+
+Passiamo ora a $s_{2}$. La sua \textit{regione di decisione} $R_{2}$ è \textit{simmetrica}, 
+per cui abbiamo molto semplicemente:
+\[
+    \begin{aligned}
+        P_e(2) &= P[ \mathbf{r} < 0.5E_h \;|\; a_{0} = 2] + P[ \mathbf{r} > 1.5E_h \;|\; a_{0} = 2] \\ 
+            &= P[\mathbf{w} < -0.5\sqrt{E_h}] + P[\mathbf{w} > 0.5\sqrt{E_h}] \\
+            &= 2Q \left( \frac{0.5\sqrt{E_h}}{\sigma} \right) \\ 
+            &= 2Q (2.832)
+    \end{aligned}
+\]
+
+La \textit{regione di decisione} $R_{3}$ \textit{non è simmetrica} (è più estesa verso destra), 
+per cui abbiamo in questo caso:
+\[
+    \begin{aligned}
+        P_e(3) &= P[ \mathbf{r} < 1.5\sqrt{E_h} \;|\; a_{0} = 3] + 
+                 P[ \mathbf{r} > 6\sqrt{E_h} \;|\; a_{0} = 3] \\ 
+            &= P[\mathbf{w} < -0.5\sqrt{E_h}] + P[\mathbf{w} > 4\sqrt{E_h}] \\ 
+            &= Q \left( \frac{0.5\sqrt{E_h}}{\sigma} \right) + Q \left( \frac{4\sqrt{E_h}}{\sigma} \right) \\ 
+            &= Q(2.832) + Q(22.658)
+    \end{aligned}
+\]
+
+E infine:
+\[
+    \begin{aligned}
+        P_e(4) &= P[\mathbf{r} < 6\sqrt{E_h} \;|\; a_{0} = 4] \\
+            &= P[\mathbf{w} < -6\sqrt{E_h}] \\ 
+            &= Q \left( \frac{6\sqrt{E_h}}{\sigma} \right) \\
+            &= Q (33.987) 
+    \end{aligned}
+\]

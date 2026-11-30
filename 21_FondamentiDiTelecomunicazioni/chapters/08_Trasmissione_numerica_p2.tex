@@ -1,0 +1,1572 @@
+% ------------------------------------------------------------------------------------
+%                               TRASMISSIONE NUMERICA (Parte 2)
+% ------------------------------------------------------------------------------------
+\section{Trasmissione binaria}
+
+Dedichiamoci ora più nel dettaglio all'analisi della \textbf{trasmissione binaria} ($M=2$).
+
+\subsection{Scelta della base}
+
+Per cominciare, vediamo come \textbf{scegliere una base ortonormale} che sia 
+\textbf{adatta} a questo tipo di trasmissione.
+
+Consideriamo due \textbf{forme d'onda} $s_{1}(t)$ ed $s_{2}(t)$ \textit{generiche}.
+
+\begin{remark}[SCELTA CONVENIENTE]
+    Conviene sempre scegliere come \textbf{primo elemento della base}
+    ortonormale la \textbf{differenza tra i due segnali}.
+\end{remark}
+
+Chiaramente, dovremo poi \textit{normalizzare questa differenza}; ed il 
+\textbf{secondo elemento della base} sarà poi \textit{ortogonale ad essa}.
+
+L'utilità di questa scelta sta nel seguente fatto:  
+
+\begin{prop}
+    Le \textbf{rappresentazioni vettoriali} delle due forme d'onda avranno 
+    \textbf{sempre una componente uguale} (quella \textit{ortogonale a} $s_{1}(t) - s_{2}(t)$).
+\end{prop}
+
+Per capire meglio, consideriamo un esempio pratico:
+\[
+    \begin{aligned}
+        s_{1}(t) &= \begin{cases}
+            10 & 0 < t \le \frac{T}{2} \\ 
+            -10 & \frac{T}{2} < t \le T \\ 
+            0 & \text{altrimenti}
+        \end{cases} \\ \\
+        s_{2}(t) &= \begin{cases}
+            5 & 0 < t < T \\ 
+            0 & \text{altrimenti}
+        \end{cases}
+    \end{aligned}
+\]
+
+Come detto sopra, scegliamo come \textbf{primo elemento della base} la 
+\textbf{differenza tra i due segnali}:
+\[
+    \phi_{1}'(t) = s_{1}(t) - s_{2}(t) = \begin{cases}
+        5 & 0 < t \le \frac{T}{2} \\ 
+        -15 & \frac{T}{2} < t \le T \\ 
+        0 & \text{altrimenti}
+    \end{cases}
+\]
+
+L'energia di questo segnale è:
+\[
+    E_{\phi_{1}'} = \frac{25T}{2} + 225\frac{T}{2} = 125T = 25\cdot 5T
+\]
+
+Per cui l'elemento \textbf{normalizzato} sarà:
+\[
+    \phi_{1}(t) = \frac{\phi_{1}'(t)}{\sqrt{E_{\phi_{1}'(t)}}} 
+    = \frac{\phi_{1}'(t)}{5\sqrt{5T}} = \begin{cases}
+        \frac{1}{\sqrt{5T}} & 0 < t \le \frac{T}{2} \\ 
+        -\frac{3}{\sqrt{5T}} & \frac{T}{2} < t \le T \\ 
+        0 & \text{altrimenti}
+    \end{cases}
+\]
+
+Determiniamo ora il \textbf{secondo elemento} della base usando la
+\textit{procedura di Gram-Schmidt}:
+\[
+    \phi_{2}'(t) = s_{2}(t) - \langle s_{2}(t) , \phi_{1}(t) \rangle \phi_{1}(t)
+\]
+
+
+\begin{remark}
+    Applicare la procedura su $s_{1}(t)$ sarebbe stato \textit{equivalente}.
+    Abbiamo scelto di partire da $s_{2}(t)$ per \textit{semplificare i conti}.
+\end{remark}
+
+Abbiamo:
+\[
+    \begin{aligned}
+        \langle s_{2}(t) , \phi_{1}(t) \rangle &= \int_{0}^{T} s_{2}(t) \phi_{1}(t) dt \\
+            &= \frac{5T}{\sqrt{5T}}\cdot \frac{1}{2} -3 \frac{5T}{\sqrt{5T}}\cdot \frac{1}{2} \\ 
+            &= -\sqrt{5T} 
+    \end{aligned}
+\]
+
+Per cui troviamo:
+\[
+    \begin{aligned}
+        \phi_{2}'(t) &= s_{2}(t) + \sqrt{5T}\phi_{1}(t) \\ 
+            &= \begin{cases}
+                6 & 0 < t < \frac{T}{2} \\ 
+                2 & \frac{T}{2} < t < T
+            \end{cases}
+    \end{aligned}
+\]
+
+L'energia di $\phi_{2}'(t)$ risulta essere:
+\[
+    E_{\phi_{2}'} = 36 \frac{T}{2} + 4 \frac{T}{2} = 20T
+\]
+
+E quindi:
+\[
+    \phi_{2}(t) = \frac{\phi_{2}'(t)}{\sqrt{E_{\phi_{2}'(t)}}} 
+    = \frac{\phi_{2}'(t)}{2\sqrt{5T}} = \begin{cases}
+        \frac{3}{\sqrt{5T}} & 0 < t \le \frac{T}{2} \\ 
+        \frac{1}{\sqrt{5T}} & \frac{T}{2} < t \le T \\ 
+        0 & \text{altrimenti}
+    \end{cases}
+\]
+
+Possiamo ora scrivere i \textbf{segnali} $s_{1}(t)$ ed $s_{2}(t)$ in \textbf{forma vettoriale}
+rispetto alla base $\mathcal{B}=\{\phi_{1}(t), \phi_{2}(t)\}$ come segue:
+\[
+    \begin{aligned}
+        s_{1}(t) &= 4\sqrt{5T}\phi_{1}(t) + 2\sqrt{5T}\phi_{2}(t) \\
+            &\implies \mathbf{s}_1 = \begin{bmatrix} 4\sqrt{5T} & 2\sqrt{5T} \end{bmatrix}  \\ \\
+        s_{2}(t) &= -\sqrt{5T}\phi_{1}(t) + 2\sqrt{5T}\phi_{2}(t) \\
+            &\implies \mathbf{s}_1 = \begin{bmatrix} -\sqrt{5T} & 2\sqrt{5T} \end{bmatrix}
+    \end{aligned}
+\]
+
+Notiamo che, come anticipato sopra, la \textbf{seconda componente} è \textbf{uguale} per
+\textbf{entrambe le rappresentazioni}.
+La \textbf{costellazione} e le \textbf{regioni di decisione} risultano pertanto 
+essere quelle mostrata in figura~\ref{fig:08_14_CostellazioneTrasmBinaria}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stile per i punti
+        signal/.style={circle, fill=nord0, inner sep=2.5pt},
+        % Stile per i confini
+        border/.style={ultra thick, nord11},
+        % Stile per il segmento tra i punti
+        segment/.style={dashed, thick, gray}
+        ]
+
+        % --- Regioni di Decisione ---
+        % R1 (Blu): a destra del confine
+        \fill[nord10, opacity=0.15] (1.5, -1.5) rectangle (6, 4);
+        % R2 (Rosa): a sinistra del confine
+        \fill[nord11, opacity=0.15] (-3, -1.5) rectangle (1.5, 4);
+
+        % --- Griglia di sfondo (opzionale) ---
+        \draw[gray!20, step=1] (-3,-1) grid (6,4);
+
+        % --- Assi Cartesiani ---
+        \draw[->] (-3, 0) -- (6, 0) node[right] {\(\phi_1\)};
+        \draw[->] (0, -1.5) -- (0, 4) node[above] {\(\phi_2\)};
+
+        % --- Segmento tra i punti (orizzontale) ---
+        \draw[segment] (-1, 2) -- (4, 2);
+
+        % --- Confine di Decisione (verticale) ---
+        % Passa per il punto medio (1.5, 2)
+        \draw[border] (1.5, -1.5) -- (1.5, 4);
+
+        % --- Indicatore di angolo retto ---
+        \draw[thick, gray] (1.5, 2.2) -- (1.7, 2.2) -- (1.7, 2);
+
+        % --- Punti (Simboli) ---
+        \node[signal] (s1) at (4, 2) {};
+        \node[signal] (s2) at (-1, 2) {};
+
+        % Etichette
+        \node[above right=0.1cm] at (s1) {\(\mathbf{s}_1\)};
+        \node[above left=0.1cm] at (s2) {\(\mathbf{s}_2\)};
+
+        % --- Etichette delle Regioni ---
+        \node[font=\large, text=nord10] at (4, 1) {\(R_1\)};
+        \node[font=\large, text=nord11] at (-1.5, 1) {\(R_2\)};
+    \end{tikzpicture}
+    \caption{Regioni di decisione con elemento della base proporzionale 
+    alla differenza tra i segnali}
+    \label{fig:08_14_CostellazioneTrasmBinaria}
+\end{figure}
+
+\subsection{Probabilità di errore}
+
+La \textbf{scelta} della base descritta sopra \textbf{non è casuale}; ci permette infatti
+di determinare con molta più facilità la \textbf{probabilità di errore} del ricevitore:
+\[
+    P_e = P[\hat{a}_0 \ne a_{0}]
+\]
+Dove $\hat{a}_0$ è il \textbf{simbolo ricevuto} e $a_{0}$ è il \textbf{simbolo trasmesso}.
+
+Per capire come mai la scelta della base fatta sopra sia conveniente, vediamo 
+\textbf{come possiamo esprimere} $P_e$.
+Per cominciare, applichiamo la \textit{regola della probabilità totale}:
+\[
+    P_e = P[\hat{a}_0 \ne a_{0} \;|\; a_{0} = 1 ]\cdot P[a_{0} = 1] + 
+         P[\hat{a}_0 \ne a_{0} \;|\; a_{0} = 2 ]\cdot P[a_{0} = 2]
+\]
+
+Sotto l'ipotesi che i \textit{simboli siano equiprobabili} abbiamo:
+\[
+    P_e = \frac{1}{2} P[\hat{a}_0 \ne a_{0} \;|\; a_{0} = 1 ] + 
+         \frac{1}{2} P[\hat{a}_0 \ne a_{0} \;|\; a_{0} = 2 ]
+\]
+
+Sia ora $\mathbf{r}$ la \textbf{rappresentazione vettoriale} del \textbf{segnale ricevuto}:
+\[
+    \mathbf{r} = \mathbf{s}_m + \mathbf{w}
+\]
+
+Scriviamo le probabilità sopra \textit{in termini vettoriali}:
+\[
+    \begin{aligned}
+        P[\hat{a}_0 \ne a_{0} \;|\; a_{0} = 1 ] &= P[\mathbf{r} \not\in R_{1} \;|\; a_{0} = 1] \\
+        P[\hat{a}_0 \ne a_{0} \;|\; a_{0} = 2 ] &= P[\mathbf{r} \not\in R_{2} \;|\; a_{0} = 2]
+    \end{aligned}
+\]
+
+Per cui abbiamo:
+\[
+    \begin{aligned}
+        \mathbf{r} \not\in R_{1} \Longleftrightarrow \mathbf{s}_1 + \mathbf{w} \not\in R_{1} 
+        \Longleftrightarrow \begin{bmatrix} s_{11} & s_{12} \end{bmatrix} + 
+        \begin{bmatrix} w_{1} & w_{2} \end{bmatrix} \not\in R_{1} \\
+        \mathbf{r} \not\in R_{2} \Longleftrightarrow \mathbf{s}_2 + \mathbf{w} \not\in R_{2} 
+        \Longleftrightarrow \begin{bmatrix} s_{21} & s_{22} \end{bmatrix} + 
+        \begin{bmatrix} w_{1} & w_{2} \end{bmatrix} \not\in R_{2}
+    \end{aligned}
+\]
+
+A questo punto, grazie alla \textbf{scelta della base} che abbiamo fatto, notiamo che:
+
+\begin{remark}[COMPONENTI DEL RUMORE]
+    La \textbf{seconda componente} del \textbf{rumore} è del tutto \textbf{irrilevante}, 
+    in quanto è \textit{parallela al confine tra le regioni}.
+\end{remark}
+
+Per cui la \textbf{probabilità di errore dipende solo} dalla \textbf{prima componente} ($w_{1}$),
+e possiamo quindi darne una \textit{formulazione precisa}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stili per i punti e i vettori
+        signal/.style={circle, fill=nord0, inner sep=2.5pt},
+        noisevec/.style={->, ultra thick, nord11, dashed},
+        componentvec/.style={->, thick, nord10}
+        ]
+
+        % --- Regioni di Decisione ---
+        % Confine a x = 1.5
+        \fill[nord10, opacity=0.15] (1.5, -1) rectangle (6, 4.5); % R1
+        \fill[nord11, opacity=0.15] (-3, -1) rectangle (1.5, 4.5); % R2
+
+        % --- Griglia (opzionale) ---
+        \draw[gray!20, step=1] (-3,-1) grid (6,4);
+
+        % --- Assi Cartesiani ---
+        \draw[->] (-3, 0) -- (6, 0) node[right] {\(\phi_1\)};
+        \draw[->] (0, -1) -- (0, 4.5) node[above] {\(\phi_2\)};
+
+        % --- Confine di Decisione (Verticale a x=1.5) ---
+        \draw[dashed, ultra thick, nord3] (1.5, -1) -- (1.5, 4.5);
+
+        % --- Punti (Simboli) ---
+        \node[signal] (s1) at (4, 2) {};
+        \node[signal] (s2) at (-1, 2) {};
+        \node[above right=0.1cm] at (s1) {\(\mathbf{s}_1\)};
+        \node[above left=0.1cm] at (s2) {\(\mathbf{s}_2\)};
+
+        % --- Vettore di Rumore e Componenti (partenza da s2) ---
+        % Punto ricevuto r = s2 + w (spinto oltre il confine a x=1.5)
+        \coordinate (r) at (2.5, 3.5);
+        \node[circle, fill=nord11, inner sep=2pt] (pt_r) at (r) {};
+        \node[above right] at (pt_r) {\(\mathbf{r}\)};
+
+        % Vettore rumore w (da s2 a r)
+        \draw[noisevec] (s2) -- (r) node[midway, above left, text=nord11] {\(\mathbf{w}\)};
+
+        % Componente w1 (orizzontale)
+        \draw[componentvec] (s2) -- (2.5, 2) node[midway, below] {\(w_1\)};
+        % Componente w2 (verticale)
+        \draw[componentvec] (2.5, 2) -- (r) node[midway, right] {\(w_2\)};
+
+        % --- Visualizzazione dell'irrilevanza di w2 ---
+        % Mostriamo un altro punto con lo stesso w1 ma diverso w2 (rimane in R1)
+        \coordinate (r2) at (2.5, 1.2);
+        \node[circle, fill=nord11, inner sep=1.5pt] (pt_r2) at (r2) {};
+        \node[below right] at (pt_r2) {\(\mathbf{r}'\)};
+        
+        % Vettore rumore w' (da s2 a r2)
+        \draw[noisevec] (s2) -- (r2) node[midway, below left, text=nord11] {\(\mathbf{w'}\)};
+        % Componente w2 (verticale)
+        \draw[componentvec] (2.5, 2) -- (r2) node[midway, right] {\(w'_2\)};
+    \end{tikzpicture}
+    \caption{La seconda componente del rumore è irrilevante}
+\end{figure}
+
+\begin{remark}
+    In figura mostriamo due casi in cui il \textit{rumore porta ad un errore in ricezione};
+    in \textbf{entrambi i casi}, tuttavia, l'errore \textbf{dipende solo} da $w_{1}$.
+\end{remark}
+
+A questo punto è intuitivo capire che ci basterà semplicemente determinare la \textbf{probabilità} 
+che la \textbf{prima componente del rumore} sia \textbf{inferiore a metà della distanza} 
+tra le rappresentazioni vettoriali dei \textbf{due segnali}.
+
+Chiamiamo $d\coloneqq \|\mathbf{s}_{1} - \mathbf{s}_{2}\|$ e osserviamo che:
+\[
+    \begin{aligned}
+        P_e &= \frac{1}{2} P[\mathbf{r} \not\in R_{1} \;|\; a_{0} = 1] + 
+            \frac{1}{2} P[\mathbf{r} \not\in R_{2} \;|\; a_{0} = 2] \\ 
+            &= \frac{1}{2} P \left[ w_{1} < -\frac{d}{2} \right] + 
+            \frac{1}{2} P \left[ w_{1} > \frac{d}{2} \right]
+    \end{aligned}
+\]
+
+Ma abbiamo già detto che noi consideriamo solo \textbf{rumore} di tipo \textbf{AWGN},
+per cui:
+\[
+    w_{1} \sim \mathcal{N}(0, \sigma^2)
+\]
+
+Abbiamo quindi:
+\[
+    P \left[ w_{1} < -\frac{d}{2} \right] = P \left[ w_{1} > \frac{d}{2} \right] 
+    \implies P_e = P \left[ w_{1} > \frac{d}{2} \right]
+\]
+
+Ora scriviamo come segue:
+\[
+    P_e = P \left[ \frac{w_{1}}{\sigma} > \frac{d}{2\sigma} \right] = P \left[ Z > \frac{d}{2\sigma} \right]
+\]
+
+Dove $Z = \frac{w_{1}}{\sigma}\sim \mathcal{N}(0,1)$ è una \textbf{gaussiana standard}.
+Concludiamo allora che:
+
+\begin{prop}[PROBABILITA' DI ERRORE]
+    \[
+        P_e = P \left[ Z > \frac{d}{2\sigma} \right] = Q \left( \frac{d}{2 \sigma} \right)
+    \] 
+\end{prop}
+
+Dove $Q(x)$ è la \textbf{funzione di ripartizione \textit{complementare}} di
+una distribuzione \textit{gaussiana standard}:
+\[
+    Q(x) \coloneqq \int_{x}^{+\infty} \frac{1}{\sqrt{2\pi} } e^{- \frac{t^2}{2}}dt 
+\]
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        declare function={
+            gauss(\x) = (1/sqrt(2*pi)) * exp(-(\x^2)/2);
+        }
+        ]
+        \begin{axis}[
+            width=0.8\textwidth,
+            height=6cm,
+            axis lines=middle,
+            xmin=-4, xmax=4,
+            ymin=0, ymax=0.45,
+            xtick={0, 1.5},
+            xticklabels={\(0\), \(x\)},
+            ytick=\empty,
+            xlabel={\(z\)},
+            axis line style={-Stealth, thick},
+            % Impostiamo i tick sull'asse x per mostrare solo 0 e x
+            extra x ticks={0, 1.5},
+            extra x tick labels={},
+            grid=none,
+            ]
+
+            % --- Curva Gaussiana Standard ---
+            \addplot[thick, nord10, domain=-4:4, samples=200] {gauss(x)};
+
+            % --- Area ombreggiata per Q(x) ---
+            % Coloriamo l'area sotto la curva da x a +infinito (nel nostro grafico fino a 4)
+            \addplot[
+                fill=nord11, 
+                fill opacity=0.3, 
+                draw=none,
+                domain=1.5:4
+                ] {gauss(x)} \closedcycle;
+
+            % --- Linea verticale tratteggiata in x ---
+            \draw[dashed, thick, nord3] (axis cs:1.5,0) -- (axis cs:1.5,{gauss(1.5)});
+
+            % --- Etichetta Q(x) ---
+            \node[font=\large, text=nord11] at (axis cs:2.8, 0.1) {\(Q(x)\)};
+
+            % --- Frecce che indicano l'integrale ---
+            \draw[->, thick, nord11] (axis cs:2, 0.04) -- (axis cs:3, 0.04);
+
+            % --- Etichetta della curva ---
+            \node[font=\small, text=nord10, anchor=south] at (axis cs:-1.5, 0.25) {\(\mathcal{N}(0,1)\)};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Illustrazione visiva della funzione di ripartizione complementare}
+    %\label{fig:08_16_FunzioneQ}
+\end{figure}
+
+Chiaramente, i valori di $Q(x)$ sono \textit{tabulati} e \textit{non è necessario calcolarli ogni volta}.
+
+\subsection{Probabilità di errore ed energia}
+
+Osserviamo che:
+
+\begin{remark}[PROBABILITA' DI ERRORE DELLE MODULAZIONI BINARIE]
+    Di conseguenza, \textbf{tutte} le \textbf{modulazioni binarie} in cui i due
+    segnali hanno la \textbf{stessa distanza} hanno anche la 
+    \textbf{stessa probabilità di errore}.
+\end{remark}
+
+Per esempio, la figura~\ref{fig:08_17_ModulazioniBinarieEquivalenti} ci mostra
+\textbf{due modulazioni binarie equivalenti} dal punto di vista della
+\textbf{probabilità di errore}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stile per i punti
+        signal/.style={circle, fill=nord0, inner sep=2.0pt},
+        % Stile per i vettori energia
+        vec/.style={->, very thick, nord10},
+        % Stile per la linea di distanza
+        distline/.style={thick, nord11}
+        ]
+
+        % ==========================================
+        % COSTELLAZIONE 1 (Sinistra - Vicina all'origine)
+        % ==========================================
+        \begin{scope}[xshift=-4cm]
+            % Assi
+            \draw[->, thick] (-1, 0) -- (5, 0) node[right] {\(\phi_1\)};
+            \draw[->, thick] (0, -1) -- (0, 4) node[above] {\(\phi_2\)};
+
+            % Punti
+            \coordinate (s1) at (1, 1.5);
+            \coordinate (s2) at (2, 0.5);
+
+            % Vettori dall'origine
+            \draw[vec] (0,0) -- (s1);
+            \draw[vec] (0,0) -- (s2);
+
+            % Linea che unisce i punti
+            \draw[distline, dashed] (s1) -- (s2);
+            \node[above right, text=nord11, font=\small] at (s2) {\(d\)};
+
+            % Nodi e etichette
+            \node[signal] at (s1) {}; \node[above left] at (s1) {\(s_1\)};
+            \node[signal] at (s2) {}; \node[below right] at (s2) {\(s_2\)};
+
+            % Titolo
+            \node[align=center] at (2, -1.5) {Costellazione 1\\ (Bassa Energia)};
+        \end{scope}
+
+        % ==========================================
+        % COSTELLAZIONE 2 (Destra - Lontana dall'origine)
+        % ==========================================
+        \begin{scope}[xshift=4cm]
+            % Assi
+            \draw[->, thick] (-1, 0) -- (5, 0) node[right] {\(\phi_1\)};
+            \draw[->, thick] (0, -1) -- (0, 4) node[above] {\(\phi_2\)};
+
+            % Punti (stessa distanza d = sqrt(2^2 + 2^2) = sqrt(8))
+            \coordinate (s3) at (3, 3.5);
+            \coordinate (s4) at (4, 2.5);
+
+            % Vettori dall'origine (visivamente molto più lunghi)
+            \draw[vec] (0,0) -- (s3);
+            \draw[vec] (0,0) -- (s4);
+
+            % Linea che unisce i punti
+            \draw[distline, dashed] (s3) -- (s4);
+            \node[above right, text=nord11, font=\small] at (s4) {\(d\)};
+
+            % Nodi e etichette
+            \node[signal] at (s3) {}; \node[above left] at (s3) {\(s_3\)};
+            \node[signal] at (s4) {}; \node[below right] at (s4) {\(s_4\)};
+
+            % Titolo
+            \node[align=center] at (2, -1.5) {Costellazione 2\\ (Alta Energia)};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Modulazioni binarie equivalenti dal punto di vista della probabilità di errore}
+    \label{fig:08_17_ModulazioniBinarieEquivalenti}
+\end{figure}
+
+Alla luce di questa equivalenza possiamo quindi fare una considerazione sul 
+\textbf{costo in termini di energia} spesa per \textbf{trasmettere i segnali}:
+
+\begin{remark}[ENERGIA "SPESA"]
+    Dato che la \textbf{probabilità di errore} è \textbf{uguale},
+    conviene \textbf{scegliere} la modulazione che richiede la \textbf{minor} 
+    quantità di \textbf{energia} per \textbf{trasmettere i segnali}, ovvero quella
+    in cui i \textbf{vettori} hanno \textbf{norma minore}.
+\end{remark}
+
+Detto ciò, vediamo \textit{come la probabilità di errore dipende dall'energia dei segnali}.
+
+Per cominciare, notiamo che possiamo scrivere $P_e$ in \textbf{funzione di SNR}. 
+Infatti abbiamo:
+\[
+    \frac{d}{2 \sigma} = \frac{1}{2} \sqrt{ \frac{d^2}{\sigma^2}} 
+\]
+
+Ma $\frac{d^2}{\sigma^2} \propto \Lambda$ (dove $\Lambda$ è il \textbf{SNR}).
+Per cui possiamo scrivere (con una opportuna costante $k$) la 
+\textbf{probabilità di errore} in termini del \textbf{signal to noise ratio}
+come segue:
+\[
+    P_e = Q(\sqrt{k \Lambda })
+\]
+
+\begin{remark}[PROBABILITA' DI ERRORE E SNR]
+    All'\textbf{aumentare di SNR} abbiamo una \textbf{diminuzione della probabilità di errore}.
+\end{remark}
+
+A questo punto ricordiamo che possiamo scrivere:
+\[
+    \begin{aligned}
+        d^2 &= E_{s_{1}-s_{2}} = d^2(s_{1}(t), s_{2}(t)) = d^2(\mathbf{s}_1, \mathbf{s}_2) \\ 
+            &= E_{s_{1}} + E_{s_{2}} -2 \Re[\rho ] \sqrt{E_{s_{1}} E_{s_{2}}}  
+    \end{aligned}
+\]
+Dove $\rho$ era il \textbf{coefficiente di correlazione}:
+\[
+    \rho = \frac{\langle \mathbf{s}_1, \mathbf{s}_2 \rangle}{\sqrt{E_{s_{1}} E_{s_{2}}}}
+\]
+
+Fatte queste osservazioni, possiamo vedere come esprimere la probabilità di errore $P_e$ 
+se i due segnali hanno la \textbf{stessa energia} ($E_{s_{1}} = E_{s_{2}} = E$) e sono:
+\begin{itemize}
+    \item \textbf{Antipodali}
+    \item \textbf{Ortogonali}
+\end{itemize}
+
+\paragraph{Segnali antipodali}
+Abbiamo $s_{1}(t) = -s_{2}(t)$, per cui in questo caso vale:
+\[
+    \rho = -\frac{E}{E} = -1 \implies d^2 = E + E -2(-1)E = 4E
+\]
+
+E troviamo allora:
+\[
+    P_e = Q \left( \sqrt{\frac{d^2}{4 \sigma^2}} \right) = Q \left( \sqrt{\frac{E}{\sigma^2}} \right)
+\]
+
+\paragraph{Segnali ortogonali}
+Abbiamo $s_{1}(t) \perp s_{2}(t)$, per cui in questo caso:
+\[
+    \rho = 0 \implies d^2 = E + E -0 = 2E
+\]
+
+E troviamo allora:
+\[
+    P_e = Q \left( \sqrt{\frac{d^2}{4 \sigma^2}} \right) = Q \left( \sqrt{\frac{E}{2\sigma^2}} \right)
+\]
+
+\paragraph{Confronto e considerazioni}
+La figura~\ref{fig:08_18_ConfrontoPe} mostra un confronto degli \textbf{andamenti}
+della \textbf{probabilità di errore in funzione di SNR} nei due casi discussi sopra,
+ricordando la considerazione fatta sulla possibilità di esprimere $P_e$ in
+funzione di $\Lambda $.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=stealth,
+        declare function={
+            % Approssimazione della Q-function usando solo operazioni base di pgfmath
+            % Formula di Zelen & Severo per la CDF normale
+            t(\x) = 1 / (1 + 0.2316419 * (\x));
+            Q(\x) = (1/sqrt(2*pi)) * exp(-(\x^2)/2) * (
+            0.319381530 * t(\x) +
+            -0.356563782 * t(\x)^2 +
+            1.781477937 * t(\x)^3 +
+            -1.821255978 * t(\x)^4 +
+            1.330274429 * t(\x)^5
+            );
+        }
+        ]
+        \begin{semilogyaxis}[
+            width=0.85\textwidth,
+            height=7.5cm,
+            xmin=0, xmax=18,
+            ymin=1e-6, ymax=1,
+            xlabel={SNR [dB]},
+            ylabel={\(P_e\)},
+            xtick={0,3,6,9,12,15,18},
+            ytick={1,1e-1,1e-2,1e-3,1e-4,1e-5,1e-6},
+            yticklabels={\(10^0\), \(10^{-1}\), \(10^{-2}\), \(10^{-3}\),
+            \(10^{-4}\), \(10^{-5}\), \(10^{-6}\)},
+            grid=major,
+            grid style={dashed, gray!30},
+            axis line style={-Stealth, thick},
+            tick style={thick},
+            ]
+
+            % --- Curva ORTOGONALE ---
+            % L'argomento è sqrt(SNR_linear / 2)
+            \addplot[very thick, nord11, domain=0:18, samples=150] {Q(sqrt(10^(x/10)/2))};
+            \addlegendentry{Ortogonale}
+
+            % --- Curva ANTIPODALE ---
+            % L'argomento è sqrt(SNR_linear)
+            \addplot[very thick, nord10, domain=0:18, samples=150] {Q(sqrt(10^(x/10)))};
+            \addlegendentry{Antipodale}
+
+            % --- Evidenziazione del gap di 3 dB a Pe = 10^-5 ---
+            \draw[<->, thick, nord11] (axis cs:12.6, 1e-5) -- (axis cs:15.55, 1e-5) 
+                node[midway, above, font=\small] {3 dB};
+
+            \draw[dashed, nord0, thick] (axis cs:12, 1e-6) -- (axis cs:12, 1e0)
+                node[pos=0.7, right, font=\small] {\( \Lambda^* \)};
+            \draw[dashed, nord0, thick] (axis cs:0, 1e-4) -- (axis cs:18, 1e-4)
+                node[midway, below, font=\small] {\(P_e\) obiettivo};
+
+            % --- Titolo in alto ---
+            \node[above, font=\bfseries] at (axis cs:9, 1) {\(P_e = P_{but} = BER\)};
+        \end{semilogyaxis}
+    \end{tikzpicture}
+    \caption{Confronto dell'andamento di $P_e$ nei due casi considerati}
+    \label{fig:08_18_ConfrontoPe}
+\end{figure}
+
+\begin{remark}[CONFRONTO]
+    Diamo \textit{due letture} al grafico:
+    \begin{enumerate}
+        \item Fissato un \textbf{determinato} valore \textbf{SNR} $\Lambda^*$, otteniamo
+            una \textbf{probabilità di errore più bassa} se usiamo una
+            modulazione \textbf{antipodale}.
+        \item Fissato una \textbf{probabilità di errore "obiettivo"}, una
+            \textbf{modulazione antipodale} richiede un \textbf{SNR minore},
+            quindi basterà trasmettere un \textbf{segnale a potenza minore}.
+    \end{enumerate}
+\end{remark}
+
+\section{Modulazioni M-arie}
+
+Consideriamo la trasmissione di \textbf{simboli} in un \textit{alfabeto} 
+$\mathcal{A}=\{1,\ldots ,n\}$, con \textbf{periodo di simbolo} $T$, e a cui 
+associamo le \textbf{forme d'onda} $s_{1}(t),\ldots ,s_n(t)$, 
+\textbf{proiettate} sulla \textbf{base ortonormale} 
+$\phi_{1}(t),\ldots ,\phi_I(t)$.
+
+Abbiamo visto come \textit{esprimere} la \textbf{probabilità di errore} nel caso
+delle \textbf{modulazioni binarie} ($M=2$); in particolare, abbiamo visto
+che è \textbf{funzione della distanza} tra le \textbf{forme d'onda} usate
+nella trasmissione.
+
+\begin{remark}[COMPLICAZIONI PER $M>2$]
+    Per $M>2$, tuttavia, è facile intuire che la cosa
+    \textbf{diventa decisamente più complicata} (almeno nel caso generale; basti
+    pensare alle regioni di decisioni risultati nell'esempio \textbf{B2}: 
+    \ref{fig:B_07_EsempioMD_ConfiniRegioni}).
+\end{remark}
+
+Per questo motivo, per $M>2$ \textbf{non} troveremo una \textbf{espressione esatta}  
+per la \textbf{probabilità di errore} (o almeno non nel caso più generale); 
+ci limiteremo invece a dare \textbf{due limiti}: un \textbf{\textit{lower bound}} 
+ed un \textbf{\textit{upper bound}}:
+\[
+    P_{e\text{,LB}} < P_e < P_{e\text{,UB}}
+\]
+
+Una volta determinati questi limiti, vedremo alcuni esempi di modulazioni M-arie.
+
+\subsection{Probabilità di errore - upper e lower bound}
+
+\paragraph{Upper bound}
+Cominciamo con la \textbf{ricerca dell' upper bound}, ricordando che possiamo 
+esprimere la probabilità di errore come segue:
+\[
+    P_e = P[\hat{a}_0 \ne a_{0}] = \sum_{m=1}^M P[\hat{a}_0 \ne a_{0} \;|\; a_{0}=m]\cdot P_m
+\]
+
+Assumendo che i \textit{simboli siano equiprobabili} troviamo:
+\[
+    P_e = \frac{1}{M} \sum_{m=1}^M P[\hat{a}_0 \ne a_{0} \;|\; a_{0}=m]
+\]
+
+In termini vettoriali avevamo scritto:
+\[
+    P_e = \frac{1}{M} \sum_{m=1}^M P[\mathbf{r} \not\in R_m \;|\; \mathbf{s}_m]
+\]
+
+Che possiamo scrivere come segue:
+\[
+    P_e = \frac{1}{M} \sum_{m=1}^M 
+        P \left[ \bigcup_{n=1,n\ne m}^M \{ \mathbf{r} \in R_n \;|\; \mathbf{s}_m \} \right]
+\]
+
+A questo punto, possiamo sfruttare il seguente fatto:
+
+\begin{prop}[UNION BOUND]
+    \[
+        P[A \cup B] \le P[A] + P[B]
+    \] 
+\end{prop}
+
+Possiamo quindi scrivere:
+\[
+    P \left[ \bigcup_{n=1,n\ne m}^M \{ \mathbf{r} \in R_n \;|\; \mathbf{s}_m \} \right] \le 
+    \underbrace{ P[ \mathbf{r} \in R_n \;|\; \mathbf{s}_m] }_{\coloneqq P_e(m)}
+\]
+
+A questo punto ci resta solo da determinare quanto valgono i termini $P_e(m)$.
+In generale, sappiamo che:
+\[
+    P[\mathbf{r} \in R_n \;|\; \mathbf{s}_m ] \le Q \left( \frac{d_{mn}}{2 \sigma} \right)
+\]
+Dove $d_{mn}$ è la \textbf{distanza} tra i \textbf{vettori} $\mathbf{m}$ ed $\mathbf{n}$, e 
+$\sigma$ è la \textbf{deviazione standard} del \textbf{rumore}.
+
+Noi siamo tuttavia interessati a determinare un \textbf{upper bound} valido
+per \textbf{tutte le possibili coppie}; dobbiamo allora
+\textbf{considerare il caso peggiore}, ovvero quello in cui i punti sono
+a \textbf{distanza minima}. Definiamo $d_{min}$ la distanza minima tra 
+due simboli qualsiasi della costellazione. Risulta allora:
+\[
+    Q \left( \frac{d_{mn}}{2 \sigma} \right) \le Q \left( \frac{d_{min}}{2 \sigma} \right)
+\]
+
+Sostituendo nella \textit{sommatoria} troviamo:
+\[
+    \sum_{n=1, n\ne m} P[ \mathbf{r} \in R_n \;|\; \mathbf{s}_m] \le 
+    \sum_{n=1, n\ne m}^M Q \left( \frac{d_{min}}{2 \sigma} \right)
+\]
+
+Ora, siccome per un dato $m$ abbiamo $M-1$ \textit{altri simboli} $n$, questa sommatoria
+diventa semplicemente:
+\[
+    \sum_{n=1, n\ne m}^M Q \left( \frac{d_{min}}{2 \sigma} \right) = 
+    (M-1) Q \left( \frac{d_{min}}{2 \sigma} \right)
+\]
+
+Sostituendo nella disequazione di partenza troviamo:
+\[
+    P_e \le \frac{1}{M} \sum_{m=1}^M \left[ (M-1)Q \left( \frac{d_{min}}{2 \sigma} \right) \right]
+\]
+
+Notiamo a questo punto che il termine nella sommatoria \textit{non dipende} da $m$, per
+cui troviamo finalmente:
+\[
+    P_e \le \frac{1}{M} M(1-M)Q \left( \frac{d_{min}}{2 \sigma} \right)
+\]
+
+Che diventa:
+
+\begin{prop}[UPPER BOUND SU $P_e$]
+    \[
+        P_e \le (M-1) Q \left( \frac{d_{min}}{2 \sigma} \right)
+    \] 
+\end{prop}
+
+\paragraph{Lower bound}
+Proseguiamo ora con la ricerca di un \textbf{lower bound}.
+
+Per effettuare questa stima dobbiamo porci la \textit{domanda opposta} a quella
+precedente, ovvero dobbiamo chiederci \textit{quale sia la probabilità minima
+assoluta di commettere un errore}.
+
+Chiaramente, la \textbf{probabilità di commettere un errore} è sicuramente
+\textbf{maggiore o uguale} alla \textbf{probabilità di confondere il simbolo} trasmesso
+con il suo \textbf{vicino più prossimo} (ovvero, eventualmente, quello 
+a distanza $d_{min}$). Abbiamo allora:
+\[
+    P_e \ge Q \left( \frac{d_{min}}{2 \sigma} \right)
+\]
+
+A questo punto dobbiamo tuttavia fare attenzione al fatto che \textbf{non tutti i simboli}
+della costellazione \textbf{hanno un vicino alla distanza minima}. Definiamo allora
+$N_{min}$ il \textbf{numero di simboli} che \textbf{hanno almeno un vicino a distanza minima}.
+
+Allora, \textit{mediando su tutti} gli $M$ simboli:
+\begin{itemize}
+    \item Per gli $N_{min}$ \textit{simboli "critici"}, la \textbf{probabilità di errore} è
+        \textbf{almeno} $Q( d_{min} / 2 \sigma)$.
+    \item Per gli \textit{altri} $M-N_{min}$ simboli, sappiamo semplicemente
+        che la \textbf{probabilità di errore} è $\ge 0$.
+\end{itemize}
+
+Abbiamo quindi:
+\[
+    P_e \ge \frac{1}{M} \left[ N_{min} Q\left( \frac{d_{min}}{2 \sigma} \right)
+    + (M-N_{min})\cdot 0 \right]
+\]
+
+E allora concludiamo:
+
+\begin{prop}[LOWER BOUND]
+    \[
+        P_e \ge \frac{N_{min}}{M} Q \left( \frac{d_{min}}{2 \sigma} \right)
+    \] 
+\end{prop}
+
+E quindi riassumendo abbiamo:
+
+\begin{theorem}[BOUNDS SULLA PROBABILITA' DI ERRORE]
+    \[
+        \frac{N_{min}}{M} Q \left( \frac{d_{min}}{2 \sigma} \right) \le P_e
+        \le (M-1) Q \left( \frac{d_{min}}{2 \sigma} \right)
+    \] 
+\end{theorem}
+
+\subsection{BER e codifica di Gray}
+
+Facciamo ora una parentesi sul \textbf{BER} (\textit{Bit Error Rate}).
+
+Come abbiamo visto, il \textbf{rumore} può portare il ricevitore a \textbf{sbagliare simbolo}. 
+Abbiamo anche intuito che la stragrande \textbf{maggioranza degli errori} avviene 
+\textbf{tra simboli adiacenti} (in particolare quelli \textit{a distanza minima}): 
+
+\begin{remark}
+    E' \textbf{molto raro} che il rumore sia così forte da 
+    \textit{"far saltare il segnale oltre un simbolo intero"} 
+    per \textbf{confonderlo con uno "lontano"}.
+\end{remark}
+
+Alla luce di questa osservazione, vediamo come possiamo \textbf{mappare "intelligentemente"}
+i \textit{simboli trasmessi} ai \textbf{blocchi di bit}.
+Immaginiamo di associare i bit ai simboli in ordine "naturale":
+\[
+    \begin{aligned}
+        s_{1}(t) &\rightarrow [00] \\ 
+        s_{1}(t) &\rightarrow [01] \\ 
+        s_{1}(t) &\rightarrow [10] \\ 
+        s_{1}(t) &\rightarrow [11]
+    \end{aligned}
+\]
+
+Supponiamo ora che dopo la trasmissione del \textit{simbolo 2} $[01]$ il rumore lo spinga 
+oltre il confine con la \textit{regione 3}: il ricevitore crederebbe quindi
+di aver ricevuto $[10]$, \textbf{sbagliando entrambi i bit}.
+
+Allora:
+
+\begin{remark}
+    Per \textbf{ridurre il BER}, imponiamo che \textbf{simboli adiacenti
+    differiscano per un solo bit}.
+\end{remark}
+
+La mappatura risulterebbe quindi (in questo caso):
+\[
+    \begin{aligned}
+        s_{1}(t) &\rightarrow [00] \\ 
+        s_{1}(t) &\rightarrow [01] \\ 
+        s_{1}(t) &\rightarrow [11] \\ 
+        s_{1}(t) &\rightarrow [10]
+    \end{aligned}
+\]
+
+Con questa codifica, il \textbf{bit error rate} risulta essere:
+
+\begin{prop}[BER CON CODIFICA DI GRAY]
+    \[
+        P_{\text{bit}} = \frac{P_e}{\log_{2}M}
+    \] 
+\end{prop}
+
+Ovvero, la \textbf{probabilità di errore su un bit} dipende solo da:
+\begin{itemize}
+    \item Probabilità di errore \textbf{\textit{sul simbolo}} che lo "contiene".
+    \item \textbf{Numero di bit} per simbolo.
+\end{itemize}
+
+\begin{remark}
+    Chiaramente, la \textbf{complessità delle scelte} da fare per la 
+    \textbf{codifica di Gray} aumenta per \textbf{costellazioni più complicate}.
+\end{remark}
+
+\subsection{Modulazione PAM}
+
+Vediamo ora alcune forme di modulazioni M-arie, cominciando con la
+modulazione \textbf{PAM} (\textit{Pulse Amplitude Modulation}), in cui un
+\textbf{\textit{segnale di base}} è \textbf{associato} a ciascun \textbf{simbolo}
+da un fattore di \textbf{scalamento in ampiezza}.
+
+Consideriamo un \textbf{segnale \textit{"base"}} $h_{\text{TX}}(t)$ che il
+trasmettitore è in grado di generare ed $M$ \textbf{simboli} $m=1,\ldots ,M$.
+
+\begin{definition}[MODULAZIONE PAM]
+    Le \textbf{forme d'onda} associate a ciascun \textbf{simbolo} in una
+    modulazione \textbf{PAM} sono del tipo:
+    \[
+        s_m = \alpha_m h_{\text{TX}}(t)
+    \]
+    Con $\alpha_m = 2m - 1 - M$.
+\end{definition}
+
+Per capire meglio, consideriamo per esempio $M=4$ (4-PAM); allora i coefficienti $\alpha_m$ 
+saranno:
+\[
+    \begin{aligned}
+        \alpha_{1} &= 2\cdot 1 -1-4 = -3 \\ 
+        \alpha_{2} &= 2\cdot 2 -1-4 = -1 \\ 
+        \alpha_{3} &= 2\cdot 3 -1-4 = +1 \\ 
+        \alpha_{4} &= 2\cdot 4 -1-4 = +3 \\ 
+    \end{aligned}
+\]
+
+Proseguiamo ora con la \textit{scelta della base} e con il calcolo
+della \textit{probabilità di errore}.
+
+\paragraph{Scelta della base}
+Siccome \textbf{tutti i segnali} sono \textbf{proporzionali} a $h_{\text{TX}}(t)$, ci troviamo 
+in una situazione del tutto analoga a quella vista nell'esempio~\ref{sec:B_4_BaseUnidimensionale}
+e abbiamo:
+\[
+    \begin{aligned}
+        I = 1 & & \phi_{1}(t) = \frac{h_{\text{TX}}(t)}{\sqrt{E_h}}
+    \end{aligned}
+\]
+
+Troviamo quindi una \textbf{costellazione unidimensionale} in cui i vettori associati
+ai simboli sono i seguenti:
+\[
+    \mathbf{s}_m = \begin{bmatrix} \alpha_m \sqrt{E_h} \end{bmatrix}  
+\]
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stile per i punti
+        signal/.style={circle, fill=black, inner sep=2pt}
+        ]
+
+        % Asse orizzontale
+        \draw[->] (-4.5, 0) -- (4.5, 0);
+
+        % Confini di decisione (linee tratteggiate)
+        \draw[dashed, thick] (-2, -1) -- (-2, 1.2);
+        \draw[dashed, thick] (0, -1) -- (0, 1.2);
+        \draw[dashed, thick] (2, -1) -- (2, 1.2);
+
+        % --- Punti e annotazioni ---
+
+        % s1
+        \node[signal] (s1) at (-3, 0) {};
+        \node[above=0.1cm, font=\small] at (-3, 0) {\(-3\sqrt{E_h}\)};
+        \node[below=0.1cm, font=\small] at (-3, 0) {\(\mathbf{s}_1\)};
+        \node[below=0.7cm, font=\small] at (-3, 0) {\(\alpha_1\sqrt{E_h}\)};
+
+        % s2
+        \node[signal] (s2) at (-1, 0) {};
+        \node[above=0.1cm, font=\small] at (-1, 0) {\(-\sqrt{E_h}\)};
+        \node[below=0.1cm, font=\small] at (-1, 0) {\(\mathbf{s}_2\)};
+        \node[below=0.7cm, font=\small] at (-1, 0) {\(\alpha_2\sqrt{E_h}\)};
+
+        % s3
+        \node[signal] (s3) at (1, 0) {};
+        \node[above=0.1cm, font=\small] at (1, 0) {\(\sqrt{E_h}\)};
+        \node[below=0.1cm, font=\small] at (1, 0) {\(\mathbf{s}_3\)};
+        \node[below=0.7cm, font=\small] at (1, 0) {\(\alpha_3\sqrt{E_h}\)};
+
+        % s4
+        \node[signal] (s4) at (3, 0) {};
+        \node[above=0.1cm, font=\small] at (3, 0) {\(3\sqrt{E_h}\)};
+        \node[below=0.1cm, font=\small] at (3, 0) {\(\mathbf{s}_4\)};
+        \node[below=0.7cm, font=\small] at (3, 0) {\(\alpha_4\sqrt{E_h}\)};
+    \end{tikzpicture}
+    \caption{Costellazione unidimensionale per una modulazione PAM con $M=4$}
+    \label{fig:08_19_CostellazionePAM}
+\end{figure}
+
+La figura~\ref{fig:08_19_CostellazionePAM} mostra la costellazione e le regioni di decisione
+per $M=4$.
+
+\begin{remark}
+    In generale, la costellazione è formata da \textbf{due punti esterni} 
+    ed $M-2$ \textbf{punti interni}.
+    E' facile intuire che la \textbf{probabilità di errore} sarà:
+    \begin{itemize}
+        \item La \textbf{stessa} per i \textbf{due punti esterni}.
+        \item La \textbf{stessa} per i \textbf{punti interni} (ma 
+            \textit{diversa da quella per i punti esterni}).
+    \end{itemize}
+\end{remark}
+
+\paragraph{Energia ed energia media}
+L'\textbf{energia} di \textbf{ciascun segnale} è data da:
+\[
+    E_{s_m} = \int |s_m(t)|^2 dt = |\alpha_m|^2 E_h
+\]
+
+Calcoliamo anche l'\textbf{energia media} della modulazione:
+\[
+    \begin{aligned}
+        E_s &= \frac{1}{M} \sum_{m=1}^M E_{s_m} \\ 
+            &= \frac{1}{M} E_h \sum_{m=1}^M |\alpha_m|^2 \\ 
+            &= \frac{E_h}{M} \sum_{m=1}^M (2m-1-M)^2 \\ 
+            &= E_h \frac{M^2-1}{3}
+    \end{aligned}
+\]
+
+\paragraph{Probabilità di errore}
+Proprio come avevamo visto nell'esempio~\ref{sec:B_4_BaseUnidimensionale}, essendo
+la costellazione unidimensionale, possiamo anche determinare le \textbf{probabilità di errore esatte}.
+
+Per cominciare, abbiamo:
+\[
+    P_e = P[\hat{a}_0 \ne a_{0}] = \frac{1}{M} \sum_{m=1}^M P[\hat{a}_0 \ne a_{0} \;|\; a_{0} = m]
+\]
+Per prima cosa, notiamo che:
+\[
+    a_{0} = m \Longleftrightarrow \alpha_0 = \alpha_m
+\]
+A questo punto, come al solito riscriviamo $P_e$ in \textit{forma vettoriale}:
+\[
+    P_e = \frac{1}{M} \sum_{m=1}^M P[\mathbf{s}_m + \mathbf{w} \not\in R_m \;|\; \alpha_{0} = \alpha_m]
+\]
+
+Calcoliamo ora la probabilità di errore per i \textbf{due punti esterni}:
+\[
+    \begin{aligned}
+        P_{e, \text{outer}} &= P[-3\sqrt{E_h} + w > -2\sqrt{E_h}] \\ 
+            &= P[3\sqrt{E_h} + w < 2\sqrt{E_h}] \\ 
+            &= P[w > \sqrt{E_h} ] = P[w < -\sqrt{E_h}] \\ 
+            &= Q \left( \frac{\sqrt{E_h}}{\sigma} \right)
+    \end{aligned}
+\]
+
+Ora passiamo alla probabilità di errore per i \textbf{punti interni}:
+\[
+    \begin{aligned}
+        P_{e, \text{inner}} &= P[-\sqrt{E_h} + w < -2\sqrt{E_h} ] + P[-\sqrt{E_h} + w > 0] \\ 
+            &= P[ w < -\sqrt{E_h} ] + P[ w > \sqrt{E_h} ] \\
+            &= 2P[ w > \sqrt{E_h} ] \\ 
+            &= 2Q \left( \frac{\sqrt{E_h}}{\sigma} \right)
+    \end{aligned}
+\]
+
+\begin{remark}
+    Abbiamo calcolato $P_{e, \text{inner}}$ per $m=2$; chiaramente, avremmo
+    ottenuto lo \textbf{stesso risultato} anche per $m=3$.
+
+    Inoltre, il risultato è valido in generale, anche per $M>4$.
+\end{remark}
+
+La \textbf{probabilità di errore} su \textbf{tutti i simboli} sarà quindi:
+
+\begin{prop}[$P_e$ NELLA MODULAZIONE PAM]
+    \[
+        \begin{aligned}
+            P_e &= \frac{1}{M} \left[ 2\cdot Q\left( \frac{\sqrt{E_h}}{\sigma} \right) + 
+                (M-2)\cdot 2Q\left( \frac{\sqrt{E_h}}{\sigma} \right) \right] \\ 
+                &= 2\left( 1 - \frac{1}{M} \right) Q\left( \frac{\sqrt{E_h}}{\sigma} \right)
+        \end{aligned}
+    \] 
+\end{prop}
+
+\paragraph{Probabilità di errore ed SNR}
+A questo punto, ricordando che:
+\[
+    E_s = \frac{M^2-1}{3}E_h \implies E_h = \frac{3E_s}{M^2 -1}
+\]
+Riscriviamo la \textbf{probabilità di errore} come segue:
+\[
+    P_e = 2 \left( 1 - \frac{1}{M} \right) Q \left( \sqrt{\frac{3 E_s}{(M^2 -1)\sigma^2}} \right)
+\]
+E riconosciamo che:
+\[
+    \frac{E_s}{\sigma^2} \propto \Lambda \;\; \text{(SNR)}
+\]
+E possiamo quindi osservare l'\textbf{andamento della probabilità di errore}
+in \textbf{funzione di SNR} e al \textbf{variare di M} nel grafico
+in figura~\ref{fig:08_20_PErrSNRDiversiM}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        declare function={
+            % Approssimazione polinomiale di Abramowitz-Stegun per Q(x)
+            t(\x) = 1 / (1 + 0.2316419 * \x);
+            Q(\x) = 0.39894228 * exp(-0.5 * \x * \x) * (0.31938153 * t(\x) - 0.35656378 * pow(t(\x), 2)
+            + 1.78147793 * pow(t(\x), 3) - 1.82125597 * pow(t(\x), 4) + 1.33027442 * pow(t(\x), 5));
+        }
+        ]
+        \begin{semilogyaxis}[
+            width=0.8\textwidth,
+            height=7cm,
+            xmin=0, xmax=30,
+            ymin=1e-6, ymax=1,
+            xlabel={\((E_s/\sigma^2)_{\text{dB}}\)},
+            ylabel={\(P_e\)},
+            xtick={0,5,10,15,20,25,30},
+            ytick={1,1e-1,1e-2,1e-3,1e-4,1e-5,1e-6},
+            yticklabels={\(10^0\), \(10^{-1}\), \(10^{-2}\), \(10^{-3}\), \(10^{-4}\),
+            \(10^{-5}\), \(10^{-6}\)},
+            grid=major,
+            grid style={dashed, gray!30},
+            axis line style={-Stealth, thick},
+            tick style={thick},
+            ]
+
+            % --- Curva M=2 (raggiunge 10^-6 intorno a 13.5 dB) ---
+            \addplot[thick, nord10, domain=0:15, samples=100] 
+                {2*(1 - 1/2) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(2,2) - 1)))};
+            \node[text=nord10, font=\bfseries\small, anchor=east] at (axis cs:11.2, 1e-4) {\(M=2\)};
+
+            % --- Curva M=4 (raggiunge 10^-6 intorno a 20.5 dB) ---
+            \addplot[thick, nord11, domain=0:22, samples=100] 
+                {2*(1 - 1/4) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(4,2) - 1)))};
+            \node[text=nord11, font=\bfseries\small, anchor=east] at (axis cs:18.3, 1e-4) {\(M=4\)};
+
+            % --- Curva M=8 (raggiunge 10^-6 intorno a 27 dB) ---
+            \addplot[thick, nord14, domain=0:28, samples=100] 
+                {2*(1 - 1/8) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(8,2) - 1)))};
+            \node[text=nord14, font=\bfseries\small, anchor=west] at (axis cs:25.4, 1e-4) {\(M=8\)};
+        \end{semilogyaxis}
+    \end{tikzpicture}
+    \caption{Probabilità di errore in funzione di SNR per alcuni valori di $M$ 
+        nella modulazione PAM}
+    \label{fig:08_20_PErrSNRDiversiM}
+\end{figure}
+
+\begin{remark}[CONFRONTO AL VARIARE DI M]
+    Osservando il grafico notiamo che:
+    \begin{itemize}
+        \item A \textbf{parità} di \textbf{probabilità di errore}, con valori \textbf{minori} 
+            di $M$ è richiesto un \textbf{SNR minore}.
+        \item A \textbf{parità} di \textbf{SNR}, otteniamo \textbf{prestazioni migliori}
+            con \textbf{valori più bassi} di $M$.
+    \end{itemize}
+\end{remark}
+
+Ciò è dovuto al fatto che, nella realtà, i \textbf{trasmettitori} presentano un
+\textbf{limite fisico di potenza} $E_{\text{cap}}$, per cui si ha:
+\[
+    E_{\text{max}} = E_M \propto (M-1)^2 E_h < E_{\text{cap}}
+\]
+Allora all'\textit{aumentare} di $M$ saremo costretti a \textbf{diminuire l'energia}
+$E_h$ del \textit{"segnale base"}. Siccome abbiamo:
+\[
+    d_{\text{min}} = 2 \sqrt{E_h} = \sqrt{\frac{12 E_s}{M^2-1}}  
+\]
+intuiamo che \textbf{all'aumentare di M} abbiamo una \textbf{conseguente diminuzione}
+della \textbf{distanza minima} tra i \textbf{punti della costellazione}.
+Questo porta, come sappiamo, ad un \textbf{aumento della probabilità di errore}.
+
+Infine, concludiamo l'analisi con una \textit{stima} della \textbf{distanza tra le curve}.
+Per \textit{grandi valori} di $M$ abbiamo:
+\[
+    P_e \approx 2 Q \left( \sqrt{\frac{3E_s}{M^2 \sigma^2}} \right)
+\]
+Immaginiamo ora di \textbf{raddoppiare i simboli}, passando da $M_{1}$ a $M_{2}=2M_{1}$.
+Se vogliamo \textbf{mantenere la stessa probabilità di errore}, dovremo 
+avere $E_s'$ tale che:
+\[
+    \frac{3E_s}{M_{1}^2 \sigma^2} = \frac{3E_s'}{(M_{2}^2 \sigma^2}
+\]
+cioè:
+\[
+    \frac{E_s}{M_{1}^2} = \frac{E_s'}{4M_{1}^2} \implies E_s' = 4E_s
+\]
+
+Capiamo quindi che per \textit{raddoppiare i simboli} dobbiamo 
+\textit{quadruplicare l'energia media} trasmessa. In Decibel abbiamo quindi
+un incremento di:
+\[
+    10log_{10}(4) \approx 10\cdot 0.602 \approx 6 \text{ dB}
+\]
+E infatti anche in figura notiamo che, \textit{fissato un valore} di $P_e$, la
+\textit{distanza tra le curve} è circa 6 decibel.
+
+\subsection{Modulazione QAM}
+
+Passiamo ora alla modulazione \textbf{QAM} (\textit{Quadrature Amplitude Modulation}).
+
+Come prima, consideriamo una \textit{"forma d'onda di base"} $h_{\text{TX}}(t)$
+che può essere generata dal trasmettitore, ed $M$ simboli $m=1,\ldots ,M$.
+
+\begin{definition}[MODULAZIONE QAM]
+    I segnali \textbf{associati} a \textbf{ciascum simbolo} sono:
+    \[
+        s_m(t) = [\alpha_{m,I}h_{\text{TX}}(t)] \cos(2\pi f_{0}t)
+        -[\alpha_{m,Q}h_{\text{TX}}(t)] \sin(2\pi f_{0}t) \\ 
+    \]
+    Dove:
+    \[
+        \begin{aligned}
+            \alpha_{m,I} &\in \{\pm 1, \pm 3, \ldots , \pm 2L_I-1 \} \\ 
+            \alpha_{m,Q} &\in \{\pm 1, \pm 3, \ldots , \pm 2L_Q-1 \}  
+        \end{aligned}  
+    \] 
+\end{definition}
+
+Notiamo cioè che la modulazione QAM \textbf{associa ogni simbolo} ad una
+\textbf{coppia di coefficienti reali} $(\alpha_{m,I}, \alpha_{m,Q})$ che modulano
+\textbf{due sinusoidi sfasate in quadratura} (da cui il nome).
+La figura~\ref{fig:08_21_TrasmettitoreQam} mostra la \textit{schematizzazione} di un trasmettitore QAM.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stili per i blocchi
+        block/.style={draw=nord0, fill=nord14!20, rectangle, minimum height=1cm,
+        minimum width=1.5cm, align=center, font=\small, text=nord0},
+        mult/.style={draw=nord0, circle, fill=white, inner sep=1pt, font=\small},
+        sum/.style={draw=nord0, circle, fill=white, inner sep=1pt, font=\small, minimum size=0.6cm},
+        splitter/.style={draw=nord0, fill=white, rectangle, minimum width=0.6cm, minimum height=0.6cm},
+        % Stile per il riquadro del trasmettitore
+        container/.style={draw=nord3, dashed, thick, inner sep=15pt, rounded corners=2pt}
+    ]
+        
+        % --- Nodi di ingresso e splitter ---
+        \node (input) at (-1, 0) {bit};
+        \node[splitter] (split) at (1, 0) {};
+        \draw[->] (input) -- (split);
+        
+        % --- Ramo I (Alto) ---
+        \node[block] (hI) at (3.5, 2) {\(h_{Tx}(t)\)};
+        \node[mult] (multI) at (6, 2) {\(\times\)};
+        \draw[->] (split.east) -- ++(0.3,0) |- (hI.west);
+        \node[above] at (2.3, 2) {\(\alpha_{m,I}\)}; % Etichetta alpha_I
+        \draw[->] (hI) -- (multI);
+        
+        % Portante I
+        \draw[<-] (multI.south) -- ++(0,-0.5) node[below, font=\small] {\(\cos(2\pi f_0 t)\)};
+        
+        % --- Ramo Q (Basso) ---
+        \node[block] (hQ) at (3.5, -2) {\(h_{Tx}(t)\)};
+        \node[mult] (multQ) at (6, -2) {\(\times\)};
+        \draw[->] (split.east) -- ++(0.3,0) |- (hQ.west);
+        \node[below] at (2.3, -2) {\(\alpha_{m,Q}\)}; % Etichetta alpha_Q
+        \draw[->] (hQ) -- (multQ);
+        
+        % Portante Q
+        \draw[<-] (multQ.north) -- ++(0,0.5) node[above, font=\small] {\(-\sin(2\pi f_0 t)\)};
+        
+        % --- Sommatore Finale ---
+        \node[sum] (somma) at (8.5, 0) {\(+\)};
+        
+        % Collegamenti al sommatore
+        \draw[->] (multI.east) -| (somma.north);
+        \draw[->] (multQ.east) -| (somma.south);
+        
+        % --- Uscita ---
+        \draw[->] (somma.east) -- ++(1,0) node[right] {\(s_m(t)\)};
+        
+        % --- Etichette dei rami ---
+        \node[font=\large, text=nord3] at (6.5, 2.6) {I};
+        \node[font=\large, text=nord3] at (6.5, -2.6) {Q};
+        
+        % --- Riquadro Trasmettitore (TRAS) ---
+        \usetikzlibrary{fit}
+        \node[container, fit=(split) (hI) (hQ) (multI) (multQ) (somma), 
+            label={[font=\bfseries\small, text=nord0]above:TRAS}] (tras) {};
+    \end{tikzpicture}
+    \caption{Schema a blocchi del trasmettitore QAM}
+    \label{fig:08_21_TrasmettitoreQam}
+\end{figure}
+
+Analizziamo ora questo tipo di modulazione più nel dettaglio.
+
+\paragraph{Sinusoidi portanti}
+Per cominciare, chiariamo il ruolo delle due sinusoidi con un esempio.
+Immaginiamo di \textit{voler trasmettere un segnale} $h_{\text{TX}}(t)$ a
+\textit{bassa frequenza} $f$, e quindi \textit{grande lunghezza d'onda} $\lambda$: l'antenna
+dovrebbe essere \textit{enorme} (solitamente di lunghezza $\approx \frac{1}{2}\lambda$) e,
+probabilmente, \textit{non fisicamente realizzabile}. Per risolvere il problema dobbiamo
+quindi \textbf{traslare il segnale} su una \textbf{frequenza più alta}.
+
+\begin{remark}[PORTANTI]
+    Le due \textbf{sinusoidi} sono dette anche \textbf{portanti} poichè
+    fanno \textbf{\textit{"da veicolo"} per il segnale} $h_{\text{TX}}(t)$, 
+    portandolo alla frequenza $f_{0}$ (generalmente nel range delle \textit{radiofrequenze}).
+\end{remark}
+
+\paragraph{Quadratura di fase e ortogonalità}
+Oltre al concetto di portanti, osserviamo che la moltiplicazione per le sinusoidi 
+introduce anche un altro importante vantaggio:
+
+\begin{remark}
+    Dato che le due sinusoidi sono in \textbf{quadratura di fase},
+    risultano essere \textbf{ortogonali}:
+    \[
+        \int_0^T \cos(2\pi f_{0}t) \sin(2\pi f_{0}t) dt = 0
+    \] 
+\end{remark}
+
+Di conseguenza, anche i segnali $h_{\text{TX}}(t) \cos(2\pi f_{0}t)$ e 
+$h_{\text{TX}}(t) \sin(2\pi f_{0}t)$ sono \textbf{ortogonali} e 
+costituiscono quindi (con un opportuno scalamento) una \textbf{base ortonormale} 
+$\mathcal{B}=\{\phi_{1},\phi_{2}\}$ valida:
+\[
+    \begin{aligned}
+        \phi_{1}(t) &= \sqrt{\frac{2}{E_h}} h_{\text{TX}}(t) \cos (2\pi f_{0}t) \\ 
+        \phi_{2}(t) &= -\sqrt{\frac{2}{E_h}} h_{\text{TX}}(t) \sin (2\pi f_{0}t) 
+    \end{aligned}
+\]
+Ciascun segnale può quindi essere scritto come segue:
+\[
+    s_m(t) = \alpha_{m,I} \sqrt{\frac{E_h}{2}} \phi_{1}(t) 
+    + \alpha_{m,Q}\sqrt{\frac{E_h}{2}}\phi_{2}(t) 
+\]
+E quindi, in forma vettoriale, abbiamo:
+\[
+    \mathbf{s}_m = \begin{bmatrix} \alpha_{m,I} \sqrt{\frac{E_h}{2}} 
+        & \alpha_{m,Q}\sqrt{\frac{E_h}{2}} \end{bmatrix} 
+\]
+Al netto di un fattore che dipende dall'energia di $h_{\text{TX}}$, possiamo scrivere
+per comodità:
+\[
+    \mathbf{s}_m = \begin{bmatrix} \alpha_{m,I} & \alpha_{m,Q} \end{bmatrix} 
+\]
+A questo punto, notiamo che possiamo anche scrivere $s_m(t)$ come segue:
+\[
+    s_m(t) = \Re \left[ (\alpha_{m,I} + j \alpha_{m,Q})h_{\text{TX}}(t) e^{j2\pi f_{0}t} \right]
+\]
+E allora possiamo dire che:
+
+\begin{prop}
+    La \textbf{rappresentazione vettoriale} dei segnali \textbf{può essere mappata}
+    nei seguenti \textbf{punti} del \textbf{piano complesso}:
+    \[
+        \alpha_{m,I} + j \alpha_{m,Q}
+    \] 
+\end{prop}
+
+Infine, è da notare anche che:
+
+\begin{remark}[UTILTITA' PRATICA]
+    L'ortogonalità permette di trasmettere \textbf{due flussi di dati indipendenti} 
+    (uno sul ramo I e uno sul ramo Q) \textbf{contemporaneamente} sulla \textbf{stessa frequenza} 
+    $f_{0}$, \textbf{senza che interferiscano} tra loro. 
+    Ciò \textit{raddoppia l'efficienza spettrale} del sistema rispetto a una modulazione PAM.
+\end{remark}
+
+\paragraph{Costellazione Square QAM}
+Ricapitolando, possiamo dire che:
+
+\begin{remark}[IDEA DI BASE]
+    L'idea alla base della QAM è che essa non è altro che 
+    \textbf{due modulazioni PAM indipendenti} trasmesse insieme grazie 
+    all'\textbf{ortogonalità delle portanti}.
+\end{remark}
+
+L'interpretazione data sopra ci è di grande aiuto anche per 
+determinare la \textbf{costellazione} associata alla QAM.
+
+Per capire meglio, consideriamo una modulazione \textbf{Square QAM}, ovvero
+in cui $M=L^2$ (cioè abbiamo lo \textit{stesso numero di livelli su entrambi gli assi}), dove:
+\begin{itemize}
+    \item $L=2^b$ è una potenza di due ($b$ è il \textit{numero di bit per asse}).
+    \item  Il \textbf{numero di bit per simbolo} è $\log_{2}M = 2b$
+\end{itemize}
+
+Consideriamo per esempio $M=16$, e quindi $L=4$:
+\begin{itemize}
+    \item Su ciascun asse (I e Q) abbiamo \textbf{quattro livelli}.
+    \item Le \textbf{ampiezze normalizzate} sono $\{-3,-1,+1,+3\}$.
+\end{itemize}
+
+La figura~\ref{fig:08_22_GrigliaQAM} ci fornisce una visualizzazione dei \textbf{livelli sui due assi}
+e delle regioni di decisione risultanti (tratteggiate in verde).
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stile per i punti della costellazione
+        signal/.style={circle, fill=nord0, inner sep=2.5pt},
+        % Stile per le annotazioni
+        annot/.style={font=\small, text=nord3}
+        ]
+
+        % --- Griglia di sfondo (opzionale, per mostrare le combinazioni) ---
+        \draw[nord14!80, dashed, step=2] (-3.5,-3.5) grid (3.5,3.5);
+
+        % --- Assi Cartesiani ---
+        \draw[->] (-4.5, 0) -- (4.5, 0) node[right] {\(\phi_1\) (I)};
+        \draw[->] (0, -4.5) -- (0, 4.5) node[above] {\(\phi_2\) (Q)};
+
+        % --- Punti della Costellazione (Griglia 4x4) ---
+        \foreach \x in {-3, -1, 1, 3} {
+            \foreach \y in {-3, -1, 1, 3} {
+                \node[signal] at (\x, \y) {};
+            }
+        }
+
+        % --- Etichette sugli Assi ---
+        % Etichette asse x
+        \node[below, annot] at (-3, 0) {\(-3\)};
+        \node[below, annot] at (-1, 0) {\(-1\)};
+        \node[below, annot] at (1, 0) {\(+1\)};
+        \node[below, annot] at (3, 0) {\(+3\)};
+
+        % Etichette asse y
+        \node[left, annot] at (0, -3) {\(-3\)};
+        \node[left, annot] at (0, -1) {\(-1\)};
+        \node[left, annot] at (0, 1) {\(+1\)};
+        \node[left, annot] at (0, 3) {\(+3\)};
+    \end{tikzpicture}
+    \caption{Costellazione associata ad una $16$-QAM}
+    \label{fig:08_22_GrigliaQAM}
+\end{figure}
+
+Nella figura, tutte le coordinata sono normalizzate rispetto al fattore $\sqrt{\frac{E_h}{2}}$.
+E' quindi facile intuire che la \textbf{distanza minima} (che è anche la distanza tra due 
+punti adiacenti qualsiasi) è:
+\[
+    d_{\text{min}} = 2 \sqrt{\frac{E_h}{2}} = \sqrt{2E_h} 
+\]
+E i \textbf{confini} delle \textbf{regioni di decisione} si troveranno a $d_{\text{min}}/2$
+dai due punti adiacenti.
+
+\paragraph{Probabilità di errore}
+Ora che abbiamo determinato \textit{costellazione} e \textit{regioni di decisione}, possiamo
+concludere l'analisi della modulazione QAM con il calcolo della \textbf{probabilità di errore}.
+
+A \textit{differenza della PAM}, in cui l'errore avviene solo se si supera una soglia lungo 
+una \textit{singola linea}, nella \textbf{QAM} il ricevitore deve \textbf{decidere sia la coordinata 
+I che la coordinata Q}. 
+
+In particolare, notiamo che possiamo distinguere i punti in:
+\begin{enumerate}
+    \item $(L-2)^2$ \textbf{punti interni}.
+    \item $4(L-2)$ \textbf{punti esterni} (sul bordo, angoli esclusi).
+    \item $4$ \textbf{angoli}.
+\end{enumerate}
+
+Definiamo $d\coloneqq d_{\text{min}}/2$ e $Q\coloneqq Q(d/\sigma)$ per comodità e
+calcoliamo le probabilità di errore nei tre casi:
+\begin{enumerate}
+    \item \textbf{Punti interni}: un errore si verifica se il \textbf{rumore} spinge il segnale 
+        \textbf{oltre il confine destro o sinistro} (sull'asse I) oppure 
+        \textbf{oltre il confine superiore o inferiore} (sull'asse Q). La probabilità di sbagliare 
+        è $2Q$ per \textit{entrambi gli assi}, per cui la probabilità di prendere la decisione
+        corretta (su entrambi gli assi) è $P_c = (1-2Q)^2$. Abbiamo quindi:
+        \[
+            P_{e,\text{inner}} = 1 - (1-2Q)^2 = 4Q - 4Q^2 \approx 4Q
+        \] 
+        (Abbiamo \textit{trascurato il termine di secondo ordine}: ci aspettiamo infatti che $Q$
+        assuma un valore basso, e quindi $Q^2\ll Q$)
+    \item \textbf{Punti esterni}: questi punti sono \textbf{delimitati da tre confini}, per cui 
+        abbiamo errore con probabilità $2Q$ \textit{sull'asse in cui sono "interni"} e
+        con probabilità $Q$ \textit{sull'asse in cui sono "esterni"}. La probabilità di
+        prendere la decisione corretta è quindi $P_c = (1-2Q)(1-Q)$, e la probabilità
+        di \textbf{errore} risulta:
+        \[
+            P_{e,\text{edge}} = 1 - (1-2Q)(1-Q) = 1 - (1-3Q+2Q^2) \approx 3Q
+        \] 
+    \item \textbf{Angoli}: questi punti sono delimitati da \textbf{due soli confini} (\textit{uno
+        per asse}). La probabilità di sbagliare su \textit{un asse} è quindi $Q$ e abbiamo
+        $P_c = (1-Q)^2$. La probabilità di \textbf{errore} risulta quindi:
+        \[
+            P_{e,\text{corner}} = 1 - (1-Q)^2 = 1 - (1-2Q+Q^2) \approx 2Q
+        \] 
+\end{enumerate}
+
+Infine, la \textbf{probabilità di errore} "complessiva" è data dalla \textbf{media pesata} delle
+probabilità calcolate sopra:
+\[
+    \begin{aligned}
+        P_e &= \frac{1}{M} \left[ (L-2)^2\cdot 4Q + 4(L-2)\cdot 3Q + 4\cdot 2Q \right] \\ 
+            &= 4 \left( 1 - \frac{1}{L} \right) Q \left( \frac{\sqrt{E_h}}{\sqrt{2} \sigma} \right) \\ 
+            &= 4 \left( 1 - \frac{1}{\sqrt{M}} \right) Q \left( \frac{d_{\text{min}}}{2\sigma} \right) \\ 
+    \end{aligned}
+\]
+
+\paragraph{Probabilità di errore su bit e SNR}
+Applicando una \textbf{codifica di Gray} a \textit{ciascuno dei due assi} otteniamo
+una \textbf{cofidica di Gray bidimensionale} con cui la \textbf{probabilità di 
+errore su bit} (\textit{bit error rate}) è data da:
+\[
+    \begin{aligned}
+        P_{\text{bit}} &= \frac{P_e}{\log_{2}M} \\ 
+            &= \frac{4}{\log_{2}M} \left( 1 - \frac{1}{\sqrt{M}} \right)
+             Q \left( \frac{d_{\text{min}}}{2 \sigma} \right)
+    \end{aligned}
+\]
+Ricordiamo ora che:
+\[
+    d_{\text{min}} = \sqrt{\frac{E_h}{2}} 
+\]
+Come avevamo fatto con la modulazione PAM nella sezione precedente, determiniamo 
+$E_s$ in modo da poter esprimere $E_h$ in termini di $M$:
+\[
+    \begin{aligned}
+        E_s &= E_{s,I} + E_{s,Q} = \frac{1}{L} \sum_{l=1}^L (E_{s_{l,I}} + E_{s_{l,Q}}) \\ 
+            &= \frac{E_h}{2L} \sum_{l=1}^L 2(2l-1-L)^2 \\ 
+            &= \frac{E_h}{L} \sum_{l=1}^L 2(2l-1-L)^2 \\ 
+            &= E_h \frac{L^2 - 1}{3} = E_h \frac{M-1}{3}
+    \end{aligned}
+\]
+Abbiamo quindi:
+\[
+    E_h = \frac{3E_s}{M-1}
+\]
+Che ci permette di scrivere:
+\[
+    \begin{aligned}
+        P_{\text{bit}} &= 4 \left( 1 - \frac{1}{\sqrt{M}} \right) 
+            Q\left( \sqrt{\frac{E_h}{2}} \frac{1}{\sigma} \right) \\ 
+            &= 4 \left( 1 - \frac{1}{\sqrt{M}} \right) 
+            Q\left( \sqrt{\frac{3E_s}{2(M-1) \sigma^2}} \right)
+    \end{aligned}
+\]
+Ma:
+\[
+    \frac{E_s}{\sigma^2} \propto \Lambda \text{ (SNR)}
+\]
+
+E possiamo quindi osservare l'\textbf{andamento del bit error rate} in \textbf{funzione di SNR}
+e al \textbf{variare di M} nel grafico in figura~\ref{fig:08_23_PbitSNRQAM}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        declare function={
+            % Approssimazione polinomiale di Abramowitz-Stegun per Q(x)
+            t(\x) = 1 / (1 + 0.2316419 * \x);
+            Q(\x) = 0.39894228 * exp(-0.5 * \x * \x) * (0.31938153 * t(\x) - 0.35656378 * pow(t(\x), 2)
+            + 1.78147793 * pow(t(\x), 3) - 1.82125597 * pow(t(\x), 4) + 1.33027442 * pow(t(\x), 5));
+        }
+        ]
+        \begin{semilogyaxis}[
+            width=0.85\textwidth,
+            height=7.5cm,
+            xmin=0, xmax=35,
+            ymin=1e-6, ymax=1,
+            title style={font=\bfseries},
+            xlabel={$(E_s/\sigma^2)_{\mathrm{dB}}$},
+            ylabel={$P_{\mathrm{bit}}$},
+            xtick={0,5,10,15,20,25,30,35},
+            ytick={1,1e-1,1e-2,1e-3,1e-4,1e-5,1e-6},
+            yticklabels={$10^0$, $10^{-1}$, $10^{-2}$, $10^{-3}$,
+            $10^{-4}$, $10^{-5}$, $10^{-6}$},
+            grid=major,
+            grid style={dashed, gray!30},
+            axis line style={-Stealth, thick},
+            tick style={thick},
+            ]
+
+            % --- Curva M=4 (4-QAM) ---
+            \addplot[thick, nord10, domain=0:22, samples=150]
+            {4 * (1 - 1/sqrt(4)) * Q(sqrt(exp(x * 0.2302585) * 3 / (2*(4 - 1))))};
+            \node[text=nord10, font=\bfseries\small, anchor=west] at (axis cs:14.8, 1e-4) {M=4};
+
+            % --- Curva M=16 (16-QAM) ---
+            \addplot[thick, nord11, domain=0:28, samples=150]
+            {4 * (1 - 1/sqrt(16)) * Q(sqrt(exp(x * 0.2302585) * 3 / (2*(16 - 1))))};
+            \node[text=nord11, font=\bfseries\small, anchor=west] at (axis cs:22.5, 1e-4) {M=16};
+
+            % --- Curva M=64 (64-QAM) ---
+            \addplot[thick, nord14, domain=0:34, samples=150]
+            {4 * (1 - 1/sqrt(64)) * Q(sqrt(exp(x * 0.2302585) * 3 / (2*(64 - 1))))};
+            \node[text=nord14, font=\bfseries\small, anchor=west] at (axis cs:28.5, 1e-4) {M=64};
+        \end{semilogyaxis}
+    \end{tikzpicture}
+    \caption{Bit error rate in funzione di SNR per alcuni valori di $M$ nella modulazione QAM}
+    \label{fig:08_23_PbitSNRQAM}
+\end{figure}
+
+\subsection{Modulazione PSK}
+
+... next lesson
