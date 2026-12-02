@@ -625,3 +625,404 @@ seguenti passaggi:
         \item \textbf{Ripetere} dal passo 1 finché $UB - LB = \le \varepsilon$ (entro una tolleranza prefissata).
     \end{enumerate}
 \end{definition}
+
+\subsection{Caso generale}
+
+Sopra abbiamo discusso il \textit{"caso base"} in cui il problema è composto da
+\textit{un blocco solo}. Se invece avessimo un \textbf{caso più generale}, 
+con \textbf{diversi blocchi}, le \textbf{variabili di ricorso} sarebbero
+\textbf{partizionate} in $k$ insiemi disgiunti $y_{1},y_{2},\ldots ,y_k$.
+Abbiamo quindi un problema del tipo:
+\[
+    \begin{cases}
+        \min c^\top x + \sum_{i=1}^k d_i^\top y_i \\ 
+        Ax \ge b \\ 
+        T_i x + Q_i y_i \ge r_i & \forall i=1,\ldots ,k \\ 
+        y \ge 0
+    \end{cases}
+\]
+
+Quando il \textbf{master fissa} $x=x^*$, il \textit{problema residuo} si \textbf{spezza} in
+$k$ \textbf{sottoproblemi slave} indipendenti:
+\[
+    z^*_i = \begin{cases}
+        \min d_i^\top y_i \\ 
+        Q_i y_i \ge r_i - T_i x^* \\ 
+        y_i \ge 
+    \end{cases} \; \forall i = 1,\ldots ,k
+\]
+
+E' importante notare che:
+
+\begin{remark}[CONTRIBUTO DI CIASCUN BLOCCO]
+    \textbf{Ciascun blocco} è associato ad una \textbf{propria variabile} $\eta_i$
+    e produce \textbf{un proprio taglio} ad \textit{ogni iterazione}
+    dell'algoritmo.
+\end{remark}
+
+Concludiamo infine con una nota sull'\textbf{applicabilità} della decomposizione di Benders:
+
+\begin{remark}[APPLICABILITA']
+    La decomposizione di Benders è \textbf{applicabile anche} quando il problema non presenta 
+    a priori più blocchi indipendenti, ma \textbf{"diventa" facile una volta fissate le variabili 
+    complicanti} $x$.
+\end{remark}
+
+In particolare, in un qualunque problema \textbf{MIP generico}, fissando 
+tutte le variabili intere $x \in \mathbb{Z}^n$ il sottoproblema residuo nelle sole variabili 
+continue $y$ \textit{diventa} un problema di \textbf{Programmazione Lineare} (a singolo blocco 
+$k=1$), permettendo comunque di separare la componente combinatoria da quella continua.
+
+\section{Decomposizione di Dantzig-Wolfe}
+
+Vediamo ora un'\textit{altra tecnica di decomposizione}, che si applica nel caso in cui
+abbiamo dei \textbf{vincoli complicanti} (invece che \textit{variabili complicanti}).
+Si tratta cioè di problemi del tipo mostrato in figura~\ref{fig:06_06_VincoliComplicanti}:
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[scale=1.05]
+        % --- Intestazioni colonne (gruppi di variabili) ---
+        \node[font=\large\bfseries, nord10] at (1.0, 4.85) { $x$ };
+        \node[font=\large\bfseries, nord14] at (3.0, 4.85) { $y$ };
+        \node[font=\large\bfseries, nord12] at (5.0, 4.85) { $z$ };
+
+        % --- Sfondo matrice ---
+        \fill[nord6!15] (0, -1.1) rectangle (6, 4.5);
+
+        % --- Blocchi diagonali non nulli ---
+        \foreach \cx/\cy/\col/\letr in {0/3.0/nord10/X, 2.0/1.5/nord14/Y, 4.0/0.0/nord12/Z} {
+            \fill[\col!15] (\cx, \cy) rectangle (\cx+2.0, \cy+1.5);
+            \node[\col] at (\cx+1, \cy+0.75) {\letr};
+        }
+
+        % --- Blocco inferiore condiviso (vincoli su X, Y, Z) ---
+        \fill[nord11!15] (0, -1.1) rectangle (6, 0.0);
+        \node[nord11] at (3.0, -0.55) { X, Y, Z };
+
+        % --- Griglia della matrice ---
+        \draw[thick, nord0] (0, -1.1) rectangle (6, 4.5);
+        \draw[thick, nord3] (2.0, 0.0) -- (2.0, 4.5);
+        \draw[thick, nord3] (4.0, 0.0) -- (4.0, 4.5);
+        \draw[thick, nord3] (0, 0.0) -- (6, 0.0);
+        \draw[thick, nord3] (0, 1.5) -- (6, 1.5);
+        \draw[thick, nord3] (0, 3.0) -- (6, 3.0);
+
+        % --- Elementi nulli fuori diagonale ---
+        \foreach \x/\y in {3.0/3.75, 5.0/3.75, 1.0/2.25, 5.0/2.25, 1.0/0.75, 3.0/0.75} {
+            \node[font=\Large, nord3] at (\x, \y) { 0 };
+        }
+    \end{tikzpicture}
+    \caption{Vincoli non del tutto indipendenti}
+    \label{fig:06_06_VincoliComplicanti}
+\end{figure}
+
+Per cominciare, consideriamo prima il \textit{"caso base"}, in cui abbiamo
+a che fare con \textbf{un blocco solo} (e consideriamo per ora 
+\textit{solo problemi di PL, quindi senza variabili intere}):
+\[
+    \begin{cases}
+        \min c^\top x \\ 
+        Ax = b & m_{1} \text{ Vincoli facili} \\ 
+        Dx = d & m_{2} \text{ Vincoli difficili} \\ 
+        x \ge 0
+    \end{cases}
+\]
+
+\begin{remark}
+    Nel caso a \textit{singolo blocco}, sia i \textit{vincoli facili}
+    che i \textit{vincoli complicanti} coinvolgono \textit{tutte le variabili}.
+\end{remark}
+
+\subsection{Idea alla base}
+
+Vediamo adesso qual è l'\textit{idea alla base di questa tecnica}.
+Per cominciare, notiamo che possiamo scrivere il \textbf{vettore} $x$ come segue:
+\[
+    x = \underbrace{ \left\{ x\in \mathbb{R}^n \;|\; Ax = b \;, x\ge 0 \right\} }_{\coloneqq P_x}
+        \cap \{x\in \mathbb{R}^n \;|\; Dx = d \}    
+\]
+
+\textbf{Spezziamo} cioè la regione ammissibile in una \textbf{"parte facile"} che
+chiamiamo $P_x$, ed una \textbf{"difficile"} (la seconda).
+
+Facciamo ora un'assunzione su cui si baserà poi tutto il ragionamento:
+
+\begin{prop}[ASSUNZIONE DI PARTENZA]
+    Siamo in grado di \textbf{ottimizzare una \textit{qualsiasi} funzione lineare} su $P_x$.
+\end{prop}
+
+Notiamo a questo punto che $P_x$ è \textbf{descrizione esterna} (intersezione di vincoli)
+di un \textbf{politopo}. Ricordiamo che potevamo descrivere il politopo anche come
+\textbf{combinazione convessa dei suoi vertici}; facciamolo:
+\[
+    P_x = \left\{ x\in \mathbb{R}^n \;|\; x = \displaystyle\sum_{g\in G} \lambda_g v_g
+    \;, \sum_{g\in G}\lambda_g = 1 \;, \lambda \ge 0 \right\}  
+\]
+Dove i vettori $v_g$ sono i \textit{vertici} del politopo. 
+
+\begin{warn}
+    E' importante notare che stiamo assumendo di avere a che fare con un \textbf{politopo}
+    e \textit{non con un poliedro} (che \textit{non sarebbe chiuso}).
+\end{warn}
+
+Scrivendo $x$ in questo modo, il modello del problema diventa:
+\[
+    \displaystyle\begin{cases}
+        \min \displaystyle\sum_{g\in G} \lambda_g (c^\top v_g) \\ 
+        \displaystyle\sum_{g\in G} \lambda_g (Dv_g) = d \\ 
+        \displaystyle\sum_{g\in G} \lambda_g = 1 \;, \lambda \ge 0
+    \end{cases}
+\]
+
+Abbiamo quindi \textbf{riscritto il problema} rispetto a delle \textbf{variabili diverse}.
+Questo implica due conseguenze:
+\begin{itemize}
+    \item Abbiamo \textbf{ridotto il numero di vincoli} da $m_{1}+m_{2}$ 
+        ad $m_{2}+1$.
+    \item Il \textbf{numero di variabili} (che ora sono le $\lambda_g$) 
+        \textbf{potrebbe essere aumentato di molto}.
+\end{itemize}
+
+\begin{remark}
+    Dato che il numero di variabili potrebbe essere particolarmente elevato,
+    la \textit{speranza} è di \textbf{riuscire a risolvere} il problema
+    \textbf{all'ottimo \textit{senza dover aggiungere tutte le variabili}}.
+\end{remark}
+
+Dobbiamo quindi capire \textit{a quale condizione conviene aggiungere le variabili}.
+
+\subsection{Condizione di aggiunta delle variabili}
+
+Come per la decomposizione di Benders, cominciamo con la formulazione
+di un \textbf{problema master}:
+\[
+    \displaystyle\begin{cases}
+        \min \displaystyle\sum_{g\in \overline{G}} \lambda_g (c^\top v_g) \\ 
+        \displaystyle\sum_{g\in \overline{G}} \lambda_g (Dv_g) = d \\ 
+        \displaystyle\sum_{g\in \overline{G}} \lambda_g = 1 \;, \lambda \ge 0
+    \end{cases}
+\]
+
+Dove $\overline{G}\subseteq G$ rappresenta un \textbf{\textit{"insieme dei vertici di partenza"}}
+(non preoccupiamoci per ora di \textit{come ottenere questo insieme}), a
+cui \textbf{aggiungeremo progressivamente altri vertici}.
+
+\begin{remark}[MASTER è una RESTRIZIONE]
+    Notiamo che il \textbf{problema master} è una \textbf{restrizione} (mentre
+    in Benders era un \textit{rilassamento}), e 
+    \textbf{rimane tale fino alla soluzione del problema}.
+    Di conseguenza, \textbf{interrompendo l'esecuzione} dell'algoritmo
+    otteniamo un \textbf{upper bound} (invece che un \textit{lower bound}).
+\end{remark}
+
+Per capire qual è la \textit{condizione di aggiunta delle variabili}, faremo 
+ancora una volta ricorso alla \textbf{teoria della dualità}.
+Scriviamo allora i \textbf{problemi duali} \textit{sia del problema originale},
+\textit{sia del problema master}:
+\[
+    \begin{aligned}
+        \text{ORIGINALE: } & \begin{cases}
+            \max \pi^\top d + \alpha \\ 
+            \pi^\top (Dv_g) + \alpha \le c^\top v_g & \forall g \in G \\ 
+            \pi, \alpha \text{ libere}
+        \end{cases} \\ 
+        \text{MASTER: } & \begin{cases}
+            \max \pi^\top d + \alpha \\ 
+            \pi^\top (Dv_g) + \alpha \le c^\top v_g & \forall g \in \overline{G} \\ 
+            \pi, \alpha \text{ libere}
+        \end{cases}
+    \end{aligned}
+\]
+Dove $\pi \in \mathbb{R}^{m_2}$ e $\alpha \in \mathbb{R}$ sono le \textbf{variabili duali} 
+associate rispettivamente agli $m_2$ vincoli complicanti $\sum_{g} \lambda_g (D v_g) = d$ e 
+al singolo vincolo di convessità $\sum_{g} \lambda_g = 1$ (entrambe \textit{libere in segno} 
+poiché i rispettivi vincoli primali sono uguaglianze).
+
+\begin{remark}
+    Il \textbf{duale del master} presenta un \textbf{sottoinsieme dei vincoli}
+    del \textbf{duale dell'originale} (corrispondenti ai soli vertici in $\overline{G} \subseteq G$).
+\end{remark}
+
+Questa osservazione ci suggerisce l'idea chiave per aggiungere le variabili:
+
+\begin{remark}[CONDIZIONE DI AMMISSIBILITÀ DUALE]
+    \textbf{Aggiungiamo} la variabile $\lambda_g$ (associata al vertice $v_g$) al \textbf{master} 
+    quando la soluzione duale corrente $(\pi^*, \alpha^*)$ del master \textbf{viola il 
+    corrispondente vincolo del duale originale}, ovvero quando:
+    \[
+        \pi^{*\top} (D v_g) + \alpha^* > c^\top v_g
+    \]
+\end{remark}
+
+Chiaramente, \textit{non possiamo} semplicemente \textit{generare la lista dei vertici}
+e \textit{analizzarli uno alla volta} per capire quale vincolo viene violato 
+(saremmo punto e a capo), dobbiamo invece \textbf{formulare un problema di ottimizzazione} 
+(\textit{problema di pricing}) che ci permetta di 
+\textbf{selezionare automaticamente un vincolo violato}.
+
+Per cominciare, riordinando i termini del vincolo duale violato, troviamo la seguente 
+\textbf{condizione da verificare}:
+\[
+    (c - D^\top \pi^*)^\top v_g < \alpha^*
+\]
+con il vertice $v_g \in P_x$ come \textit{unica incognita}.
+
+Per verificare se esiste almeno un vertice $v_g$ di $P_x$ che soddisfi tale disuguaglianza, 
+possiamo risolvere il seguente \textbf{problema di pricing}:
+
+\begin{definition}[PROBLEMA DI PRICING]
+    \[
+        z^* = \min \left\{ (c - D^\top \pi^*)^\top x \;\middle|\; Ax = b, \; x \ge 0 \right\}
+    \]
+\end{definition}
+
+\begin{remark}[REGIONE AMMISSIBILE]
+    Notiamo che $\{x\in \mathbb{R}^n \;|\; Ax = b \;, x\ge 0 \} = P_x$. 
+\end{remark}
+
+Risolto questo problema, dobbiamo confrontare il valore $z^*$ 
+(che sarà raggiunto in un vertice $x^*$ di $P_x$) con $\alpha^*$:
+\begin{itemize}
+    \item Se $z^* < \alpha^*$, il vertice $v_g = x^*$ trovato dal \textit{pricing} 
+        \textbf{viola il vincolo duale}: aggiungiamo dunque $g$ all'insieme $\overline{G}$ 
+        e iteriamo.
+    \item Se $z^* \ge \alpha^*$, \textbf{nessun vertice di $P_x$ viola il vincolo}: la 
+        soluzione $(\pi^*, \alpha^*)$ è ammissibile anche per il duale originale e la 
+        soluzione primale corrente del master è \textbf{ottima globale}.
+\end{itemize}
+
+Abbiamo quindi capito \textit{come mai era necessaria l'assunzione} fatta all'inzio 
+(dobbiamo essere in grado di risolvere un problema di PL con 
+\textbf{funzione obiettivo lineare qualsiasi} su $P_x$): 
+
+\begin{remark}
+    La \textbf{funzione da ottimizzare} su $P_x$ \textbf{varia ad ogni iterazione} dell'algoritmo,
+    perchè \textit{dipende dalla soluzione duale corrente} $(\pi^*, \alpha^*)$ del master.
+\end{remark}
+
+\subsection{Algoritmo Dantzig-Wolfe}
+
+Ricapitoliamo gli step che esegue l'algoritmo, aiutandoci con lo schema mostrato nella 
+figura~\ref{fig:06_07_SchemaDantzigWolfe}:
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[>=stealth, scale=1.05]
+        % Stili dei blocchi
+        \tikzstyle{masterbox} = [rectangle, draw=nord10, ultra thick, rounded corners, 
+            fill=nord10!15, minimum width=3.2cm, minimum height=1.3cm, 
+            font=\large\bfseries, text=nord0]
+        \tikzstyle{pricingbox} = [rectangle, draw=nord14, ultra thick, rounded corners, 
+            fill=nord14!15, minimum width=3.2cm, minimum height=1.3cm, 
+            font=\large\bfseries, text=nord0]
+
+        % Nodi principali
+        \node[masterbox] (master) at (-2.8, 0) {MASTER};
+        \node[pricingbox] (pricing) at (2.8, 0) {PRICING};
+
+        % Freccia superiore: da MASTER a PRICING (moltiplicatori duali)
+        \draw[->, ultra thick, nord10] (master.north east) 
+            to[bend left=32] node[above=4pt, font=\large\bfseries, nord10] {$(\pi^*, \alpha^*)$} 
+            (pricing.north west);
+
+        % Freccia inferiore: da PRICING a MASTER (nuovo vertice / colonna)
+        \draw[->, ultra thick, nord14] (pricing.south west) 
+            to[bend left=32] node[below=4pt, font=\large\bfseries, nord14] {$v_g^*$} 
+            (master.south east);
+    \end{tikzpicture}
+    \caption{Schema iterativo della decomposizione di Dantzig-Wolfe (\textit{Column Generation})}
+    \label{fig:06_07_SchemaDantzigWolfe}
+\end{figure}
+
+Come illustrato dal ciclo in figura, i due sottoproblemi dialogano iterativamente scambiandosi 
+rispettivamente \textbf{prezzi duali} e \textbf{nuove colonne (vertici)}:
+
+\begin{definition}[ALGORITMO DI DANTZIG-WOLFE]
+    Dato un insieme iniziale $\overline{G} \subseteq G$ di vertici del politopo $P_x$ 
+    \textit{(tale che il master di partenza risulti ammissibile)}, l'algoritmo procede 
+    iterativamente come segue:
+    \begin{enumerate}
+        \item \textbf{Risoluzione del Master:} risolviamo il \textit{Restricted Master Problem} 
+            definito sull'insieme corrente $\overline{G}$, ottenendo la soluzione primale 
+            corrente $\lambda^*$ (che fornisce un \textit{upper bound} valido) e i 
+            \textbf{moltiplicatori duali} ottimi $(\pi^*, \alpha^*)$.
+        \item \textbf{Risoluzione del Pricing:} passiamo $(\pi^*, \alpha^*)$ al \textit{problema 
+            di pricing} e minimizziamo la funzione obiettivo aggiornata su $P_x$:
+            \[
+                z^* = \min \left\{ (c - D^\top \pi^*)^\top x \;\middle|\; Ax = b, \; x \ge 0 \right\}
+            \]
+            determinando il valore ottimo $z^*$ ed il corrispondente vertice $v_g^* = x^*$.
+        \item \textbf{Test di arresto e aggiornamento:} confrontiamo $z^*$ con $\alpha^*$:
+            \begin{enumerate}
+                \item Se $z^* \ge \alpha^*$, \textbf{nessun vertice di $P_x$ viola il vincolo 
+                    duale}: la soluzione corrente è \textbf{ottima globale}. Ricostruiamo la 
+                    soluzione nelle variabili originali tramite:
+                    \[
+                        x_{\text{opt}} = \sum_{g \in \overline{G}} \lambda_g^* v_g
+                    \]
+                    e \textbf{terminiamo}.
+                \item Se $z^* < \alpha^*$, il vertice $v_g^*$ corrisponde ad una variabile $\lambda_g$
+                    da aggiungere: \textbf{aggiungiamo $v_g^*$ all'insieme 
+                    $\overline{G}$} (introducendo la relativa colonna nel master) e 
+                    \textbf{ripetiamo} dal passo 1.
+            \end{enumerate}
+    \end{enumerate}
+\end{definition}
+
+\subsection{Caso generale}
+
+Ora che abbiamo capito \textit{come funziona il caso con un blocco solo}, cerchiamo
+di \textbf{generalizzare l'algoritmo} al \textbf{caso con più blocchi}.
+
+Abbiamo in questo caso un problema del tipo seguente:
+\[
+    \begin{cases}
+        \min c_{1}^\top x_{1} + c_{2}^\top x_{2} + \ldots + c_k^\top x_k \\
+        A_{1}x_{1} = b_{1} \\ 
+        \ldots \\ 
+        A_k x_k = b_k \\
+        D_{1}x_{1} + D_{2}x_{2} + \ldots + D_k x_k = d \\ 
+        x_{1}, x_{2},\ldots, x_k \ge 0
+    \end{cases}
+\]
+
+In maniera analoga a quanto visto per Benders, \textbf{ciascun blocco} $i=1,\ldots ,k$ 
+apporta il \textbf{proprio contenuto}:
+\[
+    \begin{aligned}
+        P_{x_{1}} &:\; x_{1} = \sum_{g\in G_{1}} \lambda^{(1)}_g v_{g} 
+        \;, \sum \lambda^{(1)}_{g} = 1 \;, \lambda^{(1)} \ge 0 \\ 
+        P_{x_{2}} &:\; x_{2} = \sum_{g\in G_{2}} \lambda^{(2)}_g v_{g} 
+        \;, \sum \lambda^{(2)}_{g} = 1 \;, \lambda^{(2)} \ge 0 \\ 
+        \ldots \\ 
+        P_{x_{k}} &:\; x_{k} = \sum_{g\in G_{k}} \lambda^{(k)}_g v_{g} 
+        \;, \sum \lambda^{(k)}_{g} = 1 \;, \lambda^{(k)} \ge 0 \\ 
+    \end{aligned}
+\]
+
+Il \textbf{problema master} risulta quindi:
+\[
+    \begin{cases}
+        \min \displaystyle\sum_{i=1}^k \sum_{g \in \overline{G}_i}
+        \lambda_{g}^{(i)} \left(c_i^\top v_{g}^{(i)} \right) \\[12pt]
+        \displaystyle\sum_{i=1}^k \sum_{g \in \overline{G}_i} \lambda_{g}^{(i)} 
+        \left(D_i v_{g}^{(i)}\right) = d \\[12pt]
+        \displaystyle\sum_{g \in \overline{G}_i} \lambda_{g}^{(i)} = 1 & \forall i = 1, \ldots, k \\[10pt]
+        \lambda^{(i)} \ge 0 & \forall i = 1, \ldots, k
+    \end{cases}
+\]
+
+Notiamo che ora abbiamo $k$ \textbf{vincoli di convessità distinti}.
+Capiamo quindi che:
+
+\begin{remark}
+    Nel caso generale a più blocchi ($P_x = P_{x_1} \cup \cdots \cup P_{x_k}$), il passo 2 
+    si spezza in $k$ \textbf{problemi di pricing indipendenti} (uno per ogni blocco $i$):
+    \[
+        z_i^* = \min \left\{ (c_i - D_i^\top \pi^*)^\top x_i \;\middle|\; A_i x_i = b_i, \; x_i \ge 0 \right\}
+        \qquad \forall i = 1, \ldots, k
+    \]
+    dove ciascun valore ottimo $z_i^*$ viene confrontato con la rispettiva variabile duale $\alpha_i^*$, 
+    permettendo di generare e aggiungere fino a $k$ nuovi vertici per ogni singola iterazione.
+\end{remark}
