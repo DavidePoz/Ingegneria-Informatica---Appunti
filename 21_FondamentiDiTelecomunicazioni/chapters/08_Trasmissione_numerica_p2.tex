@@ -885,7 +885,8 @@ modulazione \textbf{PAM} (\textit{Pulse Amplitude Modulation}), in cui un
 \textbf{\textit{segnale di base}} è \textbf{associato} a ciascun \textbf{simbolo}
 da un fattore di \textbf{scalamento in ampiezza}.
 
-Consideriamo un \textbf{segnale \textit{"base"}} $h_{\text{TX}}(t)$ che il
+Consideriamo un \textbf{segnale \textit{"base"}} $h_{\text{TX}}(t)$ (supponiamo sia
+un \textit{impulso a energia finita e con supporto limitato} $[0,t_{0}]$) che il
 trasmettitore è in grado di generare ed $M$ \textbf{simboli} $m=1,\ldots ,M$.
 
 \begin{definition}[MODULAZIONE PAM]
@@ -1071,9 +1072,18 @@ Riscriviamo la \textbf{probabilità di errore} come segue:
 \]
 E riconosciamo che:
 \[
-    \frac{E_s}{\sigma^2} \propto \Lambda \;\; \text{(SNR)}
+    \frac{E_s}{\sigma^2} = \frac{E_s}{N_{0} /2} = \Gamma \;\; \text{(SNR)}
 \]
-E possiamo quindi osservare l'\textbf{andamento della probabilità di errore}
+Possiamo inoltre passare alla \textbf{probabilità di errore su bit}:
+
+\begin{prop}[$P_{\text{bit}}$ ED SNR - PAM]
+    \[
+        P_{\text{bit}} = \frac{2}{\log_{2}M} \left( 1 - \frac{1}{M} \right) 
+        Q \left( \sqrt{\frac{3}{(M^2 -1)}}\Gamma \right)
+    \] 
+\end{prop}
+
+E possiamo quindi osservare l'\textbf{andamento della probabilità di errore su bit}
 in \textbf{funzione di SNR} e al \textbf{variare di M} nel grafico
 in figura~\ref{fig:08_20_PErrSNRDiversiM}.
 
@@ -1083,41 +1093,42 @@ in figura~\ref{fig:08_20_PErrSNRDiversiM}.
         declare function={
             % Approssimazione polinomiale di Abramowitz-Stegun per Q(x)
             t(\x) = 1 / (1 + 0.2316419 * \x);
-            Q(\x) = 0.39894228 * exp(-0.5 * \x * \x) * (0.31938153 * t(\x) - 0.35656378 * pow(t(\x), 2)
+            Q(\x) = 0.39894228 * exp(-0.5 * \x * \x) * (0.31938153 * t(\x) - 0.35656378 * pow(t(\x), 2) 
             + 1.78147793 * pow(t(\x), 3) - 1.82125597 * pow(t(\x), 4) + 1.33027442 * pow(t(\x), 5));
         }
         ]
         \begin{semilogyaxis}[
-            width=0.8\textwidth,
-            height=7cm,
+            width=0.85\textwidth,
+            height=7.5cm,
             xmin=0, xmax=30,
             ymin=1e-6, ymax=1,
-            xlabel={\((E_s/\sigma^2)_{\text{dB}}\)},
-            ylabel={\(P_e\)},
+            xlabel={\((\Gamma)_{\text{dB}}\)},
+            ylabel={\(P_{bit}\)}, % <-- Corretto da P_e a P_bit
             xtick={0,5,10,15,20,25,30},
             ytick={1,1e-1,1e-2,1e-3,1e-4,1e-5,1e-6},
-            yticklabels={\(10^0\), \(10^{-1}\), \(10^{-2}\), \(10^{-3}\), \(10^{-4}\),
-            \(10^{-5}\), \(10^{-6}\)},
+            yticklabels={\(10^0\), \(10^{-1}\), \(10^{-2}\), \(10^{-3}\),
+            \(10^{-4}\), \(10^{-5}\), \(10^{-6}\)},
             grid=major,
             grid style={dashed, gray!30},
             axis line style={-Stealth, thick},
             tick style={thick},
             ]
 
-            % --- Curva M=2 (raggiunge 10^-6 intorno a 13.5 dB) ---
-            \addplot[thick, nord10, domain=0:15, samples=100] 
-                {2*(1 - 1/2) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(2,2) - 1)))};
-            \node[text=nord10, font=\bfseries\small, anchor=east] at (axis cs:11.2, 1e-4) {\(M=2\)};
+            % --- Curva M=2 ---
+            % Formula: (2/log2(M)) * (1 - 1/M) * Q(sqrt( 3*Gamma / (M^2 - 1) ))
+            \addplot[thick, nord10, domain=0:20, samples=100] 
+                { (2 / log2(2)) * (1 - 1/2) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(2,2) - 1))) };
+            \node[text=nord10, font=\bfseries\small, anchor=west] at (axis cs:11, 1e-4) {\(M=2\)};
 
-            % --- Curva M=4 (raggiunge 10^-6 intorno a 20.5 dB) ---
-            \addplot[thick, nord11, domain=0:22, samples=100] 
-                {2*(1 - 1/4) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(4,2) - 1)))};
-            \node[text=nord11, font=\bfseries\small, anchor=east] at (axis cs:18.3, 1e-4) {\(M=4\)};
+            % --- Curva M=4 ---
+            \addplot[thick, nord11, domain=0:26, samples=100] 
+                { (2 / log2(4)) * (1 - 1/4) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(4,2) - 1))) };
+            \node[text=nord11, font=\bfseries\small, anchor=west] at (axis cs:18, 1e-4) {\(M=4\)};
 
-            % --- Curva M=8 (raggiunge 10^-6 intorno a 27 dB) ---
-            \addplot[thick, nord14, domain=0:28, samples=100] 
-                {2*(1 - 1/8) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(8,2) - 1)))};
-            \node[text=nord14, font=\bfseries\small, anchor=west] at (axis cs:25.4, 1e-4) {\(M=8\)};
+            % --- Curva M=8 ---
+            \addplot[thick, nord14, domain=0:34, samples=100] 
+                { (2 / log2(8)) * (1 - 1/8) * Q(sqrt(exp(x * 0.2302585) * 3 / (pow(8,2) - 1))) };
+            \node[text=nord14, font=\bfseries\small, anchor=west] at (axis cs:24, 1e-4) {\(M=8\)};
         \end{semilogyaxis}
     \end{tikzpicture}
     \caption{Probabilità di errore in funzione di SNR per alcuni valori di $M$ 
@@ -1158,7 +1169,7 @@ Immaginiamo ora di \textbf{raddoppiare i simboli}, passando da $M_{1}$ a $M_{2}=
 Se vogliamo \textbf{mantenere la stessa probabilità di errore}, dovremo 
 avere $E_s'$ tale che:
 \[
-    \frac{3E_s}{M_{1}^2 \sigma^2} = \frac{3E_s'}{(M_{2}^2 \sigma^2}
+    \frac{3E_s}{M_{1}^2 \sigma^2} = \frac{3E_s'}{M_{2}^2 \sigma^2}
 \]
 cioè:
 \[
@@ -1473,6 +1484,12 @@ probabilità calcolate sopra:
     \end{aligned}
 \]
 
+\begin{prop}[$P_e$ NELLA MODULAZIONE QAM]
+    \[
+        P_e = 4 \left( 1 - \frac{1}{L} \right) Q \left( \sqrt{\frac{E_h}{2}} \frac{1}{\sigma} \right)
+    \] 
+\end{prop}
+
 \paragraph{Probabilità di errore su bit e SNR}
 Applicando una \textbf{codifica di Gray} a \textit{ciascuno dei due assi} otteniamo
 una \textbf{cofidica di Gray bidimensionale} con cui la \textbf{probabilità di 
@@ -1498,10 +1515,12 @@ $E_s$ in modo da poter esprimere $E_h$ in termini di $M$:
             &= E_h \frac{L^2 - 1}{3} = E_h \frac{M-1}{3}
     \end{aligned}
 \]
+
 Abbiamo quindi:
 \[
     E_h = \frac{3E_s}{M-1}
 \]
+
 Che ci permette di scrivere:
 \[
     \begin{aligned}
@@ -1511,13 +1530,21 @@ Che ci permette di scrivere:
             Q\left( \sqrt{\frac{3E_s}{2(M-1) \sigma^2}} \right)
     \end{aligned}
 \]
+
 Ma:
 \[
-    \frac{E_s}{\sigma^2} \propto \Lambda \text{ (SNR)}
+    \frac{E_s}{2\sigma^2} = \frac{E_s}{N_{0}} = \Gamma \text{ (SNR)}
 \]
 
-E possiamo quindi osservare l'\textbf{andamento del bit error rate} in \textbf{funzione di SNR}
+Per cui possiamo osservare l'\textbf{andamento del bit error rate} in \textbf{funzione di SNR}
 e al \textbf{variare di M} nel grafico in figura~\ref{fig:08_23_PbitSNRQAM}.
+
+\begin{prop}[$P_{\text{bit}}$ ED SNR - QAM]
+    \[
+        P_{\text{bit}} = 4 \left( 1 - \frac{1}{\sqrt{M}} \right) 
+        Q\left( \sqrt{\frac{3}{(M-1)}} \Gamma \right)
+    \]
+\end{prop}
 
 \begin{figure}[!ht]
     \centering
@@ -1535,7 +1562,7 @@ e al \textbf{variare di M} nel grafico in figura~\ref{fig:08_23_PbitSNRQAM}.
             xmin=0, xmax=35,
             ymin=1e-6, ymax=1,
             title style={font=\bfseries},
-            xlabel={$(E_s/\sigma^2)_{\mathrm{dB}}$},
+            xlabel={$(\Gamma)_{\mathrm{dB}}$},
             ylabel={$P_{\mathrm{bit}}$},
             xtick={0,5,10,15,20,25,30,35},
             ytick={1,1e-1,1e-2,1e-3,1e-4,1e-5,1e-6},
@@ -1569,4 +1596,306 @@ e al \textbf{variare di M} nel grafico in figura~\ref{fig:08_23_PbitSNRQAM}.
 
 \subsection{Modulazione PSK}
 
-... next lesson
+Vediamo infine la modulazione \textbf{PSK} (\textit{Pulse Shift Keying}).
+
+Ancora una volta, consideriamo una \textit{"forma d'onda di base"} $h_{\text{TX}}(t)$ che può essere
+generata dal trasmettitore, ed $M$ simboli $m=1,\ldots ,M$.
+
+\begin{definition}[MODULAZIONE PSK]
+    I segnali \textbf{associati} a \textbf{ciascun simbolo} sono:
+    \[
+        s_m(t) = h_{\text{TX}}(t) \cos(2\pi f_{0}t + \varphi_m)
+    \] 
+    Dove:
+    \[
+        \varphi_m = \frac{\pi}{M}(2m-1) \; m=1,\ldots ,M
+    \] 
+\end{definition}
+
+Quindi un segnale PSK è ottenuto \textbf{modulando la \textit{fase}} di una \textbf{portante}
+a frequenza $f_{0}$ modulata in ampiezza dall'impulso $h_{\text{TX}}(t)$:
+\[
+    \begin{aligned}
+        s_m(t) &= \Re \left[ e^{j \varphi_m} h_{\text{TX}}(t) e^{j 2\pi f_{0}t} \right] \\ 
+               &= \Re \left[ \alpha_m h_{\text{TX}}(t) e^{j 2\pi f_{0}t} \right]
+    \end{aligned}
+\]
+Dove abbiamo definito $\alpha_m \coloneqq e^{j \varphi_m}$.
+Notiamo a questo punto che possiamo scrivere:
+\[
+    \alpha_m = \alpha_{m,I} + j \alpha_{m,Q}
+\]
+Ed espandere $s_m(t)$ per ottenere:
+\[
+    s_m(t) = \alpha_{m,I} h_{\text{TX}}(t) \cos(2\pi f_{0}t) - \alpha_{m,Q} h_{\text{TX}}(t) \sin(2\pi f_{0}t)
+\]
+
+\begin{remark}
+    Anche la \textbf{PSK} può essere \textbf{trasmessa con un modulatore I/Q come la QAM}, usando:
+    \[
+        \begin{aligned}
+            \alpha_{m,I} &= \cos \varphi_m = \cos \left( \frac{\pi}{M}(2m-1) \right) \\
+            \alpha_{m,Q} &= \sin \varphi_m = \sin \left( \frac{\pi}{M}(2m-1) \right) 
+        \end{aligned}
+    \] 
+\end{remark}
+
+\paragraph{Costellazione}
+E' facile verificare che abbiamo:
+\[
+    E_m = \frac{E_h}{2}
+\]
+E anche:
+\[
+    E_s = \frac{E_h}{2}
+\]
+
+\begin{remark}[ENERGIA DEI SEGNALI]
+    Dato che stiamo \textbf{modulando solo la fase}, tutti i segnali hanno
+    la \textbf{stessa energia}. Inoltre, la loro energia
+    \textbf{non dipende dal numero di segnali}.
+\end{remark}
+
+Per quanto riguarda la scelta della base, possiamo usare la stessa che avevamo adottato
+per la QAM:
+\[
+    \begin{aligned}
+        \phi_{1}(t) &= \sqrt{\frac{2}{E_h}} h_{\text{TX}}(t) \cos(2\pi f_{0}t) \\ 
+        \phi_{2}(t) &= \sqrt{\frac{2}{E_h}} h_{\text{TX}}(t) \sin(2\pi f_{0}t)
+    \end{aligned}
+\]
+
+Vediamo allora la \textbf{rappresentazione vettoriale} dei segnali:
+\[
+    s_m = \alpha_{m,I} \sqrt{\frac{E_h}{2}} \phi_{1}(t) + \alpha_{m,Q} \sqrt{\frac{E_h}{2}} \phi_{2}(t)
+\]
+Per cui:
+\[
+    \begin{aligned}
+        \mathbf{s}_m &= \begin{bmatrix} \sqrt{\frac{E_h}{2}}\alpha_{m,I} 
+                & \sqrt{\frac{E_h}{2}}\alpha_{m,Q} \end{bmatrix} \\ 
+            &= \sqrt{\frac{E_h}{2}} \begin{bmatrix} \cos \frac{\pi}{M}(2m-1) 
+                & \sin \frac{\pi}{M}(2m-1) \end{bmatrix} 
+    \end{aligned}
+\]
+
+Con $M=8$, la \textbf{costellazione} risulta quindi essere quella mostrata in 
+figura~\ref{fig:08_24_CostellazionePSK}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stile per i punti della costellazione
+        point/.style={circle, draw=nord0, fill=nord14!60, inner sep=2.5pt}
+        ]
+        \def\R{3.2} % Raggio del cerchio
+
+        % --- Assi Cartesiani ---
+        \draw[->, thick, nord0] (-\R-1, 0) -- (\R+1.5, 0) node[right] {\(\phi_1\)};
+        \draw[->, thick, nord0] (0, -\R-1) -- (0, \R+1.5) node[above] {\(\phi_2\)};
+
+        % --- Cerchio della costellazione ---
+        \draw[very thick, nord0] (0,0) circle (\R);
+
+        % --- Punti e linee tratteggiate ---
+        % I punti sono posizionati agli angoli 22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5
+        \foreach \a in {22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5} {
+            \draw[dashed, nord3] (0,0) -- (\a:\R);
+            \node[point] at (\a:\R) {};
+        }
+
+        % --- Evidenziazione dell'arco (rosso) ---
+        % L'arco va dal primo punto (22.5) al secondo punto (67.5)
+        \draw[ultra thick, nord11] (22.5:\R) arc (22.5:67.5:\R);
+
+        % --- Indicatore dell'angolo ---
+        % Arco per l'angolo tra i due punti
+        \draw[->, thick, nord3] (22.5:1.5) arc (22.5:67.5:1.5) node[midway, right] {\(2\pi/8\)};
+
+        % --- Indicatore del raggio ---
+        \draw[->, thick, nord3] (0,0) -- (22.5:\R);
+    \end{tikzpicture}
+    \caption{Costellazione per una $8$-PSK}
+    \label{fig:08_24_CostellazionePSK}
+\end{figure}
+
+\begin{remark}[COSTELLAZIONE]
+    I segnali hanno tutti la \textbf{stessa distanza dall'origine}, proprio come ci aspettavamo
+    dopo le osservazioni fatte sopra.
+\end{remark}
+
+\paragraph{Probabilità di errore}
+Passiamo ora alla probabilità di errore e aiutiamoci con la figura~\ref{fig:08_25_RegioniDecisionePSK}
+per calcolarla.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        scale = 0.9,
+        % Stile per i punti della costellazione ideale (inviati)
+        point/.style={circle, draw=nord0, fill=nord14!60, inner sep=2.5pt},
+        % Stile per il punto ricevuto (sporco di rumore)
+        rx_point/.style={circle, fill=nord11, inner sep=2pt}
+        ]
+        \def\R{3.5} % Raggio del cerchio
+
+        % --- 1. Regioni di Decisione (Sfondo) ---
+        \foreach \a in {0, 90, 180, 270} {
+            \fill[nord10, opacity=0.08] (0,0) -- (\a:\R) arc (\a:\a+45:\R) -- cycle;
+        }
+        \foreach \a in {45, 135, 225, 315} {
+            \fill[nord14, opacity=0.12] (0,0) -- (\a:\R) arc (\a:\a+45:\R) -- cycle;
+        }
+
+        % --- 2. Assi Cartesiani ---
+        \draw[->, thick, nord0] (-\R-1, 0) -- (\R+1.5, 0) node[right] {\(\phi_1\)};
+        \draw[->, thick, nord0] (0, -\R-1) -- (0, \R+1.5) node[above] {\(\phi_2\)};
+
+        % --- 3. Confini di Decisione (Linee tratteggiate) ---
+        \foreach \a in {0, 45, 90, 135, 180, 225, 270, 315} {
+            \draw[dashed, nord0] (0,0) -- (\a:\R);
+        }
+
+        % --- 4. Cerchio e Punti ---
+        \draw[ultra thick, nord0] (0,0) circle (\R);
+
+        % Disegniamo i punti
+        \foreach \a in {22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5} {
+            \node[point] at (\a:\R) {};
+        }
+
+        % Salviamo le coordinate di due punti adiacenti per \(d_{min}\)
+        \coordinate (P1) at (22.5:\R);
+        \coordinate (P2) at (67.5:\R);
+
+        % --- 5. Distanza Minima (\(d_{min}\)) ---
+        \draw[<->, thick, nord0] (P1) -- (P2) node[midway, above right, font=\small] {\(d_{min}\)};
+        % Etichetta formula \(d_{min}\) (opzionale, se la vuoi testuale)
+        % \node[right, font=\scriptsize] at (\((P1)!0.5!(P2)\)) {\(d_{min} = \sqrt{2E_h}\sin(\frac{\pi}{M})\)};
+
+        % --- 6. Vettore Rumore e Punto Ricevuto ---
+        \coordinate (Rx) at (55:\R-0.8); 
+        \node[rx_point] (rx_dot) at (Rx) {};
+
+        % Vettore rumore w
+        \draw[->, ultra thick, nord11] (P2) -- (rx_dot) 
+            node[midway, above left, font=\small, text=nord11] {\(\mathbf{w}\)};
+
+        % --- 7. Errore di Fase (\(\theta\)) ---
+
+        % Linea che congiunge l'origine al punto ricevuto (per mostrare la fase)
+        \draw[dashed, nord3] (0,0) -- (rx_dot);
+
+        % --- 8. Altre Annotazioni ---
+        % Raggio
+        \draw[->, thick, nord3] (0,0) -- (P1) 
+            node[pos=0.75, below right, font=\small] {\(\sqrt{\frac{E_h}{2}}\)};
+    \end{tikzpicture}
+    \caption{Regioni di decisione di una $8$-PSK}
+    \label{fig:08_25_RegioniDecisionePSK}
+\end{figure}
+
+Abbiamo:
+\[
+    \begin{aligned}
+        P_e &= \frac{1}{M} \sum_{m=1}^M (1-P_{c,m}) = \frac{1}{M} M(1-P_{c,m}) \\ 
+            &= 1 - P_{c,m} = 1 - P[\mathbf{r} \in R_m \;|\; s_m] \\ 
+            &= 1 -\int_{-\pi /M}^{\pi /M} p_{\theta}(u) du \\ 
+    \end{aligned}
+\]
+A questo punto consideriamo l'\textit{approssimazione} seguente:
+\[
+    P_e \approx 2P \left[ w > \frac{d_{\text{min}}}{2} \right]
+\]
+Dove:
+\[
+    d_{\text{min}} = 2\sqrt{\frac{E_h}{2}} \sin \frac{\pi}{M} = \sqrt{2E_h} \sin \frac{\pi}{M}
+\]
+Stiamo cioè approssimando la probabilità di errore con la \textit{lunghezza minima}
+che il \textit{vettore rumore} $\mathbf{w}$ deve avere per causare un errore
+
+Troviamo quindi:
+
+\begin{prop}[$P_e$ NELLA MODULAZIONE PSK]
+    \[
+        P_e = 2Q \left( \sqrt{\frac{E_h}{2}} \frac{1}{\sigma} \sin\frac{\pi}{M} \right)
+    \] 
+\end{prop}
+
+Ricordiamo inoltre che $E_h = 2E_s$, per cui possiamo scrivere:
+\[
+    P_e = 2Q \left( \frac{\sqrt{E_s} }{\sigma} \sin\frac{\pi}{M} \right) = 
+        2Q \left( \sqrt{\frac{E_s}{\sigma^2}} \sin\frac{\pi}{M} \right)
+\]
+Abbiamo ora:
+\[
+    \frac{E_s}{\sigma^2} = \frac{E_s}{N_{0} /2} = \frac{2E_s}{N_{0}} = 2\Gamma
+\]
+Passando inoltre alla \textbf{probabilità di errore su bit} troviamo:
+
+\begin{prop}[$P_{\text{bit}}$ ED SNR - PSK]
+    \[
+        P_{\text{bit}} = \frac{2}{\log_{2}M} Q \left( \sqrt{2 \Gamma} \sin\frac{\pi}{M} \right)
+    \]
+\end{prop}
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        declare function={
+            % Approssimazione polinomiale di Abramowitz-Stegun per Q(x)
+            t(\x) = 1 / (1 + 0.2316419 * \x);
+            Q(\x) = 0.39894228 * exp(-0.5 * \x^2) * (0.31938153 * t(\x) - 0.35656378 * t(\x)^2 
+            + 1.78147793 * t(\x)^3 - 1.82125597 * t(\x)^4 + 1.33027442 * t(\x)^5);
+        }
+        ]
+        \begin{semilogyaxis}[
+            width=0.85\textwidth,
+            height=7.5cm,
+            xmin=0, xmax=25,
+            ymin=1e-6, ymax=1,
+            xlabel={\( (\Gamma)_{\text{dB}} \)},
+            ylabel={\(P_{bit}\)},
+            xtick={0,5,10,15,20,25},
+            ytick={1,1e-1,1e-2,1e-3,1e-4,1e-5,1e-6},
+            yticklabels={\(10^0\), \(10^{-1}\), \(10^{-2}\), \(10^{-3}\),
+            \(10^{-4}\), \(10^{-5}\), \(10^{-6}\)},
+            grid=major,
+            grid style={dashed, gray!30},
+            axis line style={-Stealth, thick},
+            tick style={thick},
+            ]
+
+            % --- Curva M=2 (BPSK) ---
+            % Formula: (2/1) * Q(sqrt(2*10^(x/10)) * sin(pi/2))
+            \addplot[thick, nord10, domain=0:18, samples=100] 
+                { (2 / 1) * Q(sqrt(2 * 10^(x/10)) * sin(deg(pi/2))) };
+            \node[text=nord10, font=\bfseries\small, anchor=west] at (axis cs:6, 1e-4) {\(M=2\)};
+
+            % --- Curva M=4 (QPSK) ---
+            % Formula: (2/2) * Q(sqrt(2*10^(x/10)) * sin(pi/4))
+            \addplot[thick, nord11, domain=0:24, samples=100] 
+                { (2 / 2) * Q(sqrt(2 * 10^(x/10)) * sin(deg(pi/4))) };
+            \node[text=nord11, font=\bfseries\small, anchor=north west] at (axis cs:12, 1e-4) {\(M=4\)};
+
+            % --- Curva M=8 (8-PSK) ---
+            % Formula: (2/3) * Q(sqrt(2*10^(x/10)) * sin(pi/8))
+            \addplot[thick, nord14, domain=0:30, samples=100] 
+                { (2 / 3) * Q(sqrt(2 * 10^(x/10)) * sin(deg(pi/8))) };
+            \node[text=nord14, font=\bfseries\small, anchor= south west] at (axis cs:12.5, 1e-4) {\(M=8\)};
+
+            % --- Curva M=16 (16-PSK) ---
+            % Formula: (2/4) * Q(sqrt(2*10^(x/10)) * sin(pi/16))
+            \addplot[thick, nord15, domain=0:36, samples=100] 
+                { (2 / 4) * Q(sqrt(2 * 10^(x/10)) * sin(deg(pi/16))) };
+            \node[text=nord15, font=\bfseries\small, anchor=west] at (axis cs:18, 1e-4) {\(M=16\)};
+        \end{semilogyaxis}
+    \end{tikzpicture}
+    \caption{Probabilità di errore in funzione di SNR per alcuni valori di $M$ 
+    nella modulazione PSK}
+    %\label{fig:08_26_PErrVsSNRPSK}
+\end{figure}
