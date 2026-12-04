@@ -1,0 +1,706 @@
+% ------------------------------------------------------------------------------------
+%                               CODIFICA DI CANALE
+% ------------------------------------------------------------------------------------
+\chapter{Codifica di canale}
+
+Finora abbiamo visto \textit{come determinare quali bit sono stati trasmessi}
+alla luce del fatto che \textbf{il canale introduce del rumore}. 
+In particolare, abbiamo visto i \textit{criteri MAP, ML e MD} per la realizzazione
+del ricevitore.
+
+Vediamo ora una tecnica che permette \textit{anche} di \textbf{\textit{rilevare e correggere}} 
+eventuali errori: la \textbf{codifica di canale}.
+
+\section{Idea alla base}
+
+L'\textit{idea alla base} è quella di aggiungere della \textbf{ridondanza} (\textit{bit extra}) 
+al messaggio originale:
+
+\begin{remark}[IDEA ALLA BASE]
+    Il trasmettitore invierà anche dei \textbf{bit di parità/controllo} 
+    \textit{calcolati a partire dai bit di informazione}. 
+    Il ricevitore sfrutterà poi questi bit \textit{"extra"} per 
+    \textbf{capire se il segnale ricevuto è stato corrotto} 
+    e, entro certi limiti, \textbf{ripristinare i bit originali}.
+\end{remark}
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stile per il blocco
+        block/.style={
+            draw=nord0, 
+            fill=nord14!20, 
+            rectangle, 
+            minimum height=1.8cm, 
+            minimum width=2.5cm, 
+            align=center, 
+            font=\small\bfseries, 
+            text=nord0,
+            rounded corners=2pt
+        }
+        ]
+
+        % --- Blocco Codificatore ---
+        \node[block] (enc) at (0,0) {CODIF.\\CANALE};
+
+        % --- Ingresso ---
+        \draw[->] (-4.5, 0) -- (enc.west);
+
+        % Etichette di ingresso
+        \node[above, font=\small] at (-2.5, 0) {\(\underline{b}_m\)};
+
+        % --- Uscita ---
+        \draw[->] (enc.east) -- (4.5, 0);
+
+        % Etichetta di uscita
+        \node[above, font=\small] at (2.5, 0) {\(\underline{c}_m\)};
+
+        % --- Annotazioni inferiori ---
+        \node[below, font=\small, text=nord3, align=center] at (-2.3, -1) {\(k\) BIT IN INGRESSO};
+        \node[below, font=\small, text=nord3, align=center] at (2.3, -1) {\(n > k\) BIT CODIFICATI};
+    \end{tikzpicture}
+    \caption{Codificatore di canale}
+    %\label{fig:09_01_CodificaCanale}
+\end{figure}
+
+E' importante sottolineare che la codifica di canale introduce il seguente compromesso:
+
+\begin{remark}[COMPROMESSO]
+    La codifica di canale introduce due effetti contrastanti:
+    \begin{itemize}
+        \item \textbf{Aumento del bit rate (Costo)} Poiché dobbiamo \textit{trasmettere bit aggiuntivi}, 
+            il \textit{bit rate sul canale} deve \textit{aumentare}. 
+            Questo richiede una \textbf{banda maggiore} \textit{oppure} un 
+            \textbf{tempo di trasmissione più lungo}, se non aumentiamo il bit rate.
+        \item \textbf{Diminuzione degli errori (Beneficio):} Grazie alla correzione, 
+            la \textbf{probabilità di errore} finale vista dal ricevitore
+            \textbf{diminuisce drasticamente}.
+    \end{itemize}
+\end{remark}
+
+\subsection{Codifica come mappa}
+
+Per capire meglio la codifica di canale, consideriamo il seguente \textbf{esempio},
+in cui $k=2$ e $n=3$:
+\[
+    \begin{aligned}
+        [00] &\longrightarrow [000] \\
+        [01] &\longrightarrow [011] \\
+        [10] &\longrightarrow [100] \\
+        [11] &\longrightarrow [111] \\
+    \end{aligned}
+\]
+
+La codifica di canale è essenzialmente una \textbf{mappa} tra \textbf{insiemi di sequenze binarie}
+(dall'insieme delle \textit{$k$-sequenze binarie} a quello delle \textit{$n$-sequenze binarie}).
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        scale=0.65, 
+        transform shape,
+        >=Stealth,
+        thick,
+        point/.style={circle, fill=nord0, inner sep=1.5pt}
+    ]
+        
+        % ==========================================
+        % INSIEME DI PARTENZA (Sinistra)
+        % ==========================================
+        % Ellisse (centro, raggio x, raggio y)
+        \draw[nord0] (0,0) ellipse (1.2 and 2);
+        \node[above, font=\small] at (0, 2.1) {\(2^k\)};
+        
+        % Punti nell'insieme di partenza
+        \coordinate (b1) at (-0.4, 0.9);
+        \coordinate (b2) at (0.4, 0.2);
+        \coordinate (b3) at (-0.2, -0.7);
+        \coordinate (b4) at (0.3, -1.3);
+        
+        \node[point] at (b1) {};
+        \node[point] at (b2) {};
+        \node[point] at (b3) {};
+        \node[point] at (b4) {};
+        
+        % Etichetta vettore in ingresso
+        \node[left=0.1cm, font=\small] at (b2) {\(\underline{b}_m\)};
+
+        % ==========================================
+        % INSIEME DI ARRIVO (Destra)
+        % ==========================================
+        % Cerchio esterno (spazio totale delle n-sequenze)
+        \draw[nord0] (5.5, 0) circle (3);
+        \node[above, font=\small] at (5.5, 3.1) {\(2^n\)};
+        
+        % Cerchio interno (parole di codice valide)
+        \draw[nord0] (5.5, 0) circle (1.3);
+        
+        % Punti nel sottoinsieme (parole di codice)
+        \coordinate (c1) at (5.0, 0.8);
+        \coordinate (c2) at (6.2, 0.4);
+        \coordinate (c3) at (5.2, -0.6);
+        \coordinate (c4) at (6.0, -0.9);
+        
+        \node[point] at (c1) {};
+        \node[point] at (c2) {};
+        \node[point] at (c3) {};
+        \node[point] at (c4) {};
+        
+        % Etichetta vettore in uscita
+        \node[right=0.1cm, font=\small] at (c2) {\(\underline{c}_m\)};
+
+        % Punti aggiuntivi (le altre sequenze non ammissibili)
+        \node[point] at (7.5, 1.5) {};
+        \node[point] at (8.0, -1.0) {};
+        \node[point] at (4.0, 2.3) {};
+        \node[point] at (3.5, -1.8) {};
+
+        % ==========================================
+        % FRECCE DI MAPPATURA
+        % ==========================================
+        \draw[->, nord10] (b1) to[out=20, in=160] (c1);
+        \draw[->, nord10] (b2) to[out=10, in=170] (c2);
+        \draw[->, nord10] (b3) to[out=-10, in=190] (c3);
+        \draw[->, nord10] (b4) to[out=-20, in=200] (c4);
+
+    \end{tikzpicture}
+    \caption{Codifica di canale come mappa tra insiemi}
+    %\label{fig:09_02_CodCanInsiemi}
+\end{figure}
+
+Risulta utile definire il \textbf{code rate}:
+
+\begin{definition}[CODE RATE]
+    \[
+        r \coloneqq \frac{n}{k}
+    \] 
+\end{definition}
+
+Nell'esempio sopra abbiamo quindi $r =\frac{3}{2}$. E' da notare che si può dire anche 
+(equivalentemente) che il codice è \textit{2:3}.
+
+Notiamo inoltre che \textbf{non tutte} le $2^k$ \textbf{sequenze} sono \textbf{ammissibili}.
+In generale, ci riferiamo al \textbf{sottoinsieme ammissibile} con la lettera $\mathcal{C}$.
+Questa osservazione ci fa intuire l'utilità della codifica di canale:
+
+\begin{remark}
+    Se la \textbf{sequenza ricevuta} è \textbf{\textit{non ammissibile}}, allora
+    \textbf{\textit{sicuramente}} siamo in presenza di un \textbf{errore}.
+\end{remark}
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        scale=0.65, 
+        transform shape,
+        >=Stealth,
+        thick,
+        % Stile per i punti del codice (validi)
+        code/.style={circle, fill=nord0, inner sep=2pt},
+        % Stile per i punti errati (ricevuti)
+        error/.style={circle, fill=nord11, inner sep=2pt, draw=nord0},
+        % Stile per i confini di decisione
+        border/.style={thick, nord0}
+    ]
+        
+        % ==========================================
+        % 1. SFONDO COLORATO DELLE 4 REGIONI
+        % ==========================================
+        \begin{scope}
+            % Ritagliamo tutto ciò che disegniamo all'interno del cerchio grande
+            \clip (0,0) circle (3.5);
+            
+            % Quadrante in alto a sinistra (Blu)
+            \fill[nord10, opacity=0.12] (-4, 0) rectangle (0, 4);
+            % Quadrante in alto a destra (Rosso)
+            \fill[nord11, opacity=0.12] (0, 0) rectangle (4, 4);
+            % Quadrante in basso a sinistra (Verde)
+            \fill[nord14, opacity=0.12] (-4, -4) rectangle (0, 0);
+            % Quadrante in basso a destra (Viola)
+            \fill[nord15, opacity=0.12] (0, -4) rectangle (4, 0);
+        \end{scope}
+
+        % ==========================================
+        % 2. SPAZIO TOTALE E SOTTOINSIEME
+        % ==========================================
+        % Cerchio esterno (Spazio totale 2^n)
+        \draw[ultra thick, nord0] (0,0) circle (3.5);
+        
+        % Ellisse interna (Codice C)
+        \draw[dashed, gray!80, thick] (0, 0) ellipse (2.2 and 1.8);
+
+        % ==========================================
+        % 3. CONFINI DI DECISIONE
+        % ==========================================
+        % Linea orizzontale
+        \draw[border] (-3.4, 0.2) to[out=-10, in=180] (0, 0) to[out=0, in=190] (3.4, -0.2);
+        % Linea verticale
+        \draw[border] (0.2, 3.4) to[out=-100, in=80] (0, 0) to[out=-100, in=80] (-0.2, -3.4);
+
+        % ==========================================
+        % 4. PUNTI (CODEWORD VALIDE E ERRORI)
+        % ==========================================
+        % Parole di codice valide (Neri)
+        \coordinate (c1) at (-1.2, 1.2);
+        \coordinate (c2) at (1.3, 1.1);
+        \coordinate (c3) at (-1.0, -1.2);
+        \coordinate (c4) at (1.1, -1.0);
+        
+        \node[code] (p1) at (c1) {};
+        \node[code] (p2) at (c2) {};
+        \node[code] (p3) at (c3) {};
+        \node[code] (p4) at (c4) {};
+        
+        % Etichette delle codeword
+        \node[above left, font=\small] at (p1) {\(\underline{c}_1\)};
+        \node[above right, font=\small] at (p2) {\(\underline{c}_2\)};
+        \node[below left, font=\small] at (p3) {\(\underline{c}_3\)};
+        \node[below right, font=\small] at (p4) {\(\underline{c}_4\)};
+
+        % Punti errati (Ricevuti - Rossi)
+        \coordinate (e1) at (-2.5, 1.0);
+        \coordinate (e2) at (2.2, 0.8);
+        \coordinate (e3) at (-1.8, -2.5);
+        \coordinate (e4) at (2.5, -2.0);
+        
+        \node[error] (pe1) at (e1) {};
+        \node[error] (pe2) at (e2) {};
+        \node[error] (pe3) at (e3) {};
+        \node[error] (pe4) at (e4) {};
+        
+        % Etichette dei punti errati
+        \node[above left, font=\scriptsize, text=nord11] at (pe1) {\(\underline{c}'_1\)};
+        \node[above right, font=\scriptsize, text=nord11] at (pe2) {\(\underline{c}'_2\)};
+        \node[below right, font=\scriptsize, text=nord11] at (pe3) {\(\underline{c}'_3\)};
+        \node[below left, font=\scriptsize, text=nord11] at (pe4) {\(\underline{c}'_4\)};
+    \end{tikzpicture}
+    \caption{Regioni di decisione del decodificatore}
+    \label{fig:09_03_CodCanRegioniDecisione}
+\end{figure}
+
+Come mostrato in figura~\ref{fig:09_03_CodCanRegioniDecisione}, il \textbf{decodificatore} 
+dovrà quindi adottare delle \textit{strategie} per \textbf{determinare la sequenza corretta} 
+da \textbf{associare a quella errata}.
+
+\subsection{Schema a blocchi}
+
+Vediamo ora lo \textbf{schema a blocchi \textit{completo}} di un sistema di telecomunicazioni
+con \textbf{codifica di canale}, mostrato in figura~\ref{fig:09_04_BlocchiCodCan}.
+
+\begin{figure}[!ht]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[
+            >=Stealth,
+            thick,
+            % Stile compatto per i blocchi
+            block/.style={
+                draw=nord0, 
+                fill=nord14!20, 
+                rectangle, 
+                minimum height=1cm, 
+                minimum width=2cm, 
+                align=center, 
+                font=\small\bfseries, 
+                text=nord0
+            }
+            ]
+
+            % --- Catena Principale ---
+            \node[block, minimum width=1cm] (sp) at (0,0) {S/P};
+            \node[block, right=1.2cm of sp] (enc) {CODIF.\\CANALE};
+            \node[block, right=1.2cm of enc] (ch) {CANALE\\BINARIO};
+            \node[block, right=1.2cm of ch] (dec) {DECOD.\\RIC.};
+            \node[block, right=1.2cm of dec] (map) {MAP};
+
+            % --- Frecce e Segnali ---
+            \draw[->] (-1.5, 0) -- (sp.west) node[midway, above, font=\small] {\(b\)};
+
+            \draw[->] (sp) -- (enc) 
+                node[midway, above, font=\small] {\(\underline{b}_m\)}
+                node[midway, below, font=\small] {\(\beta\)};
+            \draw[->] (enc) -- (ch) 
+                node[midway, above, font=\small] {\(\underline{c}_m\)}
+                node[midway, below, font=\small] {\(\gamma\)};
+            \draw[->] (ch) -- (dec) 
+                node[midway, above, font=\small] {\(\tilde{\underline{c}}_m\)}
+                node[midway, below, font=\small] {\(\xi\)};
+            \draw[->] (dec) -- (map) 
+                node[midway, above, font=\small] {\(\hat{\underline{c}}_m\)}
+                node[midway, below, font=\small] {\(\hat{\gamma}\)};
+            \draw[->] (map) -- (14.5, 0) 
+                node[midway, above, font=\small] {\(\hat{\underline{b}}_m\)}
+                node[midway, below, font=\small] {\(\hat{\beta}\)};
+        \end{tikzpicture}
+    }
+    \caption{Schema a blocchi di un sistema di comunicazione con codifica di canale}
+    \label{fig:09_04_BlocchiCodCan}
+\end{figure}
+
+Abbiamo quindi il seguente flusso di segnali:
+\begin{enumerate}
+    \item \textbf{Ingresso:} La sorgente genera una sequenza seriale di bit \(b\).
+    \item \textbf{S/P (Seriale-Parallelo):} Il flusso seriale viene \textit{raggruppato in blocchi} 
+        (vettori) di \(k\) bit, che indichiamo con \(b_m\). 
+        I possibili valori che questo vettore può assumere sono denotati  dalla lettera greca \(\beta\).
+    \item \textbf{Codificatore di Canale:} Associa a ciascun blocco \(\beta\) una \textbf{parola di codice}
+        \(\gamma \in \mathcal{C}\), composta da \(n\) bit (\(n > k\)). 
+        L'insieme di tutte le possibili \textit{parole di codice valide} forma il 
+        codice \(\mathcal{C}\). Il \textit{vettore in uscita} è \(c_m\).
+    \item \textbf{Canale Binario:} Trasmette la parola di codice. 
+        La sequenza ricevuta \(\xi\) (corrispondente al vettore \(\tilde{c}_m\)) 
+        \textit{potrebbe non appartenere al codice} \(\mathcal{C}\) a causa degli \textbf{errori} 
+        introdotti dal rumore.
+    \item \textbf{Decodificatore di Ricezione:} Analizza la sequenza \textit{rumorosa} \(\xi\) 
+        e cerca di \textbf{stimare} quale parola di codice è stata \textit{effettivamente trasmessa}. 
+        L'uscita è la stima \(\hat{\gamma}\), sotto forma del vettore \(\hat{c}_m\), 
+        che per definizione appartiene nuovamente al codice (\(\hat{\gamma} \in \mathcal{C}\)).
+    \item \textbf{MAP:} A partire dalla stima della parola di codice, restituisce la 
+        \textbf{stima finale del messaggio originale} \(\beta\), sotto forma del 
+        vettore \(\hat{b}_m\) (stimato come \(\hat{\beta}\)).
+\end{enumerate}
+
+\begin{remark}[CANALE BINARIO SIMMETRICO]
+    Noi considereremo un \textbf{canale binario simmetrico}, ovvero assumiamo che
+    il \textbf{rumore} introduca \textbf{errori} con \textbf{probabilità di transizione}
+    uguali per $0\to 1$ e $1\to 0$, come mostrato in figura~\ref{fig:09_05_CanaleoBinarioSimmetrico}.
+\end{remark}
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stile per i nodi (cerchi con 0 e 1)
+        bsc_node/.style={
+            draw=nord0,
+            circle,
+            minimum size=0.7cm,
+            inner sep=0pt,
+            font=\small,
+            fill=white
+        }
+        ]
+
+        % Nodi di sinistra (Trasmessi)
+        \node[bsc_node] (0_in) at (0,0) {0};
+        \node[bsc_node] (1_in) at (0,-2) {1};
+
+        % Nodi di destra (Ricevuti)
+        \node[bsc_node] (0_out) at (4,0) {0};
+        \node[bsc_node] (1_out) at (4,-2) {1};
+
+        % Frecce dritte (trasmissione corretta)
+        \draw[->] (0_in) -- (0_out) node[midway, above, font=\small] {\(1-P_{bit}\)};
+        \draw[->] (1_in) -- (1_out) node[midway, below, font=\small] {\(1-P_{bit}\)};
+
+        % Frecce incrociate (errori)
+        \draw[->] (0_in) to[out=-20, in=160] (1_out) node[midway, below = 20pt, font=\small] {\(P_{bit}\)};
+        \draw[->] (1_in) to[out=20, in=200] (0_out);
+
+        % Etichette dei lati
+        \node[left=0.5cm of 0_in, font=\small, text=nord3, align=right] {Trasmesso\\\(c_m\)};
+        \node[right=0.5cm of 0_out, font=\small, text=nord3, align=left] {Ricevuto\\\(\tilde{c}_m\)};
+    \end{tikzpicture}
+    \caption{Modello del Canale Binario Simmetrico (BSC)}
+    \label{fig:09_05_CanaleoBinarioSimmetrico}
+\end{figure}
+
+\section{Strategie di decisione}
+
+Abbiamo detto che il decodificatore dovrà adottara delle \textbf{strategie di decisione}
+per capire \textbf{quale parola di codice è stata trasmessa}.
+Vediamo ora quali sono queste strategie.
+
+\subsection{Criteri MAP e ML}
+
+Come intuibile dallo schema a blocchi della figura~\ref{fig:09_04_BlocchiCodCan}, si tratta 
+ancora una volta di \textbf{applicare il criterio MAP}.
+
+Per dimostrarlo, scriviamo la \textbf{probabilità di decisione corretta}:
+\[
+    \begin{aligned}
+        P_c &= P[\hat{\underline{b}}_m = \underline{b}_m ] \\ 
+            &= \sum_{\beta} P[\hat{\underline{b}}_m = \beta \;|\; \underline{b}_m = \beta ]\cdot p(\beta) \\ 
+            &= \sum_{\beta} P[ \tilde{\underline{c}}_m \in R_{\beta} 
+            \;|\;\underline{b}_m = \beta ] \cdot p(\beta) \\ 
+            &= \sum_{\beta} \sum_{\xi \in R_{\beta}} 
+                p_{\tilde{\underline{c}}_m \;|\; \underline{b}_m }(\xi \;|\; \beta)\cdot p(\beta)
+    \end{aligned}
+\]
+
+\begin{remark}
+    In altre parole:
+    \begin{enumerate}
+        \item Prima riscriviamo $P_c$ usando la \textit{probabilità totale}.
+        \item La condizione $\hat{\underline{b}}_m =\beta$ significa che la 
+            \textit{codifica contaminata} ricevuta appartiene alla \textit{regione} $R_{\beta}$.
+        \item La probabilità che la \textit{codifica ricevuta} appartenga ad una
+            \textit{determinata regione} si può ottenere \textit{sommando su tutte
+            le sequenze racchiuse dalla regione stessa} (la distribuzione
+            è discreta).
+    \end{enumerate}
+\end{remark}
+
+Notiamo a questo punto che, per massimizzare $P_c$, dobbiamo
+\textit{massimizzare i termini della sommatoria}:
+\[
+    \max P_c \Longleftrightarrow \max p_{\tilde{\underline{c}}_m \;|\; \underline{b}_m }(\xi \;|\; \beta)
+\]
+Questo equivale ad \textit{assegnare le sequenze alle regioni} in modo che:
+\[
+    R_{\beta} = \left\{ \xi \;|\; \beta = \text{argmax } p_{\tilde{\underline{c}}_m \;|\; \underline{b}_m }
+    (\xi \;|\; \beta) p(\beta)  \right\}  
+\]
+
+Determinate le regioni, possiamo risalire al messaggio trasmesso.
+Per prima cosa, applichiamo Bayes:
+\[
+    p_{\hat{\underline{c}}_m \;|\; \underline{b}_m } (\xi \;|\; \beta) p(\beta) = 
+    p_{\underline{b}_m \;|\; \tilde{\underline{c}}_m} (\beta \;|\; \xi) p_{\tilde{c}_m}(\xi)
+\]
+
+\begin{remark}
+    Abbiamo così trovato la \textbf{probabilità a posteriori} (cioè
+    dopo aver effettuato l'\textit{osservazione} $\xi$): \textbf{massimizzare}
+    $P_c$ equivale ad \textbf{applicare il criterio MAP}.
+\end{remark}
+
+Siccome ci aspettiamo che \textit{ciascuna osservazione sia equiprobabile}, la
+\textbf{decisione finale} che il decodificatore dovrà prendere \textit{non dipenderà} 
+da $p_{\tilde{c}_m}(\xi)$. Abbiamo quindi:
+\[
+    \hat{\underline{b}}_m = \text{argmax}_{\beta} \; 
+    p_{\underline{b}_m \;|\; \tilde{\underline{c}}_m} (\beta \;|\; \xi)
+\] 
+Questa condizione è scritta \textit{in termini dei messaggi}. Ricordiamo che,
+grazie alla \textbf{corrispondenza biunivoca} introdotta dal \textbf{codice}, abbiamo:
+\[
+    \underline{b}_m = \beta \Longleftrightarrow \underline{c}_m = \gamma
+\]
+dove $\gamma$ è il \textit{codice associato al messaggio} $\beta$.
+Troviamo così la seguente formulazione del criterio \textbf{MAP}
+(\textit{Maximum A-Posteriori}):
+
+\begin{definition}[CRITERIO MAP]
+    \[
+        \hat{\underline{c}}_m = \text{argmax}_{\gamma} \;
+        p_{\underline{c}_m \;|\; \tilde{\underline{c}}_m} (\gamma \;|\; \xi)
+    \] 
+\end{definition}
+
+Proprio come era capitato con i criteri del ricevitore, anche in questo caso
+\textbf{\textit{determinare la probabilità a posteriori risulta difficile}},
+per cui dovremo ricorrere a delle ipotesi semplificative per 
+\textbf{ottenere un criterio \textit{implementabile}}.
+
+Applichiamo allora ancora una volta Bayes e troviamo:
+\[
+    p_{\underline{c}_m \;|\; \tilde{\underline{c}}_m} (\gamma \;|\; \xi) = 
+    \frac{ p_{ \tilde{\underline{c}}_m \;|\; \underline{c}_m} (\xi \;|\; \gamma) p_{\underline{c}_m}(\gamma) }
+    { p_{\tilde{c}_m}(\xi) }
+\]
+Come sopra, assumiamo che \textit{ciascuna osservazione sia equiprobabile}:
+\textbf{decisione finale} che il decodificatore dovrà prendere \textit{non dipenderà} 
+da $p_{\tilde{c}_m}(\xi)$.
+
+Se, inoltre, \textbf{assumiamo} che \textbf{anche i codici trasmessi} siano
+\textbf{distribuiti uniformemente} (tutte le parole di codice hanno la stessa probabilità),
+allora otteniamo il criterio \textbf{maximum likelihood}:
+
+\begin{definition}[CRITERIO ML]
+    \[
+        \hat{\underline{c}}_m = \text{argmax}_{\gamma} 
+        p_{ \tilde{\underline{c}}_m \;|\; \underline{c}_m} (\xi \;|\; \gamma)
+    \] 
+\end{definition}
+
+\subsection{Distanza di Hamming e criterio MD}
+
+Come avevamo fatto per il ricevitore, vogliamo \textbf{ulteriormente seplificare}
+il \textbf{criterio ML} per ottenere il \textbf{criterio MD} (che risulta
+più facile da implementare).
+
+Per farlo, dobbiamo prima definire la \textit{distanza di Hamming}:
+
+\begin{definition}[DISTANZA DI HAMMING]
+    La \textbf{distanza di Hamming} tra \textbf{due sequenze binarie} \(x\) e \(y\) di 
+    lunghezza \(n\), indicata con \(d_H(x, y)\), è definita come il 
+    \textbf{numero di posizioni in cui i bit differiscono}:
+    \[
+        d_H(x,y) \coloneqq \sum_{i=1}^n (x_i \oplus y_i)
+    \] 
+\end{definition}
+
+Per capire meglio, consideriamo il seguente esempio:
+
+\begin{exa}
+    Consideriamo:
+    \[
+        \begin{aligned}
+            x &= \begin{bmatrix} 1 & 0 & 0 & 1 \end{bmatrix} \\
+            y &= \begin{bmatrix} 0 & 0 & 1 & 1 \end{bmatrix} 
+        \end{aligned}
+    \] 
+    Abbiamo quindi $d_H(x,y) = 2$ poichè i bit \textbf{\textit{differiscono in due posizioni}}.
+\end{exa}
+
+Assumiamo ora di avere a che fare con un \textbf{canale binario simmetrico} (come accennato sopra)
+con \textbf{\textit{probabilità di errore sul bit}}:
+\[
+    P_{\text{bit}} < \frac{1}{2}
+\]
+Ciascun bit ha quindi:
+\begin{itemize}
+    \item Probabilità $P_{\text{bit}}$ di \textit{essere invertito}.
+    \item Probabilità $1-P_{\text{bit}}$ di essere \textit{trasmesso correttamente}.
+\end{itemize}
+
+Sotto l'ipotesi di simmetria abbiamo:
+\[
+    \begin{aligned}
+        p_{ \tilde{\underline{c}}_m \;|\; \underline{c}_m} (\xi \;|\; \gamma) &=
+            (P_{\text{bit}})^{d_H(\xi, \gamma)}\cdot (1-P_{\text{bit}})^{n-d_H(\xi,\gamma)} \\ 
+            &= (1-P_{\text{bit}})^n \left( \frac{P_{\text{bit}}}{1 - P_{\text{bit}}} \right)^{d_H(\xi, \gamma)}
+    \end{aligned}
+\]
+Chiaramente, $(1-P_{\text{bit}})^n$ è una \textit{costante}. Inoltre:
+\[
+    P_{\text{bit}} < \frac{1}{2} \implies \frac{P_{\text{bit}}}{1 - P_{\text{bit}}} < 1
+\]
+Allora \textbf{massimizzare la verosimiglianza} (criterio ML) significa
+determinare la parola di codice $\gamma$ che \textbf{minimizza la distanza di Hamming}:
+\[
+    \hat{\underline{c}}_m = \text{argmax}_{\gamma} 
+    p_{ \tilde{\underline{c}}_m \;|\; \underline{c}_m} (\xi \;|\; \gamma) = 
+    \text{argmin}_{\gamma} d_H(\xi, \gamma)
+\] 
+
+\begin{definition}[CRITERIO MD]
+    \[
+        \hat{\underline{c}}_m = \text{argmin}_{\gamma} d_H(\xi, \gamma)
+    \] 
+\end{definition}
+
+\subsection{Correzione degli errori}
+
+Se implementiamo un \textbf{decodificatore MD}, è intuitivo capire che la \textbf{capacità di correzione} 
+del codice $\mathcal{C}$ adottato \textbf{dipenderà dalla \textit{minima} distanza di Hamming}
+tra \textbf{due codfiche ammissibili}, che chiamiamo $d_{\text{min}}$.
+
+Indichiamo con \(t\) il \textbf{numero di errori} introdotti dal canale. 
+Affinché il decodificatore a minima distanza \textbf{possa correggere con successo tutti gli errori}, 
+è necessario che il numero di errori sia limitato. 
+In particolare, la \textbf{condizione} necessaria e sufficiente è:
+\[
+    t < \frac{d_{min}}{2}
+\]
+
+Il \textbf{numero massimo di errori} che il codice è \textbf{in grado di correggere}, indicato con 
+\(t_c\), è quindi dato da:
+\[
+    t_c = \left\lfloor \frac{d_{min} - 1}{2} \right\rfloor
+\]
+che possiamo esplicitare come segue:
+\[
+    t_c = \begin{cases} 
+        \frac{d_{min} - 1}{2} & \text{se } d_{min} \text{ è dispari} \\[1ex]
+        \frac{d_{min}}{2} - 1 & \text{se } d_{min} \text{ è pari}
+    \end{cases}
+\]
+
+Dimostriamo questo risultato:
+
+\begin{proof}
+    Supponiamo di aver trasmesso la parola di codice \(c \in \mathcal{C}\) e di ricevere
+    \(\tilde{c}\) affetta da \(t\) errori:
+    \[
+        t = d_H(\tilde{c}, c)
+    \]
+    Consideriamo ora una \textit{qualsiasi altra parola di codice} \(\gamma \in \mathcal{C}\) 
+    con \(\gamma \neq c\). Per la \textit{definizione di distanza minima}, sappiamo che:
+    \[
+        d_H(\gamma, c) \ge d_{min}
+    \]
+    Applichiamo la \textbf{disuguaglianza di Schwartz} per le distanze:
+    \[
+        d_H(\gamma, c) \le d_H(\gamma, \tilde{c}) + d_H(\tilde{c}, c)
+    \]
+    Riordinando i termini troviamo:
+    \[
+        d_H(\gamma, \tilde{c}) \ge d_H(\gamma, c) - d_H(\tilde{c}, c)
+    \]
+    Sostituiamo ora le disuguaglianze note \(d_H(\gamma, c) \ge d_{min}\) e \(d_H(\tilde{c}, c) = t\):
+    \[
+        d_H(\gamma, \tilde{c}) \ge d_{min} - t
+    \]
+    Poiché per ipotesi \(t < \frac{d_{min}}{2}\), possiamo scrivere:
+    \[
+        d_H(\gamma, \tilde{c}) > d_{min} - \frac{d_{min}}{2} = \frac{d_{min}}{2} > t = d_H(\tilde{c}, c)
+    \]
+    Abbiamo quindi:
+    \[
+        d_H(\gamma, \tilde{c}) > d_H(\tilde{c}, c)
+    \]
+    Questo significa che \textbf{ogni altra parola di codice} \(\gamma\) è a
+    \textbf{distanza strettamente maggiore} da \(\tilde{c}\) rispetto alla 
+    parola trasmessa \(c\). 
+    Di conseguenza, \textbf{il criterio a minima distanza sceglierà sempre e correttamente la parola} \(c\).
+\end{proof}
+
+\begin{remark}[CASO LIMITE]
+    Se \(d_{min}\) è \textbf{pari}, il caso limite \(t = d_{min}/2\) porterebbe il segnale ricevuto 
+    esattamente a \textbf{metà strada tra due parole di codice}, rendendo 
+    \textbf{impossibile la decisione univoca}.
+\end{remark}
+
+Consideriamo ora un esempio per capire meglio:
+
+\begin{exa}
+    Consideriamo un codice con \(k=2\) bit di informazione e \(n=5\) bit trasmessi. 
+    Ci sono quindi \(2^2 = 4\) \textbf{possibili messaggi in ingresso}, a cui corrispondono 
+    \textbf{4 parole di codice valide}, per esempio:
+    \[
+        \mathcal{C} = \{ 00000, \ 01011, \ 10101, \ 11110 \}
+    \]
+    Per trovare la \textbf{distanza minima} \(d_{min}\) del codice dobbiamo calcolare 
+    la \textbf{distanza di Hamming} tra \textit{tutte le possibili coppie di parole di codice} 
+    (in questo caso \(\binom{4}{2} = 6\) coppie):
+    \begin{align*}
+        d_H(00000, 01011) &= 3 \\
+        d_H(00000, 10101) &= 3 \\
+        d_H(00000, 11110) &= 4 \\
+        d_H(01011, 10101) &= 4 \\
+        d_H(01011, 11110) &= 3 \\
+        d_H(10101, 11110) &= 3
+    \end{align*}
+    Osservando i risultati, la distanza minima è:
+    \[
+        d_{\text{min}} = 3
+    \]
+    Ed il codice è quindi \textbf{in grado di correggere} fino a:
+    \[
+        t_c = \frac{d_{\text{min}} -1}{2} = 1
+    \] 
+    errore.
+
+    Supponiamo ora che il \textbf{trasmettitore} invii il messaggio \(11\), che corrisponde 
+    alla \textbf{parola di codice} \(c = 11110\). 
+    A causa del \textbf{rumore del canale}, viene introdotto \textbf{un errore} e il ricevitore 
+    \textbf{osserva la sequenza} \(\tilde{c} = 11010\).
+    Il decodificatore \textbf{MD} deve calcolare la distanza di Hamming tra \(\tilde{c}\) e 
+    tutte le parole di codice valide:
+    \begin{itemize}
+        \item \(d_H(11010, 00000) = 3\)
+        \item \(d_H(11010, 01011) = 2\) 
+        \item \(d_H(11010, 10101) = 4\)
+        \item \(d_H(11010, 11110) = \mathbf{1}\) 
+    \end{itemize}
+
+    La parola di codice a \textbf{distanza minore} è \(11110\) (distanza 1). Il decodificatore 
+    \textbf{stimerà quindi correttamente} che il \textbf{messaggio trasmesso} era \(11\), 
+    riuscendo a correggere l'errore introdotto dal canale.
+\end{exa}

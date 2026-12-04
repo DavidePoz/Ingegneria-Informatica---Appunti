@@ -747,8 +747,10 @@ Dato che noi considereremo \textbf{canali AWGN}, è utile tenere a mente che:
     La \textbf{potenza media} di un \textbf{rumore gaussiano} a
     \textbf{media nulla} è:
     \[
-        P_s = P_{w} = \sigma^2_{w}
+        P_s = \sum_{w=1}^M P_{w} = M\sigma^2
     \] 
+    Dove $M$ è il \textit{numero di componenti del rumore} e $\sigma^2$ è la 
+    \textit{varianza sul singolo asse}.
 \end{prop}
 
 In ogni caso, è chiaro che \textbf{maggiore} è il valore di \textbf{SNR} e

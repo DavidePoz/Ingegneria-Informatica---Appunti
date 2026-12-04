@@ -512,12 +512,12 @@ Infatti abbiamo:
     \frac{d}{2 \sigma} = \frac{1}{2} \sqrt{ \frac{d^2}{\sigma^2}} 
 \]
 
-Ma $\frac{d^2}{\sigma^2} \propto \Lambda$ (dove $\Lambda$ è il \textbf{SNR}).
+Ma $\frac{d^2}{\sigma^2} \propto \Gamma$ (dove $\Gamma$ è il \textbf{SNR}).
 Per cui possiamo scrivere (con una opportuna costante $k$) la 
 \textbf{probabilità di errore} in termini del \textbf{signal to noise ratio}
 come segue:
 \[
-    P_e = Q(\sqrt{k \Lambda })
+    P_e = Q(\sqrt{k \Gamma })
 \]
 
 \begin{remark}[PROBABILITA' DI ERRORE E SNR]
@@ -552,6 +552,7 @@ Abbiamo $s_{1}(t) = -s_{2}(t)$, per cui in questo caso vale:
 E troviamo allora:
 \[
     P_e = Q \left( \sqrt{\frac{d^2}{4 \sigma^2}} \right) = Q \left( \sqrt{\frac{E}{\sigma^2}} \right)
+    = Q \left( \sqrt{2 \Gamma} \right)
 \]
 
 \paragraph{Segnali ortogonali}
@@ -563,13 +564,14 @@ Abbiamo $s_{1}(t) \perp s_{2}(t)$, per cui in questo caso:
 E troviamo allora:
 \[
     P_e = Q \left( \sqrt{\frac{d^2}{4 \sigma^2}} \right) = Q \left( \sqrt{\frac{E}{2\sigma^2}} \right)
+    = Q \left( \sqrt{\Gamma} \right)
 \]
 
 \paragraph{Confronto e considerazioni}
 La figura~\ref{fig:08_18_ConfrontoPe} mostra un confronto degli \textbf{andamenti}
 della \textbf{probabilità di errore in funzione di SNR} nei due casi discussi sopra,
 ricordando la considerazione fatta sulla possibilità di esprimere $P_e$ in
-funzione di $\Lambda $.
+funzione di $\Gamma $.
 
 \begin{figure}[!ht]
     \centering
@@ -620,7 +622,7 @@ funzione di $\Lambda $.
                 node[midway, above, font=\small] {3 dB};
 
             \draw[dashed, nord0, thick] (axis cs:12, 1e-6) -- (axis cs:12, 1e0)
-                node[pos=0.7, right, font=\small] {\( \Lambda^* \)};
+                node[pos=0.7, right, font=\small] {\( \Gamma^* \)};
             \draw[dashed, nord0, thick] (axis cs:0, 1e-4) -- (axis cs:18, 1e-4)
                 node[midway, below, font=\small] {\(P_e\) obiettivo};
 
@@ -635,7 +637,7 @@ funzione di $\Lambda $.
 \begin{remark}[CONFRONTO]
     Diamo \textit{due letture} al grafico:
     \begin{enumerate}
-        \item Fissato un \textbf{determinato} valore \textbf{SNR} $\Lambda^*$, otteniamo
+        \item Fissato un \textbf{determinato} valore \textbf{SNR} $\Gamma^*$, otteniamo
             una \textbf{probabilità di errore più bassa} se usiamo una
             modulazione \textbf{antipodale}.
         \item Fissato una \textbf{probabilità di errore "obiettivo"}, una
@@ -1112,6 +1114,7 @@ in figura~\ref{fig:08_20_PErrSNRDiversiM}.
             grid style={dashed, gray!30},
             axis line style={-Stealth, thick},
             tick style={thick},
+            title style={font=\bfseries}
             ]
 
             % --- Curva M=2 ---
@@ -1596,7 +1599,7 @@ e al \textbf{variare di M} nel grafico in figura~\ref{fig:08_23_PbitSNRQAM}.
 
 \subsection{Modulazione PSK}
 
-Vediamo infine la modulazione \textbf{PSK} (\textit{Pulse Shift Keying}).
+Vediamo infine la modulazione \textbf{PSK} (\textit{Phase Shift Keying}).
 
 Ancora una volta, consideriamo una \textit{"forma d'onda di base"} $h_{\text{TX}}(t)$ che può essere
 generata dal trasmettitore, ed $M$ simboli $m=1,\ldots ,M$.
@@ -1899,3 +1902,677 @@ Passando inoltre alla \textbf{probabilità di errore su bit} troviamo:
     nella modulazione PSK}
     %\label{fig:08_26_PErrVsSNRPSK}
 \end{figure}
+
+\section{Mezzi trasmissivi}
+
+La figura~\ref{fig:08_24_SchemaTelecom} ci ricorda la struttura di un
+\textbf{sistema di telecomunicazioni}: noi ci siamo fin'ora concentrati sul
+\textbf{trasmettitore} e sul \textbf{ricevitore}, analizzando il canale
+solo dal punto di vista dell'\textbf{introduzione del rumore}.
+
+\begin{figure}[!ht]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[
+            >=Stealth,
+            thick,
+            % Stile per i blocchi principali
+            block/.style={
+                draw=nord0, 
+                fill=nord14!20, 
+                rectangle, 
+                minimum height=1.2cm, 
+                minimum width=3cm, % Blocchi leggermente più larghi per bilanciare lo spazio
+                align=center, 
+                font=\small\bfseries, 
+                text=nord0,
+                rounded corners=2pt
+            }
+            ]
+
+            % --- Nodi Principali (allineati orizzontalmente) ---
+            \node[block] (tx) {Trasmettitore};
+            \node[block, right=2.5cm of tx] (ch) {Canale};
+            \node[block, right=2.5cm of ch] (rx) {Ricevitore};
+
+            % --- Frecce di collegamento ---
+
+            % Ingresso
+            \draw[->] (-2, 0) -- (tx) node[pos=0.2, above, font=\small] {Msg};
+
+            % Tra Tx e Canale
+            \draw[->] (tx) -- (ch) node[midway, above, font=\small] {Segnale};
+
+            % Tra Canale e Rx (senza il rumore)
+            \draw[->] (ch) -- (rx) node[midway, above, font=\small] {Segnale};
+
+            % Uscita
+            \draw[->] (rx) -- (14, 0) node[midway, above, font=\small] {Msg};
+
+            % --- Etichette descrittive sotto i blocchi ---
+            \node[below=0.1cm of tx, font=\scriptsize, text=nord3, align=center] {Codifica};
+            \node[below=0.1cm of ch, font=\scriptsize, text=nord3, align=center] {Mezzo fisico};
+            \node[below=0.1cm of rx, font=\scriptsize, text=nord3, align=center] {Demodulazione};
+        \end{tikzpicture}
+    }
+    \caption{Schematizzazione di un sistema ti telecomunicazioni}
+    \label{fig:08_24_SchemaTelecom}
+\end{figure}
+
+Vediamo allora un'\textit{analisi più dettagliata} dei mezzi trasmissivi: cerchiamo cioè
+di dare una \textit{caratterizzazione} alla \textbf{risposta impulsiva} di tipologie 
+differenti di canali.
+
+\subsection{Canali distorcenti e non distorcenti}
+
+Per prima cosa, possiamo suddividere i mezzi trasmissivi in:
+\begin{enumerate}
+    \item \textbf{Non distorcenti}
+    \item \textbf{Distorcenti}
+\end{enumerate}
+
+Cominciamo con un'analisi dei \textbf{canali non distorcenti}:
+
+\begin{definition}[CANALE NON DISTORCENTE]
+    Un \textbf{canale \textit{non} distorcente} è caratterizzato da una 
+    \textbf{risposta impulsiva} del tipo:
+    \[
+        g_{\text{Ch}}(t) \propto \delta(t)
+    \] 
+\end{definition}
+
+Più in generale, possiamo scrivere:
+\[
+    g_{\text{Ch}}(t) = G_{\text{Ch}} \delta(t)
+\]
+E definire le seguenti quantità:
+
+\begin{definition}[GUADAGNO e ATTENUAZIONE]
+    Chiamiamo \textbf{guadagno} del canale:
+    \[
+        |G_{\text{Ch}}| < 1
+    \] 
+    E definiamo anche l'\textbf{attenuazione} del canale:
+    \[
+        A_{\text{Ch}} = \frac{1}{|G_{\text{Ch}}|} > 1
+    \] 
+\end{definition}
+
+E' impoortante notare che queste quantità sono spesso espresse in 
+\textbf{decibel} per comodità:
+\[
+    \begin{aligned}
+        (G_{\text{Ch}})_{\text{dB}} &= 20 \log_{10} G_{\text{Ch}} < 0 \\ 
+        (A_{\text{Ch}})_{\text{dB}} &= 20 \log_{10} A_{\text{Ch}} > 0 
+    \end{aligned}
+\]
+
+Oltre all'ampiezza del segnale, possiamo analizzare anche l'andamento 
+della \textbf{potenza del segnale} durante la \textbf{trasmissione lungo il canale}: 
+essa dipende infatti proprio dall'ampiezza (al quadrato).
+
+\begin{warning}[POTENZA]
+    Facciamo però attenzione al fatto che la rappresentazione in 
+    \textbf{decibel} per la \textbf{potenza} è definita come segue:
+    \[
+        \begin{aligned}
+            (P)_{\text{dBW}} &= 10 \log_{10} (P)_{\text{W}} \\ 
+            (P)_{\text{dBm}} &= 10 \log_{10} (P)_{\text{mW}}
+        \end{aligned}
+    \] 
+\end{warning}
+
+Infine, cerchiamo di capire meglio perchè un canale trasmissivo di questo tipo
+è detto \textbf{non distorcente}:
+
+\begin{remark}[NON DISTORSIONE dell'AMPIEZZA]
+    Questa tipologia di canali è detta \textbf{non distorcente} perché la 
+    \textbf{risposta impulsiva} \(g_{Ch}(t) = G_{Ch}\delta(t)\) implica che 
+    il \textbf{segnale in uscita} sia semplicemente uno \textbf{scalamento} di 
+    quello in \textbf{ingresso}:
+    \[
+        y(t) = x(t) * g_{Ch}(t) = x(t) * (G_{Ch}\delta(t)) = G_{Ch}x(t)
+    \]
+    La \textbf{forma d'onda del segnale non viene deformata}, ma 
+    subisce solo un'attenuazione (o amplificazione) costante.
+\end{remark}
+
+Possiamo fare un'analisi di questo tipo anche nel \textbf{dominio della frequenza}.
+La \textbf{risposta in frequenza} del canale è, come sappiamo, 
+la \textit{trasformata di Fourier della sua risposta impulsiva}:
+\[
+    G_{Ch}(f) = \mathcal{F}\{G_{Ch}\delta(t)\} = G_{Ch}
+\]
+
+\begin{remark}[NON DISTORSIONE della FASE]
+    Essendo una \textbf{costante reale}, il canale preserverà un'\textbf{ampiezza costante} 
+    e una \textbf{fase nulla} per \textbf{tutte le frequenze} del segnale, che 
+    subiscono quindi la \textbf{stessa attenuazione} e lo \textbf{stesso ritardo}.
+\end{remark}
+
+Ecco quindi che \textit{non si verifica alcuna deformazione della forma d'onda}
+e il mezzo è detto \textbf{non distorcente}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick
+        ]
+
+        % --- Plot 1: Segnale di Ingresso ---
+        \begin{axis}[
+            name=ax1,
+            width=0.75\textwidth,
+            height=4.5cm,
+            axis lines=middle,
+            xlabel={\(t\)},
+            ylabel={\(x(t)\)},
+            xmin=0, xmax=5,
+            ymin=-1.2, ymax=1.2,
+            xtick=\empty, % Nascondiamo i tick per un aspetto più pulito
+            ytick={-1, 0, 1},
+            xlabel style={at={(1,0.5)}, anchor=west},
+            ylabel style={at={(0.0,1)}, anchor=south},
+            axis line style={-Stealth, thick},
+            grid=major,
+            grid style={dashed, gray!20},
+            ]
+            % Segnale: sinusoide modulata da un inviluppo gaussiano
+            \addplot[thick, nord10, domain=0:5, samples=250] 
+                {exp(-((x-2.5)^2)/0.8) * cos(deg(2*pi*1.5*(x-2.5)))};
+            \node[below, text=nord10, font=\small] at (axis cs:4, -0.5) {Segnale Originale};
+        \end{axis}
+
+        % --- Plot 2: Segnale di Uscita ---
+        \begin{axis}[
+            name=ax2,
+            at={(ax1.below south west)},
+            anchor=north west,
+            yshift=-1.2cm, % Spazio per la freccia
+            width=0.75\textwidth,
+            height=4.5cm,
+            axis lines=middle,
+            xlabel={\(t\)},
+            ylabel={\(y(t)\)},
+            xmin=0, xmax=5,
+            ymin=-1.2, ymax=1.2,
+            xtick=\empty,
+            ytick={-0.5, 0, 0.5},
+            xlabel style={at={(1,0.5)}, anchor=west},
+            ylabel style={at={(0.0,1)}, anchor=south},
+            axis line style={-Stealth, thick},
+            grid=major,
+            grid style={dashed, gray!20},
+            ]
+            % Segnale attenuato (G_Ch = 0.5)
+            \addplot[thick, nord11, domain=0:5, samples=250] 
+                {0.5 * exp(-((x-2.5)^2)/0.8) * cos(deg(2*pi*1.5*(x-2.5)))};
+            \node[below, text=nord11, font=\small] at (axis cs:4, -0.25) {Segnale Attenuato};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Segnali di ingresso e uscita del canale non distorsivo}
+\end{figure}
+
+Tuttavia, \textit{nella realtà} i mezzi trasmissivi sono invece \textbf{distorcenti}.
+Al contrario di un canale non distorcente, un \textbf{canale distorsivo} è caratterizzato da 
+una \textbf{risposta in frequenza} \(G_{Ch}(f)\) che \textbf{non è costante in ampiezza} oppure 
+\textbf{non è lineare in fase}. Questo causa due tipi di distorsione:
+\begin{itemize}
+    \item \textbf{Distorsione di ampiezza:} le diverse componenti spettrali del segnale subiscono 
+        attenuazioni diverse (es. un cavo in rame attenua maggiormente le alte frequenze).
+    \item \textbf{Distorsione di fase:} le diverse componenti spettrali viaggiano a 
+        \textit{velocità diverse} (ritardo di gruppo non costante), \textit{arrivando al ricevitore sfasate}.
+\end{itemize}
+
+Una \textit{possibile semplificazione} è data dal \textbf{modello a banda stretta}, ovvero 
+un'approssimazione per cui la \textbf{banda} \(B\) del \textbf{segnale trasmesso} è 
+\textbf{molto "ristretta" in un intorno} di una \textbf{frequenza portante} \(f_0\).
+
+Sotto questa ipotesi, la risposta in frequenza del canale \(G_{Ch}(f)\) può essere considerata
+\textit{in buona approssimazione} \textbf{costante in ampiezza} e \textbf{lineare in fase}
+nell'intorno di interesse:
+\[
+    G_{Ch}(f) \approx G_0 e^{-j 2\pi f \tau_0} \quad \text{per } |f - f_0| < B
+\]
+dove \(G_0 = |G_{Ch}(f_0)|\) è il guadagno e \(\tau_0\) è il ritardo di gruppo.
+
+Nel dominio del tempo, l'approssimazione a banda stretta implica che l'\textbf{uscita del canale} 
+sia semplicemente una versione \textbf{attenuata e ritardata} del segnale in ingresso:
+\[
+    y(t) \approx G_0 x(t - \tau_0)
+\]
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        declare function={
+            % Funzione che simula un canale reale: attenuazione crescente con la frequenza + ondulazioni
+            H(\x) = 4.5 - 0.15*\x + 0.3*sin(deg(2*\x)) + 0.2*cos(deg(3.5*\x));
+        }
+        ]
+        \begin{axis}[
+            width=0.85\textwidth,
+            height=7.5cm,
+            axis lines=middle,
+            xmin=0, xmax=12,
+            ymin=0, ymax=5.5,
+            xlabel={\(f\)},
+            ylabel={\(|G_{Ch}(f)|\)},
+            xtick={0, 5},
+            xticklabels={\(0\), \(f_0\)},
+            ytick={0},
+            xlabel style={at={(1,0.0)}, anchor=west},
+            ylabel style={at={(0.0,1)}, anchor=south},
+            axis line style={-Stealth, thick},
+            tick style={thick},
+            clip=false
+            ]
+
+            % --- 1. Curva del canale reale ---
+            \addplot[thick, nord10, domain=0:11.5, samples=200] {H(x)};
+            % Aggiunte le graffe attorno a H(7.5)+0.2 per sicurezza
+            \node[above right, text=nord10, font=\small, anchor=south west] 
+                at (axis cs:7.5, {H(7.5)+0.2}) {Risposta del canale reale};
+
+            % --- 2. Evidenziazione della banda B ---
+            % Riempimento dell'area sotto la curva nella banda stretta
+            \addplot[fill=nord11, fill opacity=0.15, draw=none, domain=4.5:5.5] {H(x)} \closedcycle;
+
+            % Linee verticali tratteggiate
+            \draw[dashed, thick, nord11] (axis cs:4.5, 0) -- (axis cs:4.5, {H(4.5)});
+            \draw[dashed, thick, nord11] (axis cs:5.5, 0) -- (axis cs:5.5, {H(5.5)});
+
+            % Etichetta B
+            \draw[<->, thick, nord11] (axis cs:4.5, 1) -- (axis cs:5.5, 1) 
+                node[midway, below, font=\small] {Banda \(B\)};
+
+            % --- 3. Approssimazione locale costante ---
+            % Valutiamo la funzione nel punto medio f0 = 5
+            \addplot[thick, dashed, nord14, domain=4.5:5.5] {H(5)};
+            % CORRETTO QUI: aggiunto $ $ attorno a G_0
+            \node[below, text=nord14, font=\small] at (axis cs:5, {H(5)+0.5}) {\(G_0\)};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Visualizzazione del modello a banda stretta}
+\end{figure}
+
+\begin{remark}[MODELLO A BANDA STRETTA]
+    Nonostante il \textit{canale reale sia distorcente}, se la \textbf{banda del segnale} è 
+    \textbf{sufficientemente stretta}, il canale si comporta \textbf{localmente} come 
+    un canale \textbf{non distorcente}. 
+\end{remark}
+
+\subsection{Cavo in rame}
+
+Il primo mezzo trasmissivo che trattiamo è il \textbf{cavo in rame}.
+In questa categoria rientrano i \textbf{doppini intrecciati} (usati per le 
+\textit{linee telefoniche} e l'\textit{ADSL}) e i \textbf{cavi coassiali} 
+(usati per la \textit{TV via cavo}). 
+In questi mezzi, il \textbf{segnale elettromagnetico} viene guidato 
+\textbf{all'interno di conduttori metallici}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        thick,
+        % Stili per gli strati
+        core/.style={fill=nord12!80, draw=nord0},          % Rame interno
+        dielectric/.style={fill=nord4, draw=nord0},         % Isolante
+        shield/.style={fill=nord14!60, draw=nord0},         % Schermo in rame
+        jacket/.style={fill=nord3!40, draw=nord0},          % Guaina esterna
+        >=Stealth
+        ]
+
+        % Disegno degli strati concentrici (dal centro verso l'esterno)
+        \filldraw[jacket] (0,0) circle (3);       % Guaina
+        \filldraw[shield] (0,0) circle (2.5);     % Schermo
+        \filldraw[dielectric] (0,0) circle (1.8); % Dielettrico
+        \filldraw[core] (0,0) circle (0.7);       % Conduttore centrale
+
+        % Linee di richiamo e annotazioni
+        % Conduttore interno
+        \draw[->, thick, nord0] (0.4, -0.4) -- (2.5, -2.7) 
+            node[right, font=\small, align=left] {Conduttore interno\\(Rame)};
+        % Dielettrico
+        \draw[->, thick, nord0] (1.2, 1.2) -- (2.7, 1.7) 
+            node[right, font=\small, align=left] {Dielettrico\\(Isolante)};
+        % Schermo
+        \draw[->, thick, nord0] (-1.7, -1.7) -- (-2.5, -2.5) 
+            node[left, font=\small, align=right] {Schermo esterno\\(Rame intrecciato)};
+        % Guaina
+        \draw[->, thick, nord0] (-2.1, 2.1) -- (-2.5, 3) 
+            node[left, font=\small, align=left] {Guaina protettiva\\(Plastica)};
+    \end{tikzpicture}
+    \caption{Illustrazione della struttura di un cavo}
+\end{figure}
+
+\begin{remark}[FENOMENI FISICI NEL RAME]
+    Nei cavi in rame, l'\textbf{attenuazione} è principalmente causata da \textbf{due fenomeni}:
+    \begin{itemize}
+        \item \textbf{Effetto pelle (\textit{Skin Effect})}: alle \textit{alte frequenze}, la 
+            corrente tende a \textit{scorrere solo sulla superficie} del conduttore, 
+            \textit{riducendo la sezione utile} e \textit{aumentando la resistenza}. 
+            Questo rende l'\textbf{attenuazione dipendente dalla frequenza} (le 
+            \textit{alte frequenze si attenuano di più}).
+        \item \textbf{Perdite nel dielettrico:} l'\textit{isolante} che separa i conduttori 
+            \textit{dissipa parte dell'energia} sotto forma di calore.
+    \end{itemize}
+\end{remark}
+
+E' intuitivo capire che l'\textbf{attenuazione} introdotta dal
+mezzo trasmissivo dovrà dipendere in qualche modo dalla distanza.
+In particolare, per il cavo abbiamo:
+
+\begin{prop}[ATTENUAZIONE DEL CAVO]
+    \[
+        A_{\text{Ch}} = 10^{\frac{\alpha_{\text{Ch}}d}{10}}
+    \] 
+\end{prop}
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[>=Stealth, thick]
+        % --- Plot 1: Scala Lineare (Esponenziale) ---
+        \begin{axis}[
+            name=ax1,
+            width=6.5cm,
+            height=5cm,
+            axis lines=middle,
+            xlabel={\(d\) [km]},
+            ylabel={\(A_{Ch}\)},
+            xmin=0, xmax=15,
+            ymin=0, ymax=35,
+            xtick={0,5,10,15},
+            ytick={0,10,20,30},
+            xlabel style={at={(0.75,-0.15)}, anchor=north east},
+            ylabel style={at={(0.1,1)}, anchor=south east},
+            title={Scala Lineare},
+            title style={font=\bfseries\small},
+            grid=major,
+            grid style={dashed, gray!20},
+            ]
+            % A_Ch = 10^(alpha * d / 10) con alpha=1
+            \addplot[thick, nord11, domain=0:15, samples=100] {10^(x/10)};
+        \end{axis}
+
+        % --- Plot 2: Scala in Decibel (Lineare) ---
+        \begin{axis}[
+            name=ax2,
+            at={(ax1.east)},
+            anchor=west,
+            xshift=1.5cm,
+            width=6.5cm,
+            height=5cm,
+            axis lines=middle,
+            xlabel={\(d\) [km]},
+            ylabel={\((A_{Ch})_{\text{dB}}\)},
+            xmin=0, xmax=15,
+            ymin=0, ymax=15,
+            xtick={0,5,10,15},
+            ytick={0,5,10,15},
+            xlabel style={at={(0.75,-0.15)}, anchor=north east},
+            ylabel style={at={(0.2,1)}, anchor=south east},
+            title={Scala in Decibel},
+            title style={font=\bfseries\small},
+            grid=major,
+            grid style={dashed, gray!20},
+            ]
+            % A_Ch_dB = alpha * d con alpha=1
+            \addplot[thick, nord10, domain=0:15, samples=2] {x};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Andamento dell'attenuazione del cavo in funzione della distanza}
+    \label{fig:08_28_AndamentoAttenuazioneCavo}
+\end{figure}
+
+L'\textbf{attenuazione} introdotta dal cavo \textbf{\textit{cresce esponenzialmente con la distanza}}
+con un \textit{tasso} $\alpha_{\text{Ch}}\; [\text{dB/km}]$. Adottando il
+\textbf{modello a banda stretta} introdotto sopra, possiamo considerare in
+buona approssimazione:
+\[
+    \alpha_{\text{Ch}} = \text{ costante}
+\]
+
+\begin{remark}
+    Come evidenziato dalla figura~\ref{fig:08_28_AndamentoAttenuazioneCavo}, un 
+    andamento esponenziale si traduce in un \textbf{andamento lineare} se adottiamo 
+    una \textbf{scala in decibel}.
+\end{remark}
+
+\subsection{Fibra ottica}
+
+In un cavo in \textbf{fibra ottica} l'informazione è trasmessa tramite
+la \textbf{propagazione} di un'\textbf{onda elettromagnetica} nello
+\textbf{spettro di luce} $\lambda\in[800 \text{nm}, 1600 \text{nm}]$.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stili
+        core/.style={fill=nord8!20, draw=nord0},
+        cladding/.style={fill=nord14!20, draw=nord0},
+        jacket/.style={fill=nord3!20, draw=nord0}
+        ]
+
+        % --- Struttura a strati (vista laterale) ---
+        % Jacket (Guaina esterna)
+        \filldraw[jacket] (0, -2.5) rectangle (10, 2.5);
+        % Cladding
+        \filldraw[cladding] (0, -1.5) rectangle (10, 1.5);
+        % Core
+        \filldraw[core] (0, -0.6) rectangle (10, 0.6);
+
+        % --- Raggio di luce (Riflessione totale interna) ---
+        \draw[thick, nord11, ->] (-1, 0) -- (0.5, 0); % Ingresso
+        \draw[thick, nord11] (0.5, 0) -- (2, 0.6);    % Sale
+        \draw[thick, nord11] (2, 0.6) -- (5, -0.6); % Scende
+        \draw[thick, nord11] (5, -0.6) -- (8, 0.6); % Sale
+        \draw[thick, nord11, ->] (8, 0.6) -- (11, -0.4); % Uscita
+
+        % --- Etichette e Annotazioni ---
+        % Etichette testuali a destra
+        \node[right, font=\small, align=left] at (10, 1.5) {Cladding (\(n_2\))};
+        \node[right, font=\small, align=left] at (10, 0.35) {Core (\(n_1 > n_2\))};
+        \node[right, font=\small, align=left] at (10, -2) {Rivestimento protettivo};
+    \end{tikzpicture}
+    \caption{Illustrazione della struttura di un cavo in fibra ottica}
+    \label{fig:08_29_FibraOttica}
+\end{figure}
+
+Come mostra la figura~\ref{fig:08_29_FibraOttica} , la fibra ottica è 
+composta da tre strati principali:
+\begin{itemize}
+    \item \textbf{Core (nucleo):} il cilindro centrale, con indice di rifrazione \(n_1\), 
+        in cui viaggia la luce.
+    \item \textbf{Cladding (rivestimento):} lo strato che circonda il core, 
+        con indice \(n_2 < n_1\). La differenza di indice \textbf{confina la luce nel core} 
+        tramite \textit{riflessione totale interna}.
+    \item \textbf{Rivestimento protettivo (Buffer/Jacket):} strato esterno in plastica che 
+        protegge la fibra da stress meccanici e umidità.
+\end{itemize}
+
+\begin{remark}
+    Generalmente, l'\textbf{ossido di silicio} (vetro) di cui sono composti i 
+    cavi in fibra ottica sono \textbf{drogati} in modo che gli 
+    \textbf{indici di rifrazione} del \textbf{core} e del \textbf{cladding}
+    risultino essere
+    \[
+        n_{1} \gg n_{2}
+    \] 
+\end{remark}
+
+L'attenuazione della fibra ottica, \(\alpha_F\) [dB/km], varia in modo complesso 
+con la lunghezza d'onda \(\lambda\), come mostrato in figura~\ref{fig:08_30_AttenuazioneFibra}. 
+L'andamento è determinato dalla sovrapposizione di tre fenomeni:
+\begin{enumerate}
+    \item \textbf{Scattering di Rayleigh:} predomina alle \textit{basse lunghezze d'onda} 
+        (proporzionale a \(1/\lambda^4\)). È la causa della ripida discesa a sinistra.
+    \item \textbf{Assorbimento infrarosso:} dovuto alle \textit{vibrazioni molecolari del vetro}, 
+        fa risalire l'attenuazione alle alte lunghezze d'onda (a destra).
+    \item \textbf{Ioni (OH-):} le impurità di ioni ossidrile creano un 
+        \textit{picco di assorbimento attorno a 1.38 \(\mu\)m}.
+\end{enumerate}
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick
+        ]
+        \begin{axis}[
+            width=0.85\textwidth,
+            height=6.5cm,
+            axis lines=middle,
+            xlabel={\(\lambda\) [\(\mu\)m]},
+            ylabel={\(\alpha_F\) [dB/km]},
+            xmin=0.6, xmax=1.8,
+            ymin=0, ymax=3.5,
+            xtick={0.8, 1.3, 1.38, 1.55},
+            xticklabels={\(800 \text{ nm}\), \(1.3\), \(1.38\), \(1.55\)},
+            ytick={0.2},
+            yticklabels={\(0.2\)},
+            xlabel style={at={(1,0.0)}, anchor=west},
+            ylabel style={at={(0.0,1)}, anchor=south},
+            axis line style={-Stealth, thick},
+            tick style={thick},
+            clip=false,
+            ]
+
+            % --- Curva di attenuazione (Spline per replicare la lavagna) ---
+            % Punti chiave: inizio alto, discesa, picco acqua (1.38), minimo (1.55), risalita
+            \addplot[very thick, nord10, smooth] coordinates {
+                    (0.7, 3.2)   % Inizio (Rayleigh scattering)
+                    (0.8, 2.0)   % 800 nm
+                    (1.0, 0.8)
+                    (1.2, 0.4)
+                    (1.3, 0.35)  % Seconda finestra
+                    (1.38, 0.6)  % Picco OH-
+                    (1.45, 0.3)
+                    (1.55, 0.2)  % Terza finestra (minimo assoluto)
+                    (1.7, 1.5)   % Assorbimento infrarosso
+                };
+
+            % --- Annotazioni delle finestre ---
+            \node[above, text=nord3, font=\scriptsize, align=center] 
+                at (axis cs:1.2, 0.45) {I finestra};
+            \node[above, text=nord3, font=\scriptsize, align=center] 
+                at (axis cs:1.5, 0.35) {II finestra};
+
+            % --- Indicazione del picco dell'acqua ---
+            \draw[<-, thick, gray] (axis cs:1.38, 0.6) -- (axis cs:1.45, 1.2) 
+                node[right, font=\scriptsize, text=gray] {Picco OH\(^-\)};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Andamento di $\alpha_F$ in funzione della lunghezza d'onda}
+    \label{fig:08_30_AttenuazioneFibra}
+\end{figure}
+
+Osserviamo quindi che:
+
+\begin{remark}[ANDAMENTO DELL'ATTENUAZIONE]
+    Le \textbf{finestre di trasmissione} ottimali sono le "valli" della curva,
+    in cui l'\textit{attenuazione è minima}:
+    \begin{itemize}
+        \item \textbf{Prima finestra:} \(\lambda \approx 1.3\) \(\mu\)m.
+        \item \textbf{Seconda finestra:} \(\lambda \approx 1.55\) \(\mu\)m.
+    \end{itemize}
+\end{remark}
+
+\subsection{Canale radio}
+
+Nella trasmissione delle \textbf{onde radio} (\textit{radiofrequenze}) dobbiamo
+\textbf{traslare il segnale} nella \textbf{banda radio}, usando per esempio una
+modulazione \textit{QAM}. 
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        % Stile per i blocchi
+        block/.style={draw=nord0, fill=nord14!20, rectangle, minimum height=1cm,
+        minimum width=1.5cm, align=center, font=\small},
+        mult/.style={draw=nord0, circle, fill=white, inner sep=1pt, font=\small, minimum size=0.5cm},
+        antenna/.style={thick, nord0}
+        ]
+
+        % --- Trasmettitore (Tx) ---
+        % Segnale in ingresso
+        \node (in) at (-1, 0) {\(x(t)\)};
+        \draw[->] (in) -- (1, 0);
+
+        % Moltiplicatore
+        \node[mult] (mixer) at (1, 0) {\(\times\)};
+
+        % Portante
+        \draw[->] (1, -1) -- (mixer.south) node[midway, right, font=\small] {\(\cos(2\pi f_0 t)\)};
+
+        % Blocco Tx
+        \node[block] (tx) at (3, 0.5) {Tx};
+        \draw[->] (mixer.east) -- (tx.west);
+
+        % Antenna Tx
+        \draw[antenna] (tx.north) -- ++(0, 0.8) coordinate (ant_tx_base);
+        \draw[antenna] (ant_tx_base) -- ++(-0.3, 0.5);
+        \draw[antenna] (ant_tx_base) -- ++(0.3, 0.5);
+        \node[left, font=\small, text=nord3] at (ant_tx_base) {ANT.};
+
+        % --- Spazio Libero ---
+        % Onda che si propaga
+        \draw[decorate, decoration={snake, amplitude=1mm, segment length=3mm}, thick, nord11] 
+            (ant_tx_base) ++(0.6, 1) -- ++(2.5, 0);
+        \node[above, text=nord11, font=\small] at (5.5, 2.0) {Spazio libero};
+
+        % --- Ricevitore (Rx) ---
+        % Antenna Rx
+        \coordinate (ant_rx_base) at (8.5, 1.3);
+        \draw[antenna] (ant_rx_base) -- ++(0, 0.8);
+        \draw[antenna] (ant_rx_base) ++(0, 0.8) -- ++(-0.3, 0.5);
+        \draw[antenna] (ant_rx_base) ++(0, 0.8) -- ++(0.3, 0.5);
+        \node[left, font=\small, text=nord3] at (ant_rx_base) {ANT.};
+
+        % Blocco Rx
+        \node[block] (rx) at (8.5, 0.5) {Rx};
+        \draw[antenna] (ant_rx_base) -- (rx.north);
+        \draw[<-] (rx.west) -- (6, 0.5) node[midway, above, font=\small] {};
+    \end{tikzpicture}
+    \caption{Trasmissione radio}
+    \label{fig:08_31_TrasmissioneRadio}
+\end{figure}
+
+Come mostrato in figura~\ref{fig:08_31_TrasmissioneRadio}, il segnale viene 
+\textit{motiplicato} per una \textbf{portante ad alta frequenza} e poi 
+\textbf{trasmesso in un mezzo \textit{libero}}.
+Nel dominio della frequenza abbiamo quindi:
+\[
+    x(t) \cos(2\pi f_0 t) \longleftrightarrow \frac{1}{2}X(f - f_0) + \frac{1}{2}X(f + f_0)
+\]
+Questo \textbf{sposta lo spettro del segnale} (che in banda base è centrato su \(f=0\)) 
+attorno alle frequenze \(f_0\) e \(-f_0\), rendendolo 
+\textbf{adatto alla propagazione attraverso le antenne}.
+
+
+E' interessante anche il fatto che, per questo tipo di tramissione, la \textbf{potenza ricevuta} 
+è data dall'\textbf{equazione di Friis}:
+\[
+    P_{\text{Rx}} = P_{\text{Tx}} G_{\text{Tx}} G_{\text{Rx}} \left( \frac{\lambda}{4\pi D} \right)^2
+\]
+Dove:
+\begin{itemize}
+    \item \(P_{Tx}\) è la \textbf{potenza trasmessa}.
+    \item \(G_{Tx}\) e \(G_{Rx}\) sono i \textbf{guadagni delle antenne} 
+        trasmittente e ricevente (che tengono conto della loro \textit{direttività}).
+    \item \(\lambda\) è la \textbf{lunghezza d'onda del segnale} (\(\lambda = c/f_0\)).
+    \item \(D\) è la \textbf{distanza} tra le due antenne.
+\end{itemize}
+
+\begin{remark}[PERDITA DI SPAZIO LIBERO]
+    Il termine \(\left( \frac{\lambda}{4\pi D} \right)^2\) è noto come 
+    \textbf{Free Space Path Loss (FSPL)}. 
+    Esso evidenzia che la potenza ricevuta diminuisce con il quadrato della distanza \(D\). 
+    Inoltre, a parità di distanza, \textbf{frequenze più alte} (lunghezze d'onda \(\lambda\) più piccole) 
+    subiscono un'\textbf{attenuazione maggiore}.
+\end{remark}
