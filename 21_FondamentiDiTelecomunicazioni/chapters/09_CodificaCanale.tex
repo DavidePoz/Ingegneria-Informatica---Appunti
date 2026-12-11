@@ -794,7 +794,7 @@ Del resto, è abbastanza intuitivo capire che \textit{aumentando} $n$, avremo
 \textit{più combinazioni a disposizione}, e quindi possiamo \textit{"spaziare" le parole ammissibili}
 in modo da \textbf{aumentare la distanza minima}.
 
-\section{Codici}
+\section{Codici lineari}
 
 Ci siamo fin'ora concentrati sulla \textit{struttura generale} dei \textbf{sistemi} 
 di telecomunicazione con \textbf{codifica di canale}, introducendo i \textbf{\textit{codici}}
@@ -806,9 +806,7 @@ Ora che abbiamo capito \textit{come funziona il sistema nel suo insieme}, possia
 dedicarci in questa sezione ad \textit{un'analisi più dettagliata dei codici}
 dal punto di vista della \textit{loro formulazione matematica}.
 
-\subsection{Codici lineari}
-
-Per cominciare, analizziamo i \textbf{codici lineari}, che sono definiti come segue:
+In particolare, analizziamo i \textbf{codici lineari}, che sono definiti come segue:
 
 \begin{definition}[CODICE LINEARE]
     Un \textbf{codice} $\mathcal{C}$ si dice \textbf{\textit{lineare}} se:
@@ -831,19 +829,247 @@ Per cui, nella definizione intendiamo:
 
 E' importante osservare che valgono \textit{alcune proprietà}:
 \begin{enumerate}
-    \item $\underline{0}\in \mathcal{C}$
-    \item La \textbf{distanza minima} soddisfa:
+    \item La \textbf{\textit{"codifica nulla"} appartiene} sempre al codice:
         \[
-            d_{\text{min}} = \min_{\mathbf{c}_1, \mathbf{c}_2 \in \mathcal{C}} d_H(\mathbf{c}_1, \mathbf{c}_2)
-                = \min_{\mathbf{c}\in \mathcal{C}, \mathbf{c} \ne \underline{0}} w_H(\mathbf{c})
+            \underline{0}\in \mathcal{C}
+        \]
+    \item La \textbf{somma} di una parola di codice \textbf{\textit{con se stessa}}
+        è \textbf{nulla}:
+        \[
+            \mathbf{c} + \mathbf{c} = \mathbf{c} \oplus \mathbf{c} = \underline{0}
         \] 
-        Dove $w_H(\mathbf{c})$ è il \textbf{peso di Hamming} di $\mathbf{c}$.
+    \item Dal fatto sopra segue che:
+        \[
+            \forall \mathbf{c} \in \mathcal{C} \;\; -\mathbf{c} = \mathbf{c} \in \mathcal{C}
+        \] 
 \end{enumerate}
 
-In particolare, il \textbf{peso di Hamming} è definito come segue:
+Definiamo ora il \textbf{peso di Hamming} $w_H(\mathbf{c})$ di una parola di codice $\mathbf{c}$:
 
 \begin{definition}[PESO DI HAMMING]
     \[
         w_H(\mathbf{c}) \coloneqq \text{ numero di } 1 \text{ in } \mathbf{c}
     \] 
 \end{definition}
+
+Il \textit{peso di Hamming} è particolarmente importante perchè vale il seguente fatto:
+
+\begin{prop}
+    In un \textbf{codice lineare} $\mathcal{C}$, la \textbf{distanza minima} tra
+    due \textit{parole ammissibili} \textbf{coincide con il peso di Hamming minimo}:
+    \[
+        d_{\text{min}} = \min_{\mathbf{c}_1, \mathbf{c}_2 \in \mathcal{C}} d_H(\mathbf{c}_1, \mathbf{c}_2)
+        = \min_{\mathbf{c}\in \mathcal{C}, \mathbf{c} \ne \underline{0}} w_H(\mathbf{c})
+    \] 
+\end{prop}
+
+Consideriamo l'esempio seguente per capire meglio il concetto di codice lineare:
+
+\begin{exa}
+    Consideriamo il codice seguente:
+    \[
+        \begin{aligned}
+            00 &\longrightarrow 000 \\ 
+            01 &\longrightarrow 011 \\ 
+            10 &\longrightarrow 100 \\ 
+            11 &\longrightarrow 111 
+        \end{aligned}
+    \] 
+    Si tratta di un codice con $k=2$ e $n=3$, per cui il \textbf{rate} è $2/3$.
+    Notiamo ora che:
+    \begin{itemize}
+        \item $000 = \begin{bmatrix} 0 & 0 & 0 \end{bmatrix} \in \mathcal{C}$.
+        \item $\begin{bmatrix} 1 & 1 & 1 \end{bmatrix} =
+            \begin{bmatrix} 0 & 1 & 1 \end{bmatrix} \oplus \begin{bmatrix} 1 & 0 & 0 \end{bmatrix}$
+    \end{itemize}
+    Per cui il codice è \textbf{lineare}. Allora la \textbf{distanza minima}
+    coincide con il \textbf{peso di Hamming minimo} (escluso il vettore nullo)
+    e abbiamo:
+    \[
+        d_{\text{min}} = \min w_{H} = w_{H}([100]) = 1
+    \] 
+    Che in effetti è la distanza tra le parole di codice $[011]$ e $[111]$.
+\end{exa}
+
+\subsection{Matrice generatrice}
+
+Abbiamo visto che l'\textbf{immagine} di un codice lineare \(\mathcal{C}\) è un 
+\textit{insieme di parole di codice} che forma uno \textbf{spazio vettoriale}. 
+Un \textbf{codice lineare} è quindi a tutti gli effetti una \textbf{trasformazione lineare}, che
+possiamo quindi \textbf{\textit{associare ad una matrice}}.
+
+Vale allora il fatto seguente:
+
+\begin{prop}
+    Un codice lineare $\mathcal{C}(n,k)$ può essere definito tramite una 
+    \textbf{\textit{matrice generatrice}} $G$:
+    \[
+        G \in \mathbb{F}_{2}^{n \times k}
+    \] 
+    Cioè $G = [g_{ij}]$, con $g_{ij}\in \{0,1\}$ e $i=1,\ldots ,n$, $j=1,\ldots k$.
+\end{prop}
+
+Nella pratica, ciò significa che, data una \textbf{\textit{sequenza di informazione}}, che rappresentiamo come
+\textbf{vettore colonna} $\mathbf{b}$ di $k$ bit, la \textbf{corrispondente parola di codice} $\mathbf{c}$ 
+di $n$ bit si ottiene tramite il prodotto matriciale:
+\[
+    \mathbf{c} = G \mathbf{b}
+\]
+
+Per capire meglio, consideriamo il seguente esempio di costruzione della matrice:
+
+\begin{exa}
+    Supponiamo di avere il \textbf{codice lineare} (la verifica è banale) seguente:
+    \[
+        \begin{aligned}
+            00 &\longrightarrow 0000 \\ 
+            01 &\longrightarrow 0110 \\ 
+            10 &\longrightarrow 1001 \\ 
+            11 &\longrightarrow 1111 
+        \end{aligned}
+    \] 
+    Vogliamo ora ottenere la matrice $G$, che dovrà avere $4$ righe e $2$ colonne.
+
+    Le \textbf{colonne} devono essere \textbf{linearmente indipendenti} e formare una
+    \textbf{base per il codice}. Possiamo allora \textit{scegliere due parole di codice
+    non nulle e linearmente indipendenti}, per esempio la prima e la seconda, e 
+    metterle in colonna per ottenere:
+    \[
+        G = \begin{bmatrix} 0 & 1 \\ 1 & 0 \\ 1 & 0 \\ 0 & 1 \end{bmatrix} 
+    \]
+
+    Ora, dato qualsiasi messaggio $\mathbf{b} = [b_{1}, b_{2}]^\top$, la 
+    parola di codice $\mathbf{c}$ corrispondente si ottiene con una 
+    semplice moltiplicazione: $\mathbf{c} = G \mathbf{b}$.
+
+    Verifichiamolo con le parole di codice rimanenti:
+    \[
+        \begin{aligned}
+            \begin{bmatrix} 0 & 1 \\ 1 & 0 \\ 1 & 0 \\ 0 & 1 \end{bmatrix}
+            \begin{bmatrix} 0 \\ 0 \end{bmatrix} = 
+            \begin{bmatrix} 0 \\ 0 \\ 0 \\ 0 \end{bmatrix} \\ 
+            \begin{bmatrix} 0 & 1 \\ 1 & 0 \\ 1 & 0 \\ 0 & 1 \end{bmatrix}
+            \begin{bmatrix} 1 \\ 1 \end{bmatrix} = 
+            \begin{bmatrix} 1 \\ 1 \\ 1 \\ 1 \end{bmatrix} 
+        \end{aligned}
+    \] 
+    Proprio come volevamo.
+\end{exa}
+
+\subsection{Codici sistematici}
+
+Vediamo ora una \textit{classe particolare} di codici lineari:
+
+\begin{definition}[CODICE SISTEMATICO]
+    Un codice \textit{lineare} si dice \textbf{sistematico} se la sua 
+    \textbf{matrice generatrice} può essere \textbf{scritta nella forma a blocchi}:
+    \[
+        G = \begin{bmatrix} I_k \\ A \end{bmatrix}
+    \]
+    dove \(I_k\) è la matrice identità di dimensione $k \times k$ e $A$ è una matrice 
+    di dimensioni $(n-k) \times k$.
+\end{definition}
+
+Data la forma della matrice, osserviamo che:
+
+\begin{remark}
+    In un codice sistematico, i \textbf{primi} $k$ bit della \textbf{parola di codice} $\mathbf{c}$
+    \textbf{\textit{coincidono con i bit del messaggio}} originale $\mathbf{b}$, mentre 
+    gli \textbf{ultimi} \(n-k\) bit sono i \textbf{\textit{bit di ridondanza}}.
+\end{remark}
+
+Questo è estremamente \textbf{vantaggioso in fase di decodifica} perché, una volta corretti gli errori, 
+è \textbf{sufficiente estrarre i primi $k$ bit} per recuperare il messaggio originale.
+
+A questo punto, sottolineiamo che \textit{non tutti i codici lineari sono in forma sistematica}, 
+tuttavia:
+
+\begin{prop}
+    Tramite \textit{opportune operazioni sulle righe o permutazioni delle colonne} è possibile 
+    \textbf{trasformare} qualsiasi matrice generatrice \textbf{in forma sistematica}, 
+    \textbf{\textit{senza alterare le proprietà del codice}}.
+\end{prop}
+
+Per capire meglio quest'ultimo punto, trasformiamo la matrice $G$ del codice dell'esempio
+precedente in forma sistematica:
+
+\begin{exa}
+    Partiamo dalla matrice:
+    \[
+        G = \begin{bmatrix} 0 & 1 \\ 1 & 0 \\ 1 & 0 \\ 0 & 1 \end{bmatrix} 
+    \]
+    In questo caso, possiamo ottenere la forma sistematica semplicemente 
+    \textbf{\textit{permutando le due colonne}}. Otteniamo infatti:
+    \[
+        G_{\text{sist}} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} 
+        = \begin{bmatrix} I_2 \\ A \end{bmatrix}
+    \] 
+    Dove:
+    \[
+        I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \;\; 
+        I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}
+    \] 
+
+    Con questa matrice, la \textbf{parola di codice} associata a 
+    $\mathbf{b} = [b_{1}, b_{2}]^\top$ risulta quindi essere:
+    \[
+        \mathbf{c} = G_{\text{sist}} \mathbf{b} = \begin{bmatrix} b_1 \\ b_2 \\ b_2 \\ b_1 \end{bmatrix}
+    \]
+\end{exa}
+
+\subsection{Bound di Singleton}
+
+Esiste un limite teorico fondamentale che lega i parametri \(n\), \(k\) e \(d_{min}\) di un codice a blocco.
+
+\begin{prop}[BOUND DI SINGLETON]
+    Per \textbf{qualsiasi codice a blocco lineare} $(n,k)$ con distanza minima $d_{min}$ 
+    vale la seguente disuguaglianza:
+    \[
+        d_{min} \le n - k + 1
+    \]
+\end{prop}
+
+\begin{remark}[CODICI MDS]
+    I codici che raggiungono l'uguaglianza (\(d_{min} = n - k + 1\)) sono detti 
+    \textbf{MDS (Maximum Distance Separable)}. 
+    Essi rappresentano il \textit{miglior compromesso possibile} tra 
+    \textit{capacità di correzione degli errori} ($d_{min}$) e 
+    \textit{ridondanza introdotta} ($n-k$).
+\end{remark}
+
+Consideriamo ora alcuni semplici codici e facciamo delle osservazioni alla luce
+del \textit{bound di Singleton}.
+
+\paragraph{Codice a ripetizione (3,1)}
+Consideriamo un codice $(n=3, k=1)$ che \textbf{ripete il singolo bit} tre volte. 
+La matrice generatrice è banalmente:
+\[
+    G = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+\]
+
+I possibili messaggi sono solo $\mathbf{b}_1 = [0]$ e $\mathbf{b}_2 = [1]$, e le parole di codice
+ammissibili sono 
+\[
+    \mathbf{c}_1 = [0,0,0] \;\; \mathbf{c}_{2} = [1,1,1]
+\]
+
+\begin{remark}
+    La distanza minima è $d_{min} = 3$ e \textit{può correggere} $t_c = 1$ \textit{errore}. 
+    Inoltre, avendo $n-k+1 = 3-1+1 = 3$, concludiamo che \textbf{questo codice è MDS}.
+\end{remark}
+
+\paragraph{Codice non efficiente (3,2)}
+Consideriamo ora la matrice generatrice:
+\[
+    G = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}
+\]
+Per cui i messaggi (a 2 bit) generano le \textbf{parole di codice}: $000, 010, 101, 111$.
+
+In questo caso \(d_{min} = 1\) e il codice \textbf{non è in grado di correggere alcun errore} 
+($t_c = 0$), perché \textbf{due parole di codice valide} (es. \(000\) e \(010\)) 
+\textbf{differiscono per un solo bit}. 
+
+\begin{remark}
+    Questo dimostra che \textbf{non tutti i codici sono utili}: se $d_{min}$ 
+    è \textit{troppo basso}, la \textit{ridondanza non serve a nulla}.
+\end{remark}
