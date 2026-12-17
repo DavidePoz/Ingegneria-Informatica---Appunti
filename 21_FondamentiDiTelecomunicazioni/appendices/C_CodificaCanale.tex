@@ -1,0 +1,200 @@
+% ------------------------------------------------------------------------------------
+%                           ESERCIZI CODIFICA DI CANALE
+% ------------------------------------------------------------------------------------
+
+\chapter{Codifica di canale}
+
+\section{Esercizio 1 - Codice con parità}
+
+Consideriamo \textbf{blocchi} $\mathbf{b}$ di \textbf{7 bit} ($k=7$), a cui aggiungiamo un
+\textbf{bit di parità} $c_{8}$ come segue:
+\[
+    c_{8} = \begin{cases}
+        1 & \text{se} \; w_H(\mathbf{b}) \text{ è dispari} \\ 
+        0 & \text{altrimenti}
+    \end{cases}
+\]
+
+\begin{exe}
+    Vogliamo:
+    \begin{enumerate}
+        \item Determinare la \textbf{matrice generatrice} $G$.
+        \item Determinare la \textbf{matrice di controllo di parità} $H$.
+    \end{enumerate}
+\end{exe}
+
+\paragraph{Punto 1}
+
+\paragraph{Punto 2}
+
+\section{Esercizio 2 - Hmm}
+
+Consideriamo:
+\[
+    \begin{aligned}
+        \mathbf{b} &= \begin{bmatrix} b_{1} & b_{2} \end{bmatrix} \\ 
+        \mathbf{c} &= \begin{bmatrix} c_{1} & c_{2} & c_{3} & c_{4} \end{bmatrix} 
+    \end{aligned}
+\]
+Dove:
+\[
+    c_i = \begin{cases}
+        b_i & i = 1,2 \\ 
+        1 & \|c_{1}\ldots c_{i-1}\| < 2 \\ 
+        0 & \text{altrimenti}
+    \end{cases}
+\]
+
+\begin{exa}
+    Vogliamo:
+    \begin{enumerate}
+        \item Determinare \textbf{se il codice è sistematico}.
+        \item Determinare se il \textbf{codice è lineare} e, in caso
+            affermativo, trovare la \textbf{matrice generatrice}.
+        \item Calcolare la \textbf{distanza minima} $d_{\text{min}}$.
+        \item Determinare la \textbf{probabilità di \textit{non rivelazione degli errori}} 
+            (\textit{undetection}).
+        \item Determinare la \textbf{probabilità di errore su bit} $P_{\text{bit, COD}}$.
+    \end{enumerate}
+\end{exa}
+
+Per prima cosa, scriviamo le \textbf{parole di codice}:
+\[
+    \begin{aligned}
+        [00] &\longrightarrow [0011] = \gamma_{1} \\ 
+        [01] &\longrightarrow [0110] = \gamma_{2}\\ 
+        [10] &\longrightarrow [1010] = \gamma_{3} \\ 
+        [11] &\longrightarrow [1100] = \gamma_{4}
+    \end{aligned}
+\]
+
+\paragraph{Punto 1}
+Il codice \textbf{è sistematico} perchè ...
+
+\paragraph{Punto 2}
+Il codice \textbf{non è lineare}, infatti:
+\[
+    \underline{0} \not\in \mathcal{C}
+\]
+Per cui la \textbf{matrice generatice non esiste}.
+
+\paragraph{Punto 3}
+Dato che il codice \textbf{\textit{non è lineare}}, \textit{non possiamo determinare la distanza minima}
+a partire dal \textit{peso minimo}; dobbiamo allora \textit{verificare manualmente}:
+\[
+    \begin{aligned}
+        d(\gamma_{1}, \gamma_{2}) = 2 \\ 
+        d(\gamma_{1}, \gamma_{3}) = 2 \\ 
+        d(\gamma_{1}, \gamma_{4}) = 4 \\ 
+        d(\gamma_{2}, \gamma_{3}) = 2 \\ 
+        d(\gamma_{3}, \gamma_{4}) = 2 \\ 
+        d(\gamma_{3}, \gamma_{4}) = 2
+    \end{aligned}
+\]
+E abbiamo quindi:
+\[
+    d_{\text{min}} = 2
+\]
+
+\paragraph{Punto 4}
+Per quanto riguarda la \textbf{probabilità di \textit{undetection}}, osserviamo che:
+
+\begin{remark}
+    Se \textbf{passiamo da una parola ammissibile ad un'altra}, sicuramente
+    \textbf{non ci accorgiamo dell'errore}.
+\end{remark}
+
+Ciò accade, per esempio, se trasmettiamo $\gamma_{1}$, si verificano \textit{due errori}
+e riceviamo $\gamma_{2}$.
+In \textit{buona approssimazione}, possiamo dire:
+\[
+    \begin{aligned}
+        P_{\text{undet.}} &= P[\text{err. non rivelati}] \\ 
+            &\approx P[d_{\text{min}}\; \text{errori}] \\ 
+            &= P[\text{2 errori su 4 bit}] = \binom{4}{2}
+    \end{aligned}
+\]
+
+\begin{remark}
+    Ci aspettiamo infatti che la \textit{probabilità di ottenere più di 2 errori}
+    sia \textit{trascurabile}.
+\end{remark}
+
+\section{Esercizio 3 - Controllo di parità}
+
+Consideriamo ora un codice con la \textbf{matrice di controllo di parità} seguente:
+\[
+    \begin{bmatrix} 
+        0 & 1 & 1 & 1 & | & 1 & 0 & 0 & 0 \\ 
+        1 & 0 & 1 & 1 & | & 0 & 1 & 0 & 0 \\ 
+        1 & 1 & 0 & 1 & | & 0 & 0 & 1 & 0 \\ 
+        1 & 1 & 1 & 0 & | & 0 & 0 & 0 & 1
+    \end{bmatrix} 
+\]
+
+\begin{exa}
+    Vogliamo:
+    \begin{enumerate}
+        \item Determinare il \textbf{rate del codice}.
+        \item Determinare la \textbf{matrice generatice} $H$.
+        \item Determinare la \textbf{distanza minima} tra
+            le parole del codice.
+    \end{enumerate}
+\end{exa}
+
+\paragraph{Prime osservazioni}
+
+Per cominciare, notiamo che abbiamo:
+\[
+    A = \begin{bmatrix} 
+            0 & 1 & 1 & 1 \\
+            1 & 0 & 1 & 1 \\
+            1 & 1 & 0 & 1 \\
+            1 & 1 & 1 & 0
+        \end{bmatrix} \;\;
+    I_k = \begin{bmatrix} 
+            1 & 0 & 0 & 0 \\
+            0 & 1 & 0 & 0 \\
+            0 & 0 & 1 & 0 \\
+            0 & 0 & 0 & 1 \\
+        \end{bmatrix} 
+\]
+
+\paragraph{Punto 1}
+Sappiamo che, in generale:
+\[
+    H \in \mathbb{F}^{(n-k)\times n}
+\]
+Per cui in questo caso abbiamo $n=8$ e $n-k=4 \implies k=4$.
+Il \textbf{rate del codice} è quindi:
+\[
+    r = \frac{4}{8} = \frac{1}{2}
+\]
+
+\paragraph{Punto 2}
+
+....
+
+E troviamo:
+\[
+    H = \begin{bmatrix} 0 \\ 1 \\ 1 \\ 0 \end{bmatrix} 
+\]
+
+\paragraph{Punto 3}
+Essendo il \textbf{codice lineare}, abbiamo:
+\[
+    d_{\text{min}} = \min w_{H}
+\]
+
+Osserviamo ora che:
+
+\begin{remark}
+    Il \textbf{peso minimo} è anche il \textbf{numero minimo di colonne}
+    della \textbf{matrice di controllo di parità} $H$ che
+    \textbf{dobbiamo sommare} per \textbf{ottenere zero} ($\underline{0}$).
+\end{remark}
+
+Ora, sicuramente questo numero è \textit{maggiore di due}; se fosse due, infatti,
+avremmo \textit{due parole di codice uguali}.
+
+Nel nostro caso, abbiamo:

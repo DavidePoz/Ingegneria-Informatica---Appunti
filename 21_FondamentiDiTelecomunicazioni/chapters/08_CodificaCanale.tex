@@ -489,7 +489,7 @@ Troviamo così la seguente formulazione del criterio \textbf{MAP}
 
 \begin{definition}[CRITERIO MAP]
     \[
-        \hat{\mathbf{c}}_m = \text{argmax}_{\gamma} \;
+        \hat{\gamma}_m = \text{argmax}_{\gamma} \;
         p_{\mathbf{c}_m \;|\; \tilde{\mathbf{c}}_m} (\gamma \;|\; \xi)
     \] 
 \end{definition}
@@ -515,7 +515,7 @@ allora otteniamo il criterio \textbf{maximum likelihood}:
 
 \begin{definition}[CRITERIO ML]
     \[
-        \hat{\mathbf{c}}_m = \text{argmax}_{\gamma} 
+        \hat{\gamma}_m = \text{argmax}_{\gamma} 
         p_{ \tilde{\mathbf{c}}_m \;|\; \mathbf{c}_m} (\xi \;|\; \gamma)
     \] 
 \end{definition}
@@ -583,7 +583,7 @@ determinare la parola di codice $\gamma$ che \textbf{minimizza la distanza di Ha
 
 \begin{definition}[CRITERIO MD]
     \[
-        \hat{\mathbf{c}}_m = \text{argmin}_{\gamma} d_H(\xi, \gamma)
+        \hat{\gamma}_m = \text{argmin}_{\gamma} d_H(\xi, \gamma)
     \] 
 \end{definition}
 
@@ -794,6 +794,8 @@ Del resto, è abbastanza intuitivo capire che \textit{aumentando} $n$, avremo
 \textit{più combinazioni a disposizione}, e quindi possiamo \textit{"spaziare" le parole ammissibili}
 in modo da \textbf{aumentare la distanza minima}.
 
+\subsection{Probabilità di errore su bit codificato}
+
 \section{Codici lineari}
 
 Ci siamo fin'ora concentrati sulla \textit{struttura generale} dei \textbf{sistemi} 
@@ -811,7 +813,7 @@ In particolare, analizziamo i \textbf{codici lineari}, che sono definiti come se
 \begin{definition}[CODICE LINEARE]
     Un \textbf{codice} $\mathcal{C}$ si dice \textbf{\textit{lineare}} se:
     \[
-        \forall \mathbf{c}_{1}, \mathbf{c}_{2} \in \mathcal{C} \; \mathbf{c}_{1} + \mathbf{c}_{2} \in \mathcal{C}
+        \forall \gamma_{1}, \gamma_{2} \in \mathcal{C} \; \gamma_{1} + \gamma_{2} \in \mathcal{C}
     \] 
 \end{definition}
 
@@ -824,7 +826,7 @@ In particolare, si tratta di uno spazio definito a partire dal seguente \textbf{
 
 Per cui, nella definizione intendiamo:
 \[
-    \mathbf{c}_1 + \mathbf{c}_2 \coloneqq \mathbf{c}_1 \oplus \mathbf{c}_2
+    \gamma_1 + \gamma_2 \coloneqq \gamma_1 \oplus \gamma_2
 \]
 
 E' importante osservare che valgono \textit{alcune proprietà}:
@@ -836,19 +838,19 @@ E' importante osservare che valgono \textit{alcune proprietà}:
     \item La \textbf{somma} di una parola di codice \textbf{\textit{con se stessa}}
         è \textbf{nulla}:
         \[
-            \mathbf{c} + \mathbf{c} = \mathbf{c} \oplus \mathbf{c} = \underline{0}
+            \gamma + \gamma = \gamma \oplus \gamma = \underline{0}
         \] 
     \item Dal fatto sopra segue che:
         \[
-            \forall \mathbf{c} \in \mathcal{C} \;\; -\mathbf{c} = \mathbf{c} \in \mathcal{C}
+            \forall \gamma \in \mathcal{C} \;\; -\gamma = \gamma \in \mathcal{C}
         \] 
 \end{enumerate}
 
-Definiamo ora il \textbf{peso di Hamming} $w_H(\mathbf{c})$ di una parola di codice $\mathbf{c}$:
+Definiamo ora il \textbf{peso di Hamming} $w_H(\gamma)$ di una parola di codice $\gamma$:
 
 \begin{definition}[PESO DI HAMMING]
     \[
-        w_H(\mathbf{c}) \coloneqq \text{ numero di } 1 \text{ in } \mathbf{c}
+        w_H(\gamma) \coloneqq \text{ numero di } 1 \text{ in } \gamma
     \] 
 \end{definition}
 
@@ -858,8 +860,8 @@ Il \textit{peso di Hamming} è particolarmente importante perchè vale il seguen
     In un \textbf{codice lineare} $\mathcal{C}$, la \textbf{distanza minima} tra
     due \textit{parole ammissibili} \textbf{coincide con il peso di Hamming minimo}:
     \[
-        d_{\text{min}} = \min_{\mathbf{c}_1, \mathbf{c}_2 \in \mathcal{C}} d_H(\mathbf{c}_1, \mathbf{c}_2)
-        = \min_{\mathbf{c}\in \mathcal{C}, \mathbf{c} \ne \underline{0}} w_H(\mathbf{c})
+        d_{\text{min}} = \min_{\gamma_1, \gamma_2 \in \mathcal{C}} d_H(\gamma_1, \gamma_2)
+        = \min_{\gamma\in \mathcal{C}, \gamma \ne \underline{0}} w_H(\gamma)
     \] 
 \end{prop}
 
@@ -913,7 +915,7 @@ Nella pratica, ciò significa che, data una \textbf{\textit{sequenza di informaz
 \textbf{vettore colonna} $\mathbf{b}$ di $k$ bit, la \textbf{corrispondente parola di codice} $\mathbf{c}$ 
 di $n$ bit si ottiene tramite il prodotto matriciale:
 \[
-    \mathbf{c} = G \mathbf{b}
+    \gamma = G \beta
 \]
 
 Per capire meglio, consideriamo il seguente esempio di costruzione della matrice:
@@ -938,9 +940,9 @@ Per capire meglio, consideriamo il seguente esempio di costruzione della matrice
         G = \begin{bmatrix} 0 & 1 \\ 1 & 0 \\ 1 & 0 \\ 0 & 1 \end{bmatrix} 
     \]
 
-    Ora, dato qualsiasi messaggio $\mathbf{b} = [b_{1}, b_{2}]^\top$, la 
-    parola di codice $\mathbf{c}$ corrispondente si ottiene con una 
-    semplice moltiplicazione: $\mathbf{c} = G \mathbf{b}$.
+    Ora, dato qualsiasi messaggio $\beta = [b_{1}, b_{2}]^\top$, la 
+    parola di codice $\gamma$ corrispondente si ottiene con una 
+    semplice moltiplicazione: $\gamma = G \beta$.
 
     Verifichiamolo con le parole di codice rimanenti:
     \[
@@ -1011,9 +1013,9 @@ precedente in forma sistematica:
     \] 
 
     Con questa matrice, la \textbf{parola di codice} associata a 
-    $\mathbf{b} = [b_{1}, b_{2}]^\top$ risulta quindi essere:
+    $\beta = [b_{1}, b_{2}]^\top$ risulta quindi essere:
     \[
-        \mathbf{c} = G_{\text{sist}} \mathbf{b} = \begin{bmatrix} b_1 \\ b_2 \\ b_2 \\ b_1 \end{bmatrix}
+        \gamma = G_{\text{sist}} \beta = \begin{bmatrix} b_1 \\ b_2 \\ b_2 \\ b_1 \end{bmatrix}
     \]
 \end{exa}
 
@@ -1047,10 +1049,10 @@ La matrice generatrice è banalmente:
     G = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
 \]
 
-I possibili messaggi sono solo $\mathbf{b}_1 = [0]$ e $\mathbf{b}_2 = [1]$, e le parole di codice
+I possibili messaggi sono solo $\beta_1 = [0]$ e $\beta_2 = [1]$, e le parole di codice
 ammissibili sono 
 \[
-    \mathbf{c}_1 = [0,0,0] \;\; \mathbf{c}_{2} = [1,1,1]
+    \gamma_1 = [0,0,0] \;\; \gamma_{2} = [1,1,1]
 \]
 
 \begin{remark}
@@ -1073,3 +1075,62 @@ In questo caso \(d_{min} = 1\) e il codice \textbf{non è in grado di correggere
     Questo dimostra che \textbf{non tutti i codici sono utili}: se $d_{min}$ 
     è \textit{troppo basso}, la \textit{ridondanza non serve a nulla}.
 \end{remark}
+
+\subsection{Matrice di controllo di parità}
+
+A \textbf{ogni codice lineare} possiamo associare una 
+\textbf{matrice di controllo di parità} $H$, definita come segue:
+
+\begin{definition}[MATRICE DI CONTROLLO DI PARITA']
+    \[
+        H \in \mathbb{F}^{(n-k)\times n} \;:\; H \xi = 0 \Leftrightarrow \xi \in \mathcal{C}
+    \] 
+\end{definition}
+
+Abbiamo quindi:
+\[
+    H \xi = \begin{cases}
+        0 \Leftrightarrow \xi \in \mathcal{C} \\ 
+        \mathbf{s} \Leftrightarrow \xi \not\in \mathcal{C}
+    \end{cases}
+\]
+Dove $\mathbf{s}$ è detta \textbf{\textit{sindrome}}.
+
+
+
+Se il \textbf{codice} è \textbf{sistematico}, abbiamo:
+
+\subsection{Decodifica a sindrome}
+
+Possiamo sfruttare la \textbf{matrice di controllo di parità} \textit{in fase di decodifica}
+per \textbf{implementare il criterio a minima distanza}; si parla in tal caso
+di \textbf{decodifica a sindrome}.
+
+\subsection{Codici di Hamming}
+
+Vediamo ora ...
+
+\begin{definition}
+    La matrice di controllo di parità $H$ ha come colonne tutte le 
+    possibili sequenze $\ne 0$ di $n-k$ bit.
+\end{definition}
+
+Tali codici hanno la seguente proprietà: $d_{\text{min}}=3$, 
+per cui rivelano fino a 2 errori e hanno $t_c = 1$.
+Dimostriamola:
+\begin{proof}
+    Sicuramente non esistono due colonne uguali:
+    \[
+        \not\exists h_i = h_j
+    \] 
+    Per cui $d_{\text{min}}>2$.
+    Inoltre, sicuramente $\exists h_i, h_j$ che differiscono per 
+    un solo bit (in posizione $m$).
+    Quindi sicuramente esistono 3 colonne che sommate danno 0.
+    Quindi il peso è 3, e così anche la distanza minima.
+\end{proof}
+
+Inoltre, per il \textbf{limite di Hamming} abbiamo:
+\[
+    \frac{k}{n} \le 1 - \frac{1}{n} \log_{2} \sum_{i=0}^t \binom{n}{i} = \ldots 
+\]
