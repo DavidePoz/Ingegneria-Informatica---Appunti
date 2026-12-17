@@ -1,0 +1,312 @@
+% ------------------------------------------------------------------------------------
+%                       CONSTRAINT PROGRAMMING
+% ------------------------------------------------------------------------------------
+
+\chapter{Constraint programming}
+
+Nell'introduzione abbiamo brevemente accennato alla \textbf{programmazione con vincoli}
+(nota anche come \textit{constraint programming}, o \textit{constraint satisfaction problem (CSP)}); 
+vediamola ora più nel dettaglio.
+
+Come suggerisce il nome, un \textit{problema di soddisfacibilità con vincoli} è un problema
+composto da un \textit{insieme di variabili} e da un \textit{insieme di vincoli}, la cui
+soluzione consiste nell'\textit{assegnare un valore a ciascuna variabile in modo da soddisfare 
+tutti i vincoli}.
+
+Così posto, un problema CSP potrebbe non sembrare così diverso dai problemi affrontati fino
+ad ora; tuttavia vedremo di seguito che i \textbf{vincoli} usati in questa tipologia
+di problemi sono \textit{piuttosto diversi}.
+
+\section{Definizione del problema CSP}
+
+Prima di parlare dei vincoli, però, definiamo le variabili di un problema CSP:
+\[
+    x_i \in D_i = \{v_{1},\ldots ,v_i\}  
+\]
+
+\begin{remark}
+    Richiediamo \textbf{solo} che i \textbf{domini siano finiti}, senza però
+    fare \textbf{alcuna assunzione sui possibili "\textit{valori}"}
+    delle \textbf{variabili} (e.g. potrebbero
+    anche essere lettere, stringhe, oppure oggetti di altro tipo).
+\end{remark}
+
+Come detto sopra, a queste variabili si applicano dei vincoli, che sono 
+formalizzati come segue:
+
+\begin{definition}[VINCOLI]
+    Un \textbf{vincolo} di un problema \textbf{CSP} è definito 
+    come una \textbf{coppia} del tipo:
+    \[
+        C_j = (R_j, S_j)
+    \] 
+    Dove $R_j$ è una \textbf{\textit{relazione}} ed $S_j$ è lo 
+    \textbf{\textit{scope}} della relazione.
+\end{definition}
+
+Cerchiamo ora di capire meglio. Dato un vincolo $C_j$:
+\begin{itemize}
+    \item Lo \textbf{scope} $S_j$ è l'\textit{insieme delle variabili a cui si applica il vincolo}.
+    \item La \textbf{relazione} $S_j$ è un \textit{sottoinsieme del prodotto cartesiano}
+        dei \textit{domini delle variabili nello scope}.
+\end{itemize}
+
+\begin{remark}
+    Si noti la somiglianza con la definizione di \textbf{\textit{relazioni}}
+    nell'ambito dei \textbf{database relazionali}.
+\end{remark}
+
+Fatte queste premesse, possiamo finalmente definire un \textbf{problema CSP} come segue:
+
+\begin{definition}[PROBLEMA CSP]
+    Un \textbf{problema CSP} è definito da una \textbf{terna}:
+    \[
+        \text{CSP} = (X, D, C)
+    \] 
+    Dove:
+    \begin{itemize}
+        \item $X=(x_{1},\ldots,x_n)$ è l'\textit{insieme delle variabili}.
+        \item $D=(D_{1},\ldots ,D_n)$ è l'insieme dei \textit{domini delle variabili}.
+        \item $C=(C_{1},\ldots ,C_m)$ è l'insieme dei \textit{vincoli applicati alle variabili}.
+    \end{itemize}
+\end{definition}
+
+Definiamo inoltre:
+
+\begin{definition}[SOLUZIONE]
+    Una \textbf{soluzione} (o \textit{assegnamento completo}) di un CSP è una
+    \textbf{n-pla}:
+    \[
+        A = (a_{1},\ldots ,a_n) \;:\; a_i \in D_i \;\forall i
+    \] 
+\end{definition}
+
+\begin{definition}[SOLUZIONE AMMISSIBILE]
+    Una \textbf{soluzione} $A$ si dice \textbf{ammissibile} se
+    \textbf{soddisfa ogni vincolo} $C_j$; cioè \textit{se la proiezione di} 
+    $A$ \textit{sullo scope} $S_j$ \textit{di} $C_j$ \textit{appartiene a}
+    $R_j$ \textit{per ogni} $j$.
+\end{definition}
+
+
+Notiamo che:
+
+\begin{remark}
+    Tali problemi \textbf{non hanno una funzione obiettivo}: si tratta infatti
+    di problemi di \textbf{soddisfacibilità}.
+
+    Esiste tuttavia una \textit{variante di questi problemi}, nota come
+    \textbf{COP - Constraint Optimization Problem}, che include anche
+    una funzione obiettivo da ottimizzare:
+    \[
+        \text{COP} = (X,D,C, f)
+    \] 
+\end{remark}
+
+In generale, in base alla formulazione del problema CSP, risolverlo può significare:
+\begin{enumerate}
+    \item Trovare \textbf{\textit{una} soluzione ammissibile} (qualsiasi).
+    \item Trovare \textbf{\textit{tutte} le soluzioni ammissibili}.
+    \item Trovare una \textbf{soluzione \textit{ottima}} rispetto ad una
+        certa \textit{funzione obiettivo} (problema COP).
+\end{enumerate}
+
+\section{Global constraints}
+
+Sopra abbiamo accennato al fatto che \textit{i vincoli di un problema CSP sono piuttosto particolari},
+almeno rispetto a quelli incontrati fin'ora.
+Vediamoli allora più nel dettaglio, defininendo il concetto di \textbf{vincolo globale}.
+
+\begin{definition}[GLOBAL CONSTRAINT]
+    Un \textit{vincolo globale} è un \textbf{vincolo} che 
+    \textbf{coinvolge un numero non fisso di variabili}.
+\end{definition}
+
+Facciamo attenzione:
+
+\begin{warn}
+    Una volta \textit{"scritto"}, il \textit{vincolo è fissato}: per \textit{"numero non fisso di variabili"}
+    intendiamo dire che tali vincoli sono \textit{applicabili ad un numero qualsiasi di variabili}.
+\end{warn}
+
+Un vincolo globale è spesso \textbf{\textit{semanticamente ridondante}}, in quanto 
+\textit{può essere espresso tramite un insieme di vincoli più semplici}.
+
+\begin{remark}[UTITLITA' DEI GLOBAL CONSTRAINTS]
+    I vincoli globali forniscono una sorta di \textbf{\textit{linguaggio ad alto livello}},
+    \textit{più ricco} rispetto al \textit{"voabolario standard"} che ci permette
+    di \textbf{descrivere i problemi} in modo \textbf{più espressivo}.
+\end{remark}
+
+Poter esprimere in modo chiaro e compatto i vincoli, infatti, 
+\textit{semplifica notevolmente la fase di modellazione}. 
+
+Ancora più importante, inoltre, è il fatto che molti vincoli globali possono migliorare 
+drasticamente l’efficienza del risolutorre, permettendo di effettuare \textbf{\textit{propagazioni}} 
+che \textit{non sarebbero altrimenti possibili}.
+
+Detto ciò, possiamo finalmente vedere alcuni esempi di vincoli globali particolarmente
+comuni nella modellazione CSP.
+
+\subsection{Vincolo all-different}
+
+Il primo \textit{vincolo globale} che vediamo è il seguente:
+\[
+    \text{all different}(x_{1},x_{2},\ldots ,x_k)
+\]
+Come suggerito dal nome, richiede che \textbf{tutte le variabili specificate assumano valori diversi}.
+Più formalmente, abbiamo:
+
+\begin{definition}[VINCOLO ALL DIFFERENT]
+    \[
+        \text{all-different}(x_{1},x_{2},\ldots ,x_k) = 
+        \{(d_{1},\ldots ,d_k) \; | \; d_i \in D_i ,\; d_i \ne d_j \; \forall i \ne j \}  
+    \]
+\end{definition}
+
+Consideriamo per esempio un CSP con tre variabili:
+\[
+    x_{1}\in \{1,2\} \;\; x_{2}\in \{1,2\} \;\; x_{3}\in \{1,2,3\}
+\]
+Il vincolo:
+\[
+    \text{all-different}(x_{1},x_{2},x_{3})
+\]
+\textit{rende chiaro} che è necessario imporre $x_{3}=3$.
+
+Osserviamo ora che, come accennato sopra, \textit{tale vincolo non è strettamente necessario}; 
+potremmo infatti scrivere:
+\[
+    \begin{aligned}
+        x_{1} \ne x_{2} \\ 
+        x_{1} \ne x_{3} \\ 
+        x_{2} \ne x_3
+    \end{aligned}
+\]
+Chiaramente, questo sarebbe un modo sia \textit{poco intelligente} che \textit{poco leggibile}
+di scrivere un vincolo del genere se il problema dovesse coinvolgere un alto numero di variabili.
+Inoltre, per quanto concerne l'efficienza del risolutore:
+
+\begin{remark}
+    I \textit{singoli vincoli "elementari"} \textbf{non rendono immediatamente evidente}
+    il fatto che $x_{3}=3$.
+\end{remark}
+
+\subsection{Vincolo gcc}
+
+Vediamo ora un altro \textit{vincolo globale}; il vincolo 
+\textit{global cardinality constraint}.
+Sia $\text{occ}(v_i,d)$ il \textit{numero di volte} che $v_i$ \textit{compare in} $d$;
+il vincolo $\text{gcc}$ si può formalizzare come segue:
+
+\begin{definition}[VINCOLO GCC]
+    \[
+        \begin{aligned}
+            \text{gcc}(x_{1},\ldots, x_n, v_{1},\ldots, v_m, l_{1},\ldots, l_m, u_{1},\ldots u_m) \\ 
+            = \{d = (d_{1},\ldots ,d_n) \;|\; l_i \le \text{occ}(v_i,x) \le u_i \;\forall i \}  
+        \end{aligned}
+    \] 
+\end{definition}
+
+Cioè richiede che \textbf{ogni valore $v_i$ sia assegnato \textit{almeno} $l_i$ volte e 
+\textit{al più} $u_i$ volte}.
+
+Notiamo che:
+
+\begin{remark}[GENERALIZZAZIONE DI ALL DIFFERENT]
+    Si tratta di una \textbf{generalizzazione del vincolo \textit{all different}}, che
+    possiamo infatti ottenere impostando:
+    \[
+        l_{1} = \ldots = l_m = 0 \;\; u_{1} = \ldots u_m = 1
+    \] 
+\end{remark}
+
+\subsection{Vincolo regular}
+
+Vediamo infine il vincolo \textbf{regular}:
+
+\begin{definition}[VINCOLO REGULAR]
+    \[
+        \text{regular}(x_{1}\ldots x_k, M) = \{(d_{1},\ldots ,d_n) \;|\; d_{1},\ldots ,d_n \in L(M) \}  
+    \] 
+    Dove $M$ è un \textbf{\textit{automa a stati finiti}} ed $L(M)$ è il
+    suo \textbf{\textit{linguaggio regolare}}.
+\end{definition}
+
+In altre parole, il vincolo è \textbf{soddisfatto} se la \textbf{stringa}
+$d_{1},\ldots ,d_n$ formata dai valori assegnati a $x_{1},\ldots ,x_n$ viene 
+\textbf{accettata dall'automa a stati finiti} $M$.
+
+\section{Soluzione del problema}
+
+\subsection{Algoritmi risolutivi}
+
+Per quanto riguarda la risoluzione dei problemi CSP, il primo metodo risolutivo che
+potrebbe venirci viene in mente è il classico \textit{approccio naive} di \textbf{Generate and Test}. 
+Chiaramente, si tratta di un metodo \textit{assolutamente non efficiente}, che possiamo 
+invece migliorare effettuando una \textbf{ricerca ad albero}.
+
+Chiaramente, perchè la ricerca ad albero risulti più conveniente è necessario
+applicare delle accortezze
+
+\begin{remark}
+    E' necessario:
+    \begin{enumerate}
+        \item Scegliere intelligentemente il \textit{metodo di enumerazione dei nodi}, per 
+            evitare di generare un albero completo (trovandosi quindi in un caso anche
+            peggiore del semplice generate and test).
+        \item Notare che è possibile effettuare delle \textbf{\textit{deduzioni}} di 
+            \textit{altre variabili una volta che alcune sono state fissate}.
+    \end{enumerate}
+\end{remark}
+
+Nel secondo caso si parla di una \textit{tecnica di inferenza} nota come 
+\textbf{propagazione dei vincoli} (\textit{constraint propagation}).
+
+Tale tecnica consiste nel \textbf{rimuovere esplicitamente} dal dominio delle variabili 
+\textbf{valori (o \textit{combinazioni di valori})} che \textbf{non possono essere completati 
+ad una soluzione ammissibile}, in quanto \textit{alcuni vincoli risulterebbero necessariamente violati}. 
+
+E' da notare che le tecniche di propagazione dei vincoli possono \textit{differire} per il 
+\textbf{livello di coerenza} (\textit{consistency}) che mantengono nel problema: in generale 
+livelli di consistency più elevati richiedono un maggiore sforzo computazionale durante la propagazione.
+Il livello di consistenza è particolarmente importante alla luce del seguente fatto:
+
+\begin{remark}
+    Quasi tutte le tecniche di propagazione \textit{non sono metodi di inferenza completi}
+    e pertanto \textbf{non possono essere usate da sole} per risolvere un CSP. 
+    Lo schema generale consiste quindi nel \textbf{mantenere un certo livello di coerenza} all’interno 
+    di un algoritmo di ricerca ad albero, effettuando la 
+    \textbf{propagazione dei vincoli ad ogni nodo dell’albero decisionale}. 
+\end{remark}
+
+Infine, è facile intuire che l’applicazione di tecniche di propagazione può 
+\textit{ridurre drasticamente la dimensione dell’albero di ricerca}.
+
+\subsection{Esempio}
+
+Consideriamo ora un problema esempio per capire meglio questo paradigma:
+
+\begin{exa}
+    \[
+        \begin{cases}
+            \text{all-different}(x_{1},x_{2},x_{3}) \\ 
+            2x_{1} + x_{2} \ge 6 \\ 
+            x_{2} \le x_{3} \\ 
+            x_{1},x_{2},x_{3} \in \{1,2,3\}  
+        \end{cases}
+    \] 
+\end{exa}
+
+Notiamo che abbiamo \textbf{tre variabili}, ciascuna con \textbf{tre valori possibili}:
+un approccio \textit{generate and test} dovrebbe quindi provare \textbf{27 possibili soluzioni}.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/06_01_CSP_PropVincoli.png}
+    \caption{Propagazione dei vincoli nel problema d'esempio}
+    \label{fig:06_01_CSPPropVincoli}
+\end{figure}
+
+Sfruttando la \textbf{propagazione dei vincoli} (illustrata in figura~\ref{fig:06_01_CSPPropVincoli}), 
+invece, possiamo risolvere il problema con un \textbf{albero di soli 5 nodi}.
