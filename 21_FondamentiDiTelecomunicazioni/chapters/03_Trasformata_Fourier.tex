@@ -66,10 +66,10 @@ della frequenza $f$, possiamo interpretarla come segue:
     \centering
     \includegraphics{images/04_01_IllustrazioneTrasformataFourier.png}
     \caption{Interpretazione della trasformata di Fourier}
-    \label{fig:04_01_InterpretazioneTrasformataFourier}
+    \label{fig:03_01_InterpretazioneTrasformataFourier}
 \end{figure}
 
-La figura~\ref{fig:04_01_InterpretazioneTrasformataFourier} fornisce una visualizzazione semplificata
+La figura~\ref{fig:03_01_InterpretazioneTrasformataFourier} fornisce una visualizzazione semplificata
 di questa interpretazione: il risultato della trasformata è una funzione che \textbf{misura la similarità}
 del segnale di ingresso con \textbf{segnali di riferimento a frequenze diverse}.
 In particolare:
@@ -317,7 +317,7 @@ Vediamo anche un esempio in cui \textit{applichiamo diverse proprietà insieme}:
 Una proprietà particolarmente utile è quella che riguarda la convoluzione: infatti, se
 abbiamo un \textbf{LTI} con un \textbf{segnale di ingresso} $x(t)$, possiamo \textbf{calcolare
 la sua uscita} nel \textbf{dominio della frequenza} con \textbf{facilità}, come mostrato nella
-figura~\ref{fig:04_02_ConvoluzioneDomTrasformata}.
+figura~\ref{fig:03_02_ConvoluzioneDomTrasformata}.
 
 \begin{figure}[!ht]
     \centering
@@ -378,7 +378,7 @@ figura~\ref{fig:04_02_ConvoluzioneDomTrasformata}.
 
     \end{tikzpicture}
     \caption{Sistemi LTI nel dominio della trasformata}
-    \label{fig:04_02_ConvoluzioneDomTrasformata}
+    \label{fig:03_02_ConvoluzioneDomTrasformata}
 \end{figure}
 
 Vediamo anche un esempio in cui l'applicazione della proprietà sulla convoluzione
@@ -423,7 +423,7 @@ Possiamo sfruttare la trasformata di Fourier per studiare i sistemi nel
 Vediamo alcuni esempi per capire di cosa si tratta.
 
 Consideriamo un generico sistema \textbf{LTI} caratterizzato da una 
-\textbf{risposta impulsiva} $h(t)$, come mostrato in figura~\ref{fig:04_03_EsSistemaLTI}.
+\textbf{risposta impulsiva} $h(t)$, come mostrato in figura~\ref{fig:03_03_EsSistemaLTI}.
 
 \begin{figure}[!ht]
     \centering
@@ -435,7 +435,7 @@ Consideriamo un generico sistema \textbf{LTI} caratterizzato da una
         \node[anchor=west] at (2.3, 0) {$y(t)$};
     \end{tikzpicture}
     \caption{Esempio di sistema LTI}
-    \label{fig:04_03_EsSistemaLTI}
+    \label{fig:03_03_EsSistemaLTI}
 \end{figure}
 
 Per cominciare, consideriamo un ingresso dato da un \textbf{segnale esponenziale}:
@@ -607,7 +607,7 @@ Si definisce inoltre la \textbf{larghezza di banda}:
     \] 
 \end{definition}
 
-La figura~\ref{fig:04_04_EsempioBandaLarghezza} mostra la \textbf{banda} e la 
+La figura~\ref{fig:03_04_EsempioBandaLarghezza} mostra la \textbf{banda} e la 
 \textbf{larghezza di banda} per un segnale di esempio.
 
 \begin{figure}[!ht]
@@ -645,7 +645,7 @@ La figura~\ref{fig:04_04_EsempioBandaLarghezza} mostra la \textbf{banda} e la
             {Spettro negativo \\ simmetrico};
     \end{tikzpicture}
     \caption{Esempio: banda e larghezza di banda di $x(t) = \text{sinc}(t) e^{j 2\pi f_{0}t}$}
-    \label{fig:04_04_EsempioBandaLarghezza}
+    \label{fig:03_04_EsempioBandaLarghezza}
 \end{figure}
 
 A questo punto, è importante notare che in moltissimi casi la definizione di banda 
@@ -673,7 +673,7 @@ di \textbf{larghezza di banda}:
 \end{definition}
 
 Per quanto riguarda la seconda definizione, ricordiamo la \textit{definizione di decibel}
-e consideriamo la figura~\ref{fig:04_05_EsempioDefPraticaBanda} per un esempio visivo.
+e consideriamo la figura~\ref{fig:03_05_EsempioDefPraticaBanda} per un esempio visivo.
 
 \begin{figure}[!ht]
     \centering
@@ -734,7 +734,7 @@ e consideriamo la figura~\ref{fig:04_05_EsempioDefPraticaBanda} per un esempio v
 
     \end{tikzpicture}
     \caption{Larghezza di banda basata sull'attenuazione dell'ampiezza}
-    \label{fig:04_05_EsempioDefPraticaBanda}
+    \label{fig:03_05_EsempioDefPraticaBanda}
 \end{figure}
 
 \begin{remark}

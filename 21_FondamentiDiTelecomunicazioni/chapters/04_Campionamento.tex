@@ -42,10 +42,10 @@ Consideriamo ora invece dei sistemi in cui l'\textbf{ingresso} è un
         \node[anchor=west, nord0] at (2.6, 0) {\(y(nT_c)\)};
     \end{tikzpicture}
     \caption{Esempio di sistema TC - TD}
-    \label{fig:05_01_SistemaTC-TD}
+    \label{fig:04_01_SistemaTC-TD}
 \end{figure}
 
-La figura~\ref{fig:05_01_SistemaTC-TD} mostra il sistema identificato da un \textbf{interruttore}
+La figura~\ref{fig:04_01_SistemaTC-TD} mostra il sistema identificato da un \textbf{interruttore}
 che \textit{si chiude e si apre} con periodo $T_c$.
 Questo ci aiuta a capire meglio come funzionano i \textbf{campionatori} ovvero sistemi 
 del tipo descritto sopra, in cui:
@@ -109,10 +109,10 @@ del tipo descritto sopra, in cui:
         \node[below=0.1cm] at (3, 0) {$3T$};
     \end{tikzpicture}
     \caption{Campionamento di un segnale con periodo $T$}
-    \label{fig:05_02_EsempioCampionamento}
+    \label{fig:04_02_EsempioCampionamento}
 \end{figure}
 
-La figura~\ref{fig:05_02_EsempioCampionamento} mostra cosa significa
+La figura~\ref{fig:04_02_EsempioCampionamento} mostra cosa significa
 \textit{campionare un segnale}. Notiamo anche che:
 
 \begin{definition}[PERIODO DI CAMPIONAMENTO]
@@ -154,7 +154,7 @@ con \textbf{periodo} $\frac{1}{T}$:
     \end{aligned}
 \]
 
-La figura~\ref{fig:05_03_SpettroCampionato} ci mostra un esempio di ciò: lo
+La figura~\ref{fig:04_03_SpettroCampionato} ci mostra un esempio di ciò: lo
 \textit{spettro centrale} è \textit{ripetuto a destra e a sinistra}.
 
 \begin{figure}[!ht]
@@ -181,7 +181,7 @@ La figura~\ref{fig:05_03_SpettroCampionato} ci mostra un esempio di ciò: lo
         \node[below=0.4cm] at (8, 0) {$k=1$};
     \end{tikzpicture}
     \caption{Spettro delle frequenze di un segnale campionato}
-    \label{fig:05_03_SpettroCampionato}
+    \label{fig:04_03_SpettroCampionato}
 \end{figure}
 
 A questo punto viene spontaneo chiedersi cosa succede se queste ripetizioni dello 
@@ -192,7 +192,7 @@ spettro si \textbf{sovrappongono}:
     \textbf{repliche dello spettro si sovrappongono}.
 \end{definition}
 
-Un esempio di aliasing è illustrato nella figura~\ref{fig:05_04_EsempioAliasing}: le ripetizioni
+Un esempio di aliasing è illustrato nella figura~\ref{fig:04_04_EsempioAliasing}: le ripetizioni
 \textit{evidenziate in rosso si sovrappongono a quelle adiacenti}.
 
 \begin{figure}[!ht]
@@ -222,7 +222,7 @@ Un esempio di aliasing è illustrato nella figura~\ref{fig:05_04_EsempioAliasing
         \node[below=0.4cm] at (8, 0) {$k=2$};
     \end{tikzpicture}
     \caption{Illustrazione del fenomeno di aliasing}
-    \label{fig:05_04_EsempioAliasing}
+    \label{fig:04_04_EsempioAliasing}
 \end{figure}
 
 \begin{remark}[PROBLEMA]
@@ -260,7 +260,7 @@ Diamo una spiegazione alle condizioni richieste:
 
 Il fatto che la frequenza minima per evitare l'aliasing sia $2B_x$ 
 (nota come \textbf{frequenza di Nyquist}) è facilmente intuibile dalla
-figura~\ref{fig:05_04_EsempioAliasing}.
+figura~\ref{fig:04_04_EsempioAliasing}.
 
 \subsection{Interpolazione e ricostruzione del segnale}
 
@@ -291,10 +291,10 @@ a tempo discreto}, producono in uscita un \textit{segnale a tempo continuo}.
         \draw[->, thick, nord0] (interp) -- (out);
     \end{tikzpicture}
     \caption{Filtro interpolatore}
-    \label{fig:05_05_FiltroInterpolatore}
+    \label{fig:04_05_FiltroInterpolatore}
 \end{figure}
 
-La figura~\ref{fig:05_05_FiltroInterpolatore} mostra il \textit{diagramma} di
+La figura~\ref{fig:04_05_FiltroInterpolatore} mostra il \textit{diagramma} di
 un \textbf{filtro interpolatore}: notiamo che è \textit{indicato da una freccia in su}
 (in inglese tali sistemi sono spesso chiamati \textit{upsamplers}).
 
@@ -429,10 +429,10 @@ attenzione a \textbf{cosa succede alle ripetizioni dello spettro}.
         \end{scope}
     \end{tikzpicture}
     \caption{Campionamento di una sinusoide alla frequenza di Nyquist}
-    \label{fig:05_06_CampionamentoLimite}
+    \label{fig:04_06_CampionamentoLimite}
 \end{figure}
 
-Come mostrato dalla figura~\ref{fig:05_06_CampionamentoLimite}, le 
+Come mostrato dalla figura~\ref{fig:04_06_CampionamentoLimite}, le 
 \textbf{ripetizioni} dello spettro si \textbf{cancellano a vicenda}
 (sommano a zero), risultando in uno \textbf{spettro nullo}.
 Questo esempio ci insegna quindi che:
@@ -451,7 +451,7 @@ Questo esempio ci insegna quindi che:
 
 Consideriamo il segnale $x(t) = \text{sinc}^2 (10t)$ inviato attraverso un 
 \textbf{campionatore} ed un \textbf{filtro interpolatore} 
-(figura~\ref{fig:05_07_EsempioPratico1_Sistemi}) con $F_c = 18 \text{ Hz}$.
+(figura~\ref{fig:04_07_EsempioPratico1_Sistemi}) con $F_c = 18 \text{ Hz}$.
 
 Nel \textit{dominio della frequenza}, il segnale attraversa pertanto 
 le seguenti trasformazioni:
@@ -499,7 +499,7 @@ le seguenti trasformazioni:
         \draw[->, thick, nord0] (interp) -- (out);
     \end{tikzpicture}
     \caption{Illustrazione del sistema considerato nell'esempio}
-    \label{fig:05_07_EsempioPratico1_Sistemi}
+    \label{fig:04_07_EsempioPratico1_Sistemi}
 \end{figure}
 
 Per cominciare, calcoliamo $X(f)$:
@@ -528,7 +528,7 @@ A questo punto notiamo che il \textbf{segnale ha banda limitata} $\mathcal{B}_x 
 \]
 
 E infatti notiamo che le \textbf{ripetizioni dello spettro si sovrappongono}, come
-mostrato nella figura~\ref{fig:05_08_EsempioPratico1_SovrapposizioneSpettro}.
+mostrato nella figura~\ref{fig:04_08_EsempioPratico1_SovrapposizioneSpettro}.
 
 \begin{figure}[!ht]
     \centering
@@ -562,7 +562,7 @@ mostrato nella figura~\ref{fig:05_08_EsempioPratico1_SovrapposizioneSpettro}.
         }
     \end{tikzpicture}
     \caption{Sovrapposizioni delle ripetizioni dello spettro nel campionatore in esempio}
-    \label{fig:05_08_EsempioPratico1_SovrapposizioneSpettro}
+    \label{fig:04_08_EsempioPratico1_SovrapposizioneSpettro}
 \end{figure}
 
 Lo \textit{spettro base} 
@@ -586,7 +586,7 @@ producendo l'uscita $Y(f)$:
     \end{aligned}
 \]
 
-La figura~\ref{fig:05_09_EsempioPratico1_SpettroBase} ne mostra la forma.
+La figura~\ref{fig:04_09_EsempioPratico1_SpettroBase} ne mostra la forma.
 
 \begin{figure}[!ht]
     \centering
@@ -609,7 +609,7 @@ La figura~\ref{fig:05_09_EsempioPratico1_SpettroBase} ne mostra la forma.
         \draw[nord0, thick] (0.2, 0.02) -- (-0.2, 0.02) node[left = 2pt, nord0] {\(0.02\)};
     \end{tikzpicture}
     \caption{Spettro base selezionato dall'interpolatore}
-    \label{fig:05_09_EsempioPratico1_SpettroBase}
+    \label{fig:04_09_EsempioPratico1_SpettroBase}
 \end{figure}
 
 Ora, per ottenere il segnale corrispondente nel \textbf{dominio del tempo}, 
@@ -675,7 +675,7 @@ risulta essere il seguente:
     \frac{1}{30} \text{rect} \left( \frac{f + 15/2}{5} \right) \text{ , }f\in[-10,10]
 \]
 
-La forma di questo spettro è mostrata nella figura~\ref{fig:05_12_EsempioPratico2_SpettroBaseSecondaParte}
+La forma di questo spettro è mostrata nella figura~\ref{fig:04_12_EsempioPratico2_SpettroBaseSecondaParte}
 
 \begin{figure}[!ht]
     \centering
@@ -698,7 +698,7 @@ La forma di questo spettro è mostrata nella figura~\ref{fig:05_12_EsempioPratic
         }
     \end{tikzpicture}
     \caption{Spettro base risultante dal campionamento di $x_{2}(t)$}
-    \label{fig:05_12_EsempioPratico2_SpettroBaseSecondaParte}
+    \label{fig:04_12_EsempioPratico2_SpettroBaseSecondaParte}
 \end{figure}
 
 Come già visto negli esempi precedenti, queste ripetizioni faranno si che 

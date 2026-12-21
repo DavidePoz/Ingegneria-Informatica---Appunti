@@ -4,7 +4,7 @@
 \chapter{Trasmissione numerica}
 
 Ricordiamo che avevamo accennato al fatto che un \textbf{sistema di telecomunicazioni}
-può essere schematizzato come mostrato in figura~\ref{fig:08_01_SchemaSistemaTelecom}.
+può essere schematizzato come mostrato in figura~\ref{fig:07_01_SchemaSistemaTelecom}.
 
 \begin{figure}[!ht]
     \centering
@@ -65,7 +65,7 @@ può essere schematizzato come mostrato in figura~\ref{fig:08_01_SchemaSistemaTe
             \draw[->, nord0] ([yshift=-1cm]somma.south) node[below, text=nord0] {\(w(t)\)} -- (somma.south);
         \end{tikzpicture}
     \caption{Schetizzazione di un sistema di telecomunicazioni}
-    \label{fig:08_01_SchemaSistemaTelecom}
+    \label{fig:07_01_SchemaSistemaTelecom}
 \end{figure}
 
 Facciamo alcune osservazioni su ciascun componente del sistema:
@@ -177,7 +177,7 @@ Una volta \textit{stabilita la corrispondenza}, il \textbf{modulatore} si
 occuperà di \textbf{associare} una \textbf{forma d'onda} a \textbf{ciascun simbolo}.
 
 Alla luce di ciò, possiamo \textit{schematizzare il trasmettitore} come mostrato
-in figura~\ref{fig:08_02_TxMapMod}.
+in figura~\ref{fig:07_02_TxMapMod}.
 
 \begin{figure}[!ht]
     \centering
@@ -224,7 +224,7 @@ in figura~\ref{fig:08_02_TxMapMod}.
         \draw[->, nord0] (mod.east) -- (6,0) node[right, above] {\(S_{Tx}(t)\)};
     \end{tikzpicture}
     \caption{Schematizzazione del blocco trasmettitore}
-    \label{fig:08_02_TxMapMod}
+    \label{fig:07_02_TxMapMod}
 \end{figure}
 
 \begin{remark}["PIPELINE" TX]
@@ -255,7 +255,7 @@ può quindi essere (per esempio):
     \end{aligned}
 \]
 Delle possibili \textbf{forme d'onda} da \textit{associare ai simboli} sono
-mostrate in figura~\ref{fig:08_03_FormeOndaM4} (in figura usiamo $T$ per indicare $T_s$).
+mostrate in figura~\ref{fig:07_03_FormeOndaM4} (in figura usiamo $T$ per indicare $T_s$).
 
 \begin{figure}[!ht]
     \centering
@@ -331,7 +331,7 @@ mostrate in figura~\ref{fig:08_03_FormeOndaM4} (in figura usiamo $T$ per indicar
 
     \end{tikzpicture}
     \caption{Possibili forme d'onda per il caso d'esempio}
-    \label{fig:08_03_FormeOndaM4}
+    \label{fig:07_03_FormeOndaM4}
 \end{figure}
 
 Immaginiamo ora che la sorgente emetta la seguente \textbf{sequenza di bit}:
@@ -352,7 +352,7 @@ effettuare l'\textbf{associazione dei simboli}:
 \]
 
 E il \textbf{segnale trasmesso} sarà quindi la \textit{sequenza di forme d'onda}
-mostrata in figura~\ref{fig:08_04_EsempioSegnaleModulato}.
+mostrata in figura~\ref{fig:07_04_EsempioSegnaleModulato}.
 
 \begin{figure}[!ht]
     \centering
@@ -407,7 +407,7 @@ mostrata in figura~\ref{fig:08_04_EsempioSegnaleModulato}.
         \end{axis}
     \end{tikzpicture}
     \caption{Segnale trasmesso}
-    \label{fig:08_04_EsempioSegnaleModulato}
+    \label{fig:07_04_EsempioSegnaleModulato}
 \end{figure}
 
 \section{Canale}
@@ -417,7 +417,7 @@ Vediamo ora \textit{cosa succede al segnale} \textbf{durante la trasmissione}.
 Abbiamo già accennato al fatto che il \textbf{canale introduce rumore nel segnale}:
 se consideriamo un segnale simile a quello dell'esempio visto sopra (composto dalle
 \textit{stesse forme d'onda}), possiamo allora trovarci in una situazione come quella 
-illustrata in figura~\ref{fig:08_05_RumoreCanale}.
+illustrata in figura~\ref{fig:07_05_RumoreCanale}.
 
 \begin{figure}[!ht]
     \centering
@@ -508,7 +508,7 @@ illustrata in figura~\ref{fig:08_05_RumoreCanale}.
 
     \end{tikzpicture}
     \caption{Introduzione di rumore nel segnale durante la trasmissione}
-    \label{fig:08_05_RumoreCanale}
+    \label{fig:07_05_RumoreCanale}
 \end{figure}
 
 E' facile intuire che il rumore mostrato in figura è 
@@ -606,7 +606,7 @@ la risposta è piuttosto banale ed intuitiva:
 \end{remark}
 
 A questo punto, possiamo finalmente \textit{rappresentare graficamente} i vettori associati 
-ad $s_n(t)$ e a $r(t)$, come mostrato in figura~\ref{fig:08_06_CostellazioneRumore}.
+ad $s_n(t)$ e a $r(t)$, come mostrato in figura~\ref{fig:07_06_CostellazioneRumore}.
 
 \begin{figure}[!ht]
     \centering
@@ -652,7 +652,7 @@ ad $s_n(t)$ e a $r(t)$, come mostrato in figura~\ref{fig:08_06_CostellazioneRumo
 
     \end{tikzpicture}
     \caption{Segnale ricevuto nella rappresentazione vettoriale}
-    \label{fig:08_06_CostellazioneRumore}
+    \label{fig:07_06_CostellazioneRumore}
 \end{figure}
 
 \begin{remark}[COSTELLAZIONE: EFFETTO DEL RUMORE]
@@ -754,7 +754,7 @@ Dato che noi considereremo \textbf{canali AWGN}, è utile tenere a mente che:
 \end{prop}
 
 In ogni caso, è chiaro che \textbf{maggiore} è il valore di \textbf{SNR} e
-\textbf{più pulito è il segnale}, come mostrato in figura~\ref{fig:08_07_EsempiSNR}.
+\textbf{più pulito è il segnale}, come mostrato in figura~\ref{fig:07_07_EsempiSNR}.
 
 \begin{figure}[!ht]
     \centering
@@ -833,7 +833,7 @@ In ogni caso, è chiaro che \textbf{maggiore} è il valore di \textbf{SNR} e
         \node[snrBox] (t3) at ([xshift=1cm, yshift=0.2cm]ax31.north west) {SNR = 20dB};
     \end{tikzpicture}
     \caption{Confronto tra diversi livelli di Signal-to-Noise Ratio (SNR)}
-    \label{fig:08_07_EsempiSNR}
+    \label{fig:07_07_EsempiSNR}
 \end{figure}
 
 \begin{remark}
@@ -947,10 +947,10 @@ segnale ricevuto è \textbf{corrotto dal rumore}.
         \node[font=\large, text=nord3] at (-2.5, -2.5) {\(R_4\)};
     \end{tikzpicture}
     \caption{Esempio (illustrativo) di regioni di decisione}
-    \label{fig:08_08_RegioniDecisioneEsempio}
+    \label{fig:07_08_RegioniDecisioneEsempio}
 \end{figure}
 
-La figura~\ref{fig:08_08_RegioniDecisioneEsempio} mostra delle 
+La figura~\ref{fig:07_08_RegioniDecisioneEsempio} mostra delle 
 \textit{regioni di decisione puramente esemplificative} (infatti notiamo
 che il simbolo vicino a $s_{4}$ rientra nella regione $R_{1}$ e viene \textit{"scambiato"}
 per $s_{1}$).
@@ -1192,12 +1192,12 @@ a \textbf{massimizzare la probabilità} $D_m$.
         \end{axis}
     \end{tikzpicture}
     \caption{Visualizzazione del criterio MAP}
-    \label{fig:08_09_CriterioMAP}
+    \label{fig:07_09_CriterioMAP}
 \end{figure}
 
 Per l'equivalenza appena vista, il criterio MAP permette di 
 \textbf{realizzare un ricevitore ottimo} (perchè \textit{massimizza la probabilità di decisione corretta}).
-La figura~\ref{fig:08_09_CriterioMAP} ci mostra inoltre un \textit{esempio visivo} di applicazione
+La figura~\ref{fig:07_09_CriterioMAP} ci mostra inoltre un \textit{esempio visivo} di applicazione
 del criterio in un caso in cui abbiamo:
 \[
     P_{1} = P_{3} < P_{2}
@@ -1306,10 +1306,10 @@ otteniamo in questo caso il criterio \textbf{maximum likelihood}
         \end{axis}
     \end{tikzpicture}
     \caption{Illustrazione del criterio ML}
-    \label{fig:08_10_CriterioML}
+    \label{fig:07_10_CriterioML}
 \end{figure}
 
-La figura~\ref{fig:08_10_CriterioML} mostra un esempio visivo del criterio ML: al contrario del 
+La figura~\ref{fig:07_10_CriterioML} mostra un esempio visivo del criterio ML: al contrario del 
 \textit{caso generale} visto per il criterio MAP, essendo $P_m$ \textit{costante}, i 
 \textbf{confini delle regioni} sono effettivamente \textbf{equidistanti dai loro centri}.
 
@@ -1422,10 +1422,10 @@ la \textbf{quantità} $\|\mathbf{u} - \mathbf{s}_m\|$ è \textbf{minima}, ma que
         \node[font=\large, text=nord3] at (0.5, -3.5) {\(R_4\)};
     \end{tikzpicture}
     \caption{Illustrazione criterio MD}
-    \label{fig:08_11_CriterioMD}
+    \label{fig:07_11_CriterioMD}
 \end{figure}
 
-La figura~\ref{fig:08_11_CriterioMD} mostra un esempio di applicazione del criterio MD
+La figura~\ref{fig:07_11_CriterioMD} mostra un esempio di applicazione del criterio MD
 ad uno \textit{spazio bidimensionale}, in cui i \textbf{confini delle regioni} risultano
 particolarmente semplici da tracciare.
 
@@ -1472,7 +1472,7 @@ gli \textit{step} che deve eseguire un \textit{ricevitore MD}:
     \end{enumerate}
 \end{remark}
 
-La figura~\ref{fig:08_12_RicevitorePrimaForma} ci mostra la \textit{schematizzazione}
+La figura~\ref{fig:07_12_RicevitorePrimaForma} ci mostra la \textit{schematizzazione}
 di questi step.
 
 \begin{figure}[!ht]
@@ -1575,7 +1575,7 @@ di questi step.
         \end{tikzpicture}
     }
     \caption{Ricevitore della prima forma (a correlazione).}
-    \label{fig:08_12_RicevitorePrimaForma}
+    \label{fig:07_12_RicevitorePrimaForma}
 \end{figure}
 
 Notiamo che il ricevitore è composto da $I$ \textbf{\textit{rami}}, \textit{tanti quanti} gli
@@ -1621,7 +1621,7 @@ significa \textit{massimizzare il suo opposto}, possiamo \textbf{riscrivere il c
 \]
 
 Lo schema della prima forma (che era detto \textit{a correlazione}) può quindi essere implementato
-come mostrato in figura~\ref{fig:08_13_RicevitoreSecondaForma}. Questa \textit{schematizzazione}
+come mostrato in figura~\ref{fig:07_13_RicevitoreSecondaForma}. Questa \textit{schematizzazione}
 è detta a \textbf{filtro adattato} ed è composta da $M$ \textbf{rami} (mentre la prima forma ne aveva $I$).
 
 \begin{figure}[!ht]
@@ -1732,7 +1732,7 @@ come mostrato in figura~\ref{fig:08_13_RicevitoreSecondaForma}. Questa \textit{s
         \end{tikzpicture}
     }
     \caption{Ricevitore della seconda forma (a filtro adattato).}
-    \label{fig:08_13_RicevitoreSecondaForma}
+    \label{fig:07_13_RicevitoreSecondaForma}
 \end{figure}
 
 Chiaramente, i due sono \textbf{equivalenti in termini di prestazioni}: entrambi

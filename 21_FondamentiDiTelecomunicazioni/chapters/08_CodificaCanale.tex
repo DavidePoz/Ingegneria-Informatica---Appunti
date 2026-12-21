@@ -63,7 +63,7 @@ al messaggio originale:
         \node[below, font=\small, text=nord3, align=center] at (2.3, -1) {\(n > k\) BIT CODIFICATI};
     \end{tikzpicture}
     \caption{Codificatore di canale}
-    %\label{fig:09_01_CodificaCanale}
+    %\label{fig:08_01_CodificaCanale}
 \end{figure}
 
 E' importante sottolineare che la codifica di canale introduce il seguente compromesso:
@@ -168,7 +168,7 @@ La codifica di canale è essenzialmente una \textbf{mappa} tra \textbf{insiemi d
 
     \end{tikzpicture}
     \caption{Codifica di canale come mappa tra insiemi}
-    %\label{fig:09_02_CodCanInsiemi}
+    %\label{fig:08_02_CodCanInsiemi}
 \end{figure}
 
 Risulta utile definire il \textbf{code rate}:
@@ -278,17 +278,17 @@ Questa osservazione ci fa intuire l'utilità della codifica di canale:
         \node[below left, font=\scriptsize, text=nord11] at (pe4) {\(\mathbf{c}'_4\)};
     \end{tikzpicture}
     \caption{Regioni di decisione del decodificatore}
-    \label{fig:09_03_CodCanRegioniDecisione}
+    \label{fig:08_03_CodCanRegioniDecisione}
 \end{figure}
 
-Come mostrato in figura~\ref{fig:09_03_CodCanRegioniDecisione}, il \textbf{decodificatore} 
+Come mostrato in figura~\ref{fig:08_03_CodCanRegioniDecisione}, il \textbf{decodificatore} 
 dovrà quindi adottare delle \textit{strategie} per \textbf{determinare la sequenza corretta} 
 da \textbf{associare a quella errata}.
 
 \subsection{Schema a blocchi}
 
 Vediamo ora lo \textbf{schema a blocchi \textit{completo}} di un sistema di telecomunicazioni
-con \textbf{codifica di canale}, mostrato in figura~\ref{fig:09_04_BlocchiCodCan}.
+con \textbf{codifica di canale}, mostrato in figura~\ref{fig:08_04_BlocchiCodCan}.
 
 \begin{figure}[!ht]
     \centering
@@ -337,7 +337,7 @@ con \textbf{codifica di canale}, mostrato in figura~\ref{fig:09_04_BlocchiCodCan
         \end{tikzpicture}
     }
     \caption{Schema a blocchi di un sistema di comunicazione con codifica di canale}
-    \label{fig:09_04_BlocchiCodCan}
+    \label{fig:08_04_BlocchiCodCan}
 \end{figure}
 
 Abbiamo quindi il seguente flusso di segnali:
@@ -367,7 +367,7 @@ Abbiamo quindi il seguente flusso di segnali:
     Noi considereremo un \textbf{canale binario simmetrico senza memoria}, ovvero assumiamo che
     il \textbf{rumore} introduca \textbf{errori} con \textbf{probabilità di transizione}
     uguali per $0\to 1$ e $1\to 0$, e \textbf{indipendenti dalla transizione precedente}, 
-    come mostrato in figura~\ref{fig:09_05_CanaleoBinarioSimmetrico}.
+    come mostrato in figura~\ref{fig:08_05_CanaleoBinarioSimmetrico}.
 \end{remark}
 
 \begin{figure}[!ht]
@@ -407,7 +407,7 @@ Abbiamo quindi il seguente flusso di segnali:
         \node[right=0.5cm of 0_out, font=\small, text=nord3, align=left] {Ricevuto\\\(\tilde{\mathbf{c}}_m\)};
     \end{tikzpicture}
     \caption{Modello del Canale Binario Simmetrico (BSC)}
-    \label{fig:09_05_CanaleoBinarioSimmetrico}
+    \label{fig:08_05_CanaleoBinarioSimmetrico}
 \end{figure}
 
 \section{Strategie di decisione}
@@ -418,7 +418,7 @@ Vediamo ora quali sono queste strategie.
 
 \subsection{Criteri MAP e ML}
 
-Come intuibile dallo schema a blocchi della figura~\ref{fig:09_04_BlocchiCodCan}, si tratta 
+Come intuibile dallo schema a blocchi della figura~\ref{fig:08_04_BlocchiCodCan}, si tratta 
 ancora una volta di \textbf{applicare il criterio MAP}.
 
 Per dimostrarlo, scriviamo la \textbf{probabilità di decisione corretta}:
@@ -587,7 +587,7 @@ determinare la parola di codice $\gamma$ che \textbf{minimizza la distanza di Ha
     \] 
 \end{definition}
 
-\subsection{Correzione degli errori}
+\section{Correzione degli errori}
 
 Se implementiamo un \textbf{decodificatore MD}, è intuitivo capire che la \textbf{capacità di correzione} 
 del codice $\mathcal{C}$ adottato \textbf{dipenderà dalla \textit{minima} distanza di Hamming}
@@ -606,13 +606,8 @@ Il numero di \textbf{errori \textit{correggibili}}, purtoppo, è ancora più str
 con \(t\) il \textbf{numero di errori} introdotti dal canale; affinché il decodificatore 
 a minima distanza \textbf{possa correggere con successo tutti gli errori}, 
 è necessario che il loro numero sia limitato. 
-In particolare, la \textbf{condizione} necessaria e sufficiente è:
-\[
-    t < \frac{d_{min}}{2}
-\]
 
-Il \textbf{numero massimo di errori} che il codice è \textbf{in grado di correggere}, indicato con 
-\(t_c\), è quindi dato da:
+In particolare, tale limite è dato da:
 
 \begin{prop}[MASSIMO NUMERO DI ERRORI CORRETTI]
     \[
@@ -673,56 +668,58 @@ Dimostriamo questo risultato:
     \textbf{impossibile la decisione univoca}.
 \end{remark}
 
-Consideriamo ora un esempio per capire meglio:
+\subsection{Esempio di correzione degli errori}
 
-\begin{exa}
-    Consideriamo un codice con \(k=2\) bit di informazione e \(n=5\) bit trasmessi. 
-    Ci sono quindi \(2^2 = 4\) \textbf{possibili messaggi in ingresso}, a cui corrispondono 
-    \textbf{4 parole di codice valide}, per esempio:
-    \[
-        \mathcal{C} = \{ 00000, \ 01011, \ 10101, \ 11110 \}
-    \]
-    Per trovare la \textbf{distanza minima} \(d_{min}\) del codice dobbiamo calcolare 
-    la \textbf{distanza di Hamming} tra \textit{tutte le possibili coppie di parole di codice} 
-    (in questo caso \(\binom{4}{2} = 6\) coppie):
-    \begin{align*}
-        d_H(00000, 01011) &= 3 \\
-        d_H(00000, 10101) &= 3 \\
-        d_H(00000, 11110) &= 4 \\
-        d_H(01011, 10101) &= 4 \\
-        d_H(01011, 11110) &= 3 \\
-        d_H(10101, 11110) &= 3
-    \end{align*}
-    Osservando i risultati, la distanza minima è:
-    \[
-        d_{\text{min}} = 3
-    \]
-    Ed il codice è quindi \textbf{in grado di rilevare} fino a:
-    \[
-        t_r = 2
-    \] 
-    errori, e \textbf{correggerne fino a}:
-    \[
-        t_c = \frac{d_{\text{min}} -1}{2} = 1
-    \] 
+Vediamo ora un esempio per capire meglio:
 
-    Supponiamo ora che il \textbf{trasmettitore} invii il messaggio \(11\), che corrisponde 
-    alla \textbf{parola di codice} \(c = 11110\). 
-    A causa del \textbf{rumore del canale}, viene introdotto \textbf{un errore} e il ricevitore 
-    \textbf{osserva la sequenza} \(\tilde{c} = 11010\).
-    Il decodificatore \textbf{MD} deve calcolare la distanza di Hamming tra \(\tilde{c}\) e 
-    tutte le parole di codice valide:
-    \begin{itemize}
-        \item \(d_H(11010, 00000) = 3\)
-        \item \(d_H(11010, 01011) = 2\) 
-        \item \(d_H(11010, 10101) = 4\)
-        \item \(d_H(11010, 11110) = \mathbf{1}\) 
-    \end{itemize}
+Consideriamo un codice con \(k=2\) bit di informazione e \(n=5\) bit trasmessi. 
+Ci sono quindi \(2^2 = 4\) \textbf{possibili messaggi in ingresso}, a cui corrispondono 
+\textbf{4 parole di codice valide}, per esempio:
+\[
+    \mathcal{C} = \{ 00000, \ 01011, \ 10101, \ 11110 \}
+\]
+Per trovare la \textbf{distanza minima} \(d_{min}\) del codice dobbiamo calcolare 
+la \textbf{distanza di Hamming} tra \textit{tutte le possibili coppie di parole di codice} 
+(in questo caso \(\binom{4}{2} = 6\) coppie):
+\begin{align*}
+    d_H(00000, 01011) &= 3 \\
+    d_H(00000, 10101) &= 3 \\
+    d_H(00000, 11110) &= 4 \\
+    d_H(01011, 10101) &= 4 \\
+    d_H(01011, 11110) &= 3 \\
+    d_H(10101, 11110) &= 3
+\end{align*}
+Osservando i risultati, la distanza minima è:
+\[
+    d_{\text{min}} = 3
+\]
+Ed il codice è quindi \textbf{in grado di rilevare} fino a:
+\[
+    t_r = 2
+\] 
+errori, e \textbf{correggerne fino a}:
+\[
+    t_c = \frac{d_{\text{min}} -1}{2} = 1
+\] 
 
-    La parola di codice a \textbf{distanza minore} è \(11110\) (distanza 1). Il decodificatore 
-    \textbf{stimerà quindi correttamente} che il \textbf{messaggio trasmesso} era \(11\), 
-    riuscendo a correggere l'errore introdotto dal canale.
-\end{exa}
+Supponiamo ora che il \textbf{trasmettitore} invii il messaggio \(11\), che corrisponde 
+alla \textbf{parola di codice} \(c = 11110\). 
+A causa del \textbf{rumore del canale}, viene introdotto \textbf{un errore} e il ricevitore 
+\textbf{osserva la sequenza} \(\tilde{c} = 11010\).
+Il decodificatore \textbf{MD} deve calcolare la distanza di Hamming tra \(\tilde{c}\) e 
+tutte le parole di codice valide:
+\begin{itemize}
+    \item \(d_H(11010, 00000) = 3\)
+    \item \(d_H(11010, 01011) = 2\) 
+    \item \(d_H(11010, 10101) = 4\)
+    \item \(d_H(11010, 11110) = \mathbf{1}\) 
+\end{itemize}
+
+La parola di codice a \textbf{distanza minore} è \(11110\) (distanza 1). Il decodificatore 
+\textbf{stimerà quindi correttamente} che il \textbf{messaggio trasmesso} era \(11\), 
+riuscendo a correggere l'errore introdotto dal canale.
+
+\subsection{Limite di Hamming}
 
 Abbiamo quindi capito che la \textbf{capacità di correzione di un codice} è strettamente
 legata alla \textbf{distanza minima} tra le sue \textbf{parole ammissibili}.
@@ -738,8 +735,6 @@ sfruttare il seguente teorema:
         r = \frac{k}{n} \le 1 - \frac{1}{n}\log_{2} \sum_{i=0}^t \binom{n}{i}
     \] 
 \end{theorem}
-
-Dimostriamolo:
 
 \begin{proof}
     Se vogliamo \textbf{correggere} $t$ \textbf{errori}, osserviamo che:
@@ -796,6 +791,39 @@ in modo da \textbf{aumentare la distanza minima}.
 
 \subsection{Probabilità di errore su bit codificato}
 
+Vediamo infine \textit{come cambia la probabilità di errore su bit} in un sistema con
+\textit{codifica di canale}.
+
+Per ricavare $P_{\text{bit,COD}}$ facciamo le seguenti ipotesi:
+
+\begin{enumerate}
+    \item La parola è \textbf{sbagliata} ogni volta che si hanno
+        \textbf{più di $t_c$ bit errati}.
+    \item Sono \textbf{trascurabili} gli eventi di \textbf{commettere un numero maggiore}
+        di $t_c+1$ \textbf{errori}.
+    \item Consideriamo il caso in cui 
+        \textbf{gli errori portano da una parola valida ad un'altra}.
+    \item La \textbf{proporzione di bit sbagliati} è la \textbf{stessa}
+        sia sulle \textbf{parole di codice} $\mathbf{c}_m$ che sulle
+        \textbf{parole di informazione} $\mathbf{b}_m$.
+\end{enumerate}
+
+Sotto queste ipotesi abbiamo:
+
+\begin{prop}[PROBABILITA' DI ERRORE SU BIT]
+    \[
+        P_{\text{bit, COD}} \approx \frac{d_{\text{min}}}{n} \binom{n}{t_c + 1}
+        P_{\text{bit}}^{t_c +1} (1 - P_{\text{bit}})^{n-t_c -1}
+    \] 
+\end{prop}
+
+Osserviamo che:
+\begin{itemize}
+    \item Si tratta banalmente della probabilità di avere $t_c+1$ errori.
+    \item E' \textbf{minore della probabilità di errore senza codifica di canale},
+        proprio come avevamo detto quando l'abbiamo introdotta.
+\end{itemize}
+
 \section{Codici lineari}
 
 Ci siamo fin'ora concentrati sulla \textit{struttura generale} dei \textbf{sistemi} 
@@ -840,10 +868,8 @@ E' importante osservare che valgono \textit{alcune proprietà}:
         \[
             \gamma + \gamma = \gamma \oplus \gamma = \underline{0}
         \] 
-    \item Dal fatto sopra segue che:
-        \[
-            \forall \gamma \in \mathcal{C} \;\; -\gamma = \gamma \in \mathcal{C}
-        \] 
+    \item Dal fatto sopra segue che 
+        $\forall \gamma \in \mathcal{C} \;\; -\gamma = \gamma \in \mathcal{C}$.
 \end{enumerate}
 
 Definiamo ora il \textbf{peso di Hamming} $w_H(\gamma)$ di una parola di codice $\gamma$:
@@ -912,7 +938,7 @@ Vale allora il fatto seguente:
 \end{prop}
 
 Nella pratica, ciò significa che, data una \textbf{\textit{sequenza di informazione}}, che rappresentiamo come
-\textbf{vettore colonna} $\mathbf{b}$ di $k$ bit, la \textbf{corrispondente parola di codice} $\mathbf{c}$ 
+\textbf{vettore colonna} $\beta$ di $k$ bit, la \textbf{corrispondente parola di codice} $\gamma$ 
 di $n$ bit si ottiene tramite il prodotto matriciale:
 \[
     \gamma = G \beta
@@ -960,10 +986,10 @@ Per capire meglio, consideriamo il seguente esempio di costruzione della matrice
 
 \subsection{Codici sistematici}
 
-Vediamo ora una \textit{classe particolare} di codici lineari:
+Vediamo ora una \textit{classe particolare} di codici:
 
 \begin{definition}[CODICE SISTEMATICO]
-    Un codice \textit{lineare} si dice \textbf{sistematico} se la sua 
+    Un codice si dice \textbf{sistematico} se la sua 
     \textbf{matrice generatrice} può essere \textbf{scritta nella forma a blocchi}:
     \[
         G = \begin{bmatrix} I_k \\ A \end{bmatrix}
@@ -1083,7 +1109,7 @@ A \textbf{ogni codice lineare} possiamo associare una
 
 \begin{definition}[MATRICE DI CONTROLLO DI PARITA']
     \[
-        H \in \mathbb{F}^{(n-k)\times n} \;:\; H \xi = 0 \Leftrightarrow \xi \in \mathcal{C}
+        H \in \mathbb{F}_2^{(n-k)\times n} \;:\; H \xi = 0 \Leftrightarrow \xi \in \mathcal{C}
     \] 
 \end{definition}
 
@@ -1096,41 +1122,256 @@ Abbiamo quindi:
 \]
 Dove $\mathbf{s}$ è detta \textbf{\textit{sindrome}}.
 
+Possiamo ricavare $H$ a partire da $G$ sfruttando il seguente fatto:
 
+\begin{prop}
+    \[
+        HG = 0
+    \] 
+\end{prop}
 
-Se il \textbf{codice} è \textbf{sistematico}, abbiamo:
+Infatti $\ker H = \mathcal{C}$ e le colonne di $G$ generano gli elementi di $\mathcal{C}$.
+
+Se il \textbf{codice} è \textbf{sistematico}, abbiamo molto semplicemente:
+\[
+    G = \begin{bmatrix} I_k \\ A \end{bmatrix} \;\; 
+    H = \begin{bmatrix} -A & I_{n-k} \end{bmatrix} = \begin{bmatrix} A & I_{n-k} \end{bmatrix} 
+\]
 
 \subsection{Decodifica a sindrome}
 
-Possiamo sfruttare la \textbf{matrice di controllo di parità} \textit{in fase di decodifica}
-per \textbf{implementare il criterio a minima distanza}; si parla in tal caso
-di \textbf{decodifica a sindrome}.
+Possiamo sfruttare la \textbf{matrice di controllo di parità} $H$ in fase di
+decodifica per \textbf{implementare il criterio a minima distanza}; si parla in
+tal caso di \textbf{decodifica a sindrome}.
+
+Sia $\xi$ la parola ricevuta. La sua \textbf{sindrome} è definita come
+\[
+    \mathbf{s} = H\xi
+\]
+
+\begin{remark}
+    Se $\mathbf{s}=0$, allora $H\xi=0$, cioè $\xi\in\mathcal{C}$: la parola
+    ricevuta è già una parola di codice valida. In tal caso si pone banalmente:
+    \[
+        \hat{\mathbf{c}} = \xi
+    \]
+\end{remark}
+
+Se invece $\mathbf{s}\ne 0$, la parola ricevuta \textbf{\textit{non} appartiene al codice} e 
+dobbiamo stimare l'errore. Scriviamo
+\[
+    \xi = \gamma + \varepsilon
+\]
+dove $\gamma\in\mathcal{C}$ è la \textbf{parola di codice trasmessa} ed $\varepsilon$
+è il \textbf{vettore d'errore}. Allora
+\[
+    \mathbf{s}
+    = H\xi
+    = H(\gamma+\varepsilon)
+    = \cancelto{0}{ H\gamma } + H\varepsilon
+    = H\varepsilon
+\]
+per cui la \textbf{sindrome dipende solo dall'errore} $\varepsilon$.
+
+\begin{remark}[COSET]
+    L'insieme di tutte le parole che hanno la stessa sindrome $\mathbf{s}$
+    forma un \textbf{coset} di $\mathcal{C}$. Infatti, se $\xi_1$ e $\xi_2$
+    hanno la stessa sindrome $\mathbf{s}$, allora
+    \[
+        H(\xi_1-\xi_2)
+        = H\xi_1 - H\xi_2
+        = \mathbf{s}-\mathbf{s}
+        = 0
+    \]
+    per cui
+    \[
+        \gamma \coloneqq \xi_1-\xi_2 \in \mathcal{C}
+    \]
+    In altre parole, due parole con la stessa sindrome differiscono per una
+    parola di codice: appartengono allo stesso coset $\xi+\mathcal{C}$.
+\end{remark}
+
+Possiamo allora pensare di determinare l'errore a partire dalla sindrome e poi sottrarlo
+dalla parola ricevuta:
+\[
+    \hat{\mathbf{c}}
+    =
+    \xi - \varepsilon_{\min}(\mathbf{s})
+\]
+dove $\varepsilon_{\min}(\mathbf{s})$ è il \textbf{coset leader} con sindrome
+$\mathbf{s}$, ovvero la \textbf{parola di \textit{peso minimo}} tra 
+\textbf{tutte quelle che hanno sindrome $\mathbf{s}$}:
+\[
+    \varepsilon_{\min}(\mathbf{s})
+    =
+    \text{argmin}_{\varepsilon:\, H\varepsilon=\mathbf{s}}
+    w_H(\varepsilon)
+\]
+
+\begin{remark}
+    Nella pratica, il coset leader viene determinato \textbf{costruendo una tabella}
+    indicizzata da tutte le \textbf{possibili sindromi}: in tal modo, 
+    \textit{per ogni sindrome si cerca l'elemento di peso minimo nella 
+    classe di equivalenza corrispondente}.
+\end{remark}
+
+Vediamo ora come tutto ciò sia equivalente al \textbf{criterio a minima
+distanza}. 
+
+\begin{proof}
+    Per il criterio MD, dato $\xi$, si cerca
+    \[
+        \hat{\mathbf{c}}
+        =
+        \text{argmin}_{\gamma\in\mathcal{C}} d_H(\xi,\gamma)
+    \]
+    Osserviamo che
+    \[
+        d_H(\xi,\gamma)
+        = w_H(\xi-\gamma)
+    \]
+    Ma $\xi-\gamma$ ha sindrome
+    \[
+        H(\xi-\gamma)
+        = H\xi - H\gamma
+        = \mathbf{s}-0
+        = \mathbf{s}
+    \]
+    quindi $\xi-\gamma$ appartiene allo stesso coset di $\xi$. Di conseguenza,
+    minimizzare $d_H(\xi,\gamma)$ su $\gamma\in\mathcal{C}$ equivale a minimizzare
+    $w_H(\varepsilon)$ su tutti gli errori $\varepsilon$ con sindrome
+    $\mathbf{s}$:
+    \[
+        \text{argmin}_{\gamma\in\mathcal{C}} d_H(\xi,\gamma)
+        =
+        \text{argmin}_{\varepsilon:\, H\varepsilon=\mathbf{s}} w_H(\varepsilon)
+        =
+        \varepsilon_{\min}(\mathbf{s})
+    \]
+    Quindi il \textbf{criterio MD} sceglie come errore il \textbf{coset leader}
+    $\varepsilon_{\min}(\mathbf{s})$ e
+    \[
+        \hat{\mathbf{c}}
+        =
+        \xi - \varepsilon_{\min}(\mathbf{s})
+    \]
+\end{proof}
+
+\begin{remark}[PROCEDURA DI DECODIFICA A SINDROME]
+    In sintesi, la decodifica a sindrome procede così:
+    \begin{enumerate}
+        \item Si calcola la sindrome $\mathbf{s}=H\xi$.
+        \item Se $\mathbf{s}=0$, si pone $\hat{\mathbf{c}}=\xi$.
+        \item Se $\mathbf{s}\ne 0$, si cerca nella tabella il coset leader
+            $\varepsilon_{\min}(\mathbf{s})$ e si pone
+            \[
+                \hat{\mathbf{c}}
+                =
+                \xi - \varepsilon_{\min}(\mathbf{s})
+            \]
+    \end{enumerate}
+    Nel caso binario, $\xi-\varepsilon_{\min}(\mathbf{s})
+    = \xi\oplus\varepsilon_{\min}(\mathbf{s})$
+\end{remark}
 
 \subsection{Codici di Hamming}
 
-Vediamo ora ...
+Vediamo ora una classe importante di codici lineari che raggiunge il limite di
+Hamming nel caso di correzione di un singolo errore.
 
-\begin{definition}
-    La matrice di controllo di parità $H$ ha come colonne tutte le 
-    possibili sequenze $\ne 0$ di $n-k$ bit.
+\begin{definition}[CODICE DI HAMMING]
+    Un \textbf{codice di Hamming} è un codice lineare $(n,k)$ la cui matrice di
+    controllo di parità
+    \[
+        H \in \mathbb{F}_2^{(n-k)\times n}
+    \]
+    ha come \textbf{colonne tutte e sole le sequenze non nulle di $n-k$ bit}.
 \end{definition}
 
-Tali codici hanno la seguente proprietà: $d_{\text{min}}=3$, 
-per cui rivelano fino a 2 errori e hanno $t_c = 1$.
-Dimostriamola:
-\begin{proof}
-    Sicuramente non esistono due colonne uguali:
+Poiché le sequenze non nulle di $n-k$ bit sono $2^{n-k}-1$, il numero di
+colonne di $H$ deve essere
+\[
+    n = 2^{n-k}-1
+\]
+
+\begin{prop}
+    Un codice di Hamming ha \textbf{distanza minima}:
     \[
-        \not\exists h_i = h_j
-    \] 
-    Per cui $d_{\text{min}}>2$.
-    Inoltre, sicuramente $\exists h_i, h_j$ che differiscono per 
-    un solo bit (in posizione $m$).
-    Quindi sicuramente esistono 3 colonne che sommate danno 0.
-    Quindi il peso è 3, e così anche la distanza minima.
+        d_{\min}=3
+    \]
+\end{prop}
+
+\begin{proof}
+    Sia $r \coloneqq n-k$ e siano $h_1,\dots,h_n \in \mathbb{F}_2^r$
+    le colonne di $H$. Per una parola $\gamma=(\gamma_1,\dots,\gamma_n)$
+    vale
+    \[
+        H\gamma
+        =
+        \sum_{j=1}^n \gamma_j h_j,
+    \]
+    dove la somma è in $\mathbb{F}_2$. Chiaramente, $\gamma\in\mathcal{C}$ se e
+    solo se la somma delle colonne corrispondenti agli $1$ di $\gamma$ è nulla.
+
+    \paragraph{Peso 1}
+    Se $\gamma=e_j$ ha peso $1$, allora
+    \[
+        H e_j = h_j.
+    \]
+    Poiché $H$ \textit{non contiene la colonna nulla}, $h_j\ne 0$ per ogni $j$,
+    e allora \textbf{non esistono parole di codice di peso $1$}.
+
+    \paragraph{Peso 2}
+    Se $\gamma=e_i+e_j$ ha peso $2$, allora
+    \[
+        H(e_i+e_j)=h_i+h_j.
+    \]
+    Su $\mathbb{F}_2$ si ha $h_i+h_j=0$ se e solo se $h_i=h_j$. Poiché le
+    \textit{colonne di $H$ sono tutte distinte}, \textbf{non esistono parole di codice di
+    peso $2$}.
+
+    \paragraph{Peso 3}
+    Poiché $H$ contiene tutte le sequenze non nulle di $r$ bit, scelte due
+    posizioni distinte $l,m$, tra le colonne di $H$ troviamo
+    \[
+        h_a=e_l \qquad h_b=e_l+e_m
+    \]
+    Queste due colonne differiscono solo nella posizione $m$. La loro somma è
+    \[
+        h_a + h_b = e_m
+    \]
+    Anche $e_m$ è una sequenza non nulla di $r$ bit, quindi è \textit{a sua volta una
+    colonna di $H$}; indichiamola con $h_c=e_m$. Allora
+    \[
+        h_a + h_b + h_c = e_l+(e_l+e_m)+e_m = 0
+    \]
+    Le tre colonne $h_a, h_b, h_c$ sono \textit{distinte e non nulle}. Di conseguenza la parola
+    che ha $1$ nelle loro tre posizioni appartiene a $\mathcal{C}$ e ha \textbf{peso $3$}. 
+    Quindi
+    \[
+        d_{\min}\le 3
+    \]
+    Infine, avendo escluso i pesi $1$ e $2$ e trovato una parola di peso $3$,
+    concludiamo che
+    \[
+        d_{\min}=3
+    \]
 \end{proof}
 
-Inoltre, per il \textbf{limite di Hamming} abbiamo:
+Abbiamo visto che, per il \textbf{limite di Hamming}, un codice di lunghezza $n$ in grado di
+correggere $t$ errori deve soddisfare
 \[
-    \frac{k}{n} \le 1 - \frac{1}{n} \log_{2} \sum_{i=0}^t \binom{n}{i} = \ldots 
+    \frac{k}{n} \le 1-\frac{1}{n}\log_2\left[\sum_{r=0}^{t}\binom{n}{r}\right]
+    \implies 2^{n-k} \ge \sum_{r=0}^{t}\binom{n}{r}.
 \]
+Per un codice di Hamming si ha $d_{\min}=3$ e $t=1$:
+\[
+    2^{n-k} \ge \binom{n}{0}+\binom{n}{1} = 1+n.
+\]
+Ma per definizione di codice di Hamming vale $n=2^{n-k}-1$, cioè
+$1+n=2^{n-k}$: il \textbf{limite di Hamming è raggiunto con l'uguaglianza}.
+
+\begin{remark}[MASSIMO RATE]
+    Di conseguenza, i codici di Hamming sono quelli a \textbf{massimo rate} 
+    \textit{tra tutti i codici di lunghezza $n$ che correggono un errore}.
+\end{remark}

@@ -1,0 +1,713 @@
+% ------------------------------------------------------------------------------------
+%                               TEORIA DELL'INFORMAZIONE
+% ------------------------------------------------------------------------------------
+\chapter{Teoria dell'informazione}
+
+\begin{quotation}
+    Il problema fondamentale della comunicazione è quello di riprodurre in un certo punto,
+    o esattamente o approssimativamente, un messaggio selezionato in un altro punto.\par
+    \hfill--- Claude Edwood Shannon, \emph{A mathematical theory of communication}
+\end{quotation}
+
+Abbiamo fin'ora trattato i sistemi di telecomunicazione \textit{dando "per scontata" la nozione
+di informazione}. Tuttavia, nonostante questo \textit{possa sembrare un concetto banale},
+richiede una \textit{trattazione molto più dettagliata}.
+Concludiamo quindi il corso con alcune \textit{nozioni di base} di
+\textbf{teoria dell'informazione}, le cui fondamenta furono gettate da Claude Shannon.
+
+\section{Informazione}
+
+Chiamiamo $i(x)$ l'\textit{informazione portata da un messaggio} $x$.
+
+Anche intuitivamente, ci aspettiamo che l'informazione portata dal messaggio abbia una qualche dipendenza
+dalla \textit{probabilità associata a quel messaggio} (intesa come 
+\textit{probabilità di ricevere quel messaggio tra tutti quelli possibili}):
+\[
+    i(x) = f(p(x))
+\]
+
+\begin{remark}
+    Del resto, se un \textit{messaggio è associato} ad un' \textbf{alta probabilità},
+    possiamo interpretarlo come un \textbf{\textit{"messaggio scontato"}}, e 
+    quindi con \textbf{\textit{basso contenuto informativo}}.
+
+    Viceversa, se un messaggio dovesse essere \textbf{poco probabile}, esso
+    sarebbe sostanzialmente \textbf{\textit{"inaspettato"}} e porterebbe
+    quindi un \textbf{\textit{alto contenuto informativo}}.
+\end{remark}
+
+Ancora più nello specifico, inoltre, ci aspettiamo che se \textbf{due messaggi} $A$ e $B$ sono 
+\textbf{indipendenti}, allora l'\textbf{\textit{"informazione totale"}} dovrà essere data 
+dalla \textbf{\textit{somma delle singole informazioni}}:
+\[
+    i(A+B) = i(A) + i(B)
+\]
+Ricordiamo che per due eventi indipendenti vale:
+\[
+    p(A,B) = p(A)p(B)
+\]
+Alla luce di queste osservazioni, capiamo che la funzione $f$ cercata dovrà essere:
+\begin{itemize}
+    \item \textbf{Decrescente}.
+    \item Tale da \textbf{trasformare moltiplicazioni in somme}.
+\end{itemize}
+Intuiamo quindi:
+\[
+    i(x) = \log_{2} \frac{1}{p(x)} = -\log_{2} p(x)
+\]
+
+\begin{warning}
+    L'\textbf{informazione} è \textit{"misurata"} in \textbf{bit}.
+\end{warning}
+
+Chiaramente, questo risultato si può derivare in maniera più rigorosa, ma
+la sua dimostrazione esula dallo scopo del corso.
+Osserviamo però un fatto molto importante:
+
+\begin{prop}
+    L'informazione è una \textbf{funzione} della \textbf{sola probabilità}: 
+    \textbf{\textit{non è legata in alcun modo alla "tipologia" dei messaggi}}.
+\end{prop}
+
+Ciò significa che possiamo semplificare il nostro studio considerando \textit{messaggi numerici}
+\textbf{senza perdita di generalità}.
+
+\subsection{Informazione e alfabeti}
+
+Consideriamo ora un \textbf{alfabeto}:
+\[
+    \mathcal{A} = \{\alpha_{1}, \alpha_{2}, \ldots, \alpha_M\}  
+\]
+Che possiamo interpretare come \textbf{\textit{insieme di messaggi}}.
+
+L'\textbf{informazione} associata a \textbf{ciascun messaggio} è, come definito sopra:
+\[
+    i(\alpha_i) = -\log_{2} p(\alpha_i) \; \forall i = 1,\ldots,M
+\]
+
+Ora, siamo interessati a calcolare l'\textbf{\textit{informazione media}} $i_M(\mathcal{A})$,
+ovvero il \textit{numero medio di bit} necessario a \textit{rappresentare ciascun elemento},
+associata a questo alfabeto. Ricordando che ciascun $\alpha_i$ è una \textit{variabile aleatoria}, 
+calcoliamo questa quantità come \textit{aspettazione}:
+\[
+    i_M(\mathcal{A}) = \mathbb{E}[i(\alpha_i)]
+\]
+In particolare, questa quantità è definita \textbf{entropia}:
+
+\begin{definition}[ENTROPIA]
+    L'\textbf{entropia} (o \textit{informazione media}) di un \textbf{alfabeto} $\mathcal{A}$
+    è data da:
+    \[
+        H(x) \coloneqq \mathbb{E}[i(\alpha_i)] = 
+            -\sum_{\alpha_i\in \mathcal{A}} p(\alpha_i) \log_{2} p(\alpha_i)
+    \] 
+\end{definition}
+
+\subsection{Informazione e alfabeti binari}
+
+Per capire meglio i concetti di \textit{informazione} ed \textit{entropia}, 
+consideriamo come semplice esempio un \textbf{alfabeto binario}:
+\[
+    \mathcal{A} = \{0,1\}
+\]
+
+\begin{remark}
+    Equivalentemente, potevamo considerare anche $\mathcal{A}=\{\cdot, -\}$: abbiamo
+    però visto che la \textit{"natura"} dei simboli \textit{non è rilevante}.
+\end{remark}
+
+Assumemdo che $P[x=0]=p$, abbiamo conseguentemente $P[x=1] = 1-p$.
+\[
+    i(0) = -\log_{2}p \quad i(1) = -\log_{2}(1-p)
+\]
+L'\textbf{entropia} associata ad $\mathcal{A}$ è quindi:
+\[
+    H(x) = -p \log_{2}p - (1-p) \log_{2} (1-p)
+\]
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        declare function={
+            H(\x) = -(\x)*ln(\x)/ln(2) - (1-\x)*ln(1-\x)/ln(2);
+        },
+        x=4.5cm,
+        y=3cm
+        ]
+        % Assi
+        \draw[->, nord0] (-0.12, 0) -- (1.15, 0);
+        \draw[->, nord0] (0, -0.08) -- (0, 1.18);
+
+        % Etichette assi
+        \node[below left, font=\small, text=nord0, inner sep=2pt] at (0, 0) {\(0\)};
+        \node[left, font=\small, text=nord0] at (0, 1) {\(1\)};
+        \node[below, font=\small, text=nord0] at (0.5, 0) {\(\frac{1}{2}\)};
+        \node[below, font=\small, text=nord0] at (1, 0) {\(1\)};
+        \node[below, font=\small, text=nord0] at (1.13, -0.03) {\(p\)};
+        \node[above left, font=\small, text=nord0] at (0, 1.15) {\(H(x)\)};
+
+        % Linee tratteggiate fino al massimo
+        \draw[dashed, nord0] (0, 1) -- (0.5, 1);
+        \draw[dashed, nord0] (0.5, 0) -- (0.5, 1);
+
+        % Curva H(p)
+        \draw[ultra thick, nord11]
+            (0, 0)
+            -- plot[domain=0.001:0.999, samples=100, smooth] (\x, {H(\x)})
+            -- (1, 0);
+    \end{tikzpicture}
+    \caption{Entropia di un alfabeto binario al variare di $p$}
+    \label{fig:09_01_EntropiaAlfabetoBinario}
+\end{figure}
+
+Osserviamo la figura~\ref{fig:09_01_EntropiaAlfabetoBinario}:
+
+\begin{remark}
+    Notiamo che:
+    \begin{enumerate}
+        \item Per valori di $p$ diversi da $1/2$, \textit{uno dei due simboli}
+            \textbf{necessita \textit{meno di un bit}} per \textbf{essere rappresentato}.
+        \item L'\textbf{entropia} assume \textbf{valore massimo} per $p=1/2$.
+    \end{enumerate}
+\end{remark}
+
+La prima osservazione ci suggerisce il fatto che l'entropia rappresenta
+un \textit{lower bound teorico}: chiaramente, non possiamo utilizzare meno
+di un bit per rappresentare un simbolo/messaggio.
+
+La seconda osservazione, invece, ci suggerisce che l'\textbf{entropia}
+assume \textbf{valore massimo} quando i \textbf{simboli sono equiprobabili}.
+
+\subsection{Entropia massima}
+
+Per dimostrare la seconda osservazione fatta sopra, consideriamo la seguente disuguaglianza:
+
+\begin{theorem}[DISGUAGLIANZA DI JENSEN]
+    Data una \textbf{funzione concava} $h$, vale la seguente disuguaglianza:
+    \[
+        \mathbb{E}[g(x)] \le g\left( \mathbb{E}[x] \right)
+    \] 
+\end{theorem}
+
+Noi abbiamo:
+\[
+    H(x) = \mathbb{E}[i(x)] = \mathbb{E} \left[ \log_{2} \frac{1}{p(x)} \right]
+\]
+Essendo $\log_{2}$ una funzione \textit{concava}, possiamo applicare la disuguaglianza
+e trovare:
+\[
+    \mathbb{E} \left[ \log_{2} \frac{1}{p(x)} \right] \le 
+    \log_{2} \left( \mathbb{E} \left[ \frac{1}{p(x)} \right] \right)
+\]
+Abbiamo:
+\[
+    \mathbb{E} \left[ \frac{1}{p(x)} \right] = 
+        \sum_{\alpha \in \mathcal{A}_x} p(\alpha) \frac{1}{p(\alpha)} = M
+\]
+Per cui possiamo concludere:
+\[
+    H(x) \le \log_{2} M
+\]
+
+Ora che abbiamo un \textit{upper bound}, per capire \textit{a quale condizione si verifica}
+possiamo considerare che, nella \textit{disuguaglianza di Jensen}, la 
+\textit{condizione di egualità} si verifica se $g(x)$ è \textbf{costante}.
+
+Questa condizione si traduce nel nostro caso in:
+\[
+    \frac{1}{p(x)} = k \in \mathbb{R} \; \forall x \in \mathcal{A}
+\]
+Per cui:
+
+\begin{remark}
+    L'uguaglianza si verifica se $p(x)$ è una \textbf{distribuzione uniforme},
+    e quindi i \textbf{simboli sono equiprobabili}.
+\end{remark}
+
+\subsection{Entropia congiunta}
+
+Consideriamo ora una \textbf{\textit{coppia} di variabili aleatorie} $x,y$.
+Sappiamo che la loro \textbf{distribuzione congiunta} si esprime come:
+\[
+    p_{x,y}(a,b) = P[x = a, y = b]
+\]
+Con:
+\[
+    x\in \mathcal{A}_x \;\; y \in \mathcal{A}_y
+\]
+
+Vogliamo ora \textit{generalizzare} il concetto di \textit{entropia} al caso
+di questa \textit{distribuzione congiunta}:
+\[
+    i(a,b) = -\log_{2} p_{x,y}(a,b)
+\]
+
+Definiamo quindi l'\textbf{entropia congiunta} (in inglese \textit{joint entropy}):
+
+\begin{definition}[ENTROPIA CONGIUNTA]
+    Dati \textbf{due alfabeti} $\mathcal{A}_x$ e $\mathcal{A}_y$ e la
+    \textit{distribuzione congiunta} $p_{x,y}(a,b)$ dei loro elementi,
+    la loro \textbf{entropia congiunta} è data da:
+    \[
+        H(x,y) \coloneqq \mathbb{E}[i(a,b)]= 
+        -\sum_{\substack{a \in \mathcal{A}_x \\ b \in \mathcal{A}_y}}
+        p(a, b) \log_{2} p_{x,y}(a,b)
+    \]
+\end{definition}
+
+In generale, l'\textbf{entropia congiunta} è \textbf{limitata} da:
+\[
+    \max \{H(x), H(y)\} \le H(x,y) \le H(x) + H(y) 
+\]
+
+Dimostriamo questi due limiti, cominciando con quello \textit{inferiore}:
+
+\begin{proof}
+    Consideriamo una \textbf{variabile aleatoria} $x$ e assumiamo che
+    $y$ sia una \textbf{funzione deterministica} di $x$.
+    Allora:
+    \[
+        p_{x,y}(a,b) = p_x(a) \implies i(x,y) = i(x) \implies H(x,y) = H(x)
+    \] 
+    Intuitivamente, infatti, $y$ \textit{non aggiunge alcun contributo informativo}.
+
+    Viceversa, se $y$ \textit{non} è funzione deterministica di $x$, allora
+    \textit{esiste (almeno) una coppia di valori} per cui si ha:
+    \[
+        \exists (a^*,b^*) \;|\; p_{x,y}(a^*,b^*) < p_x(a^*)
+    \]
+    Da cui segue:
+    \[
+        i(a^*,b^*) > i(a^*)
+    \]
+    E quindi si ha:
+    \[
+        \sum p_{x,y}(a,b) i(a,b) > \sum p_{x,y}(a,b) i(a) \implies H(x,y) > H(x)
+    \]
+
+    \begin{remark}
+        Chiaramente, in entrambi i casi possiamo ripetere lo 
+        \textit{stesso ragionamento invertendo i ruoli}  di $x$ e $y$ per ritrovare anche 
+        $H(x,y) = H(y)$ e $H(x,y) > H(y)$.
+    \end{remark}
+
+    Unendo le condizioni trovate, concludiamo quindi:
+    \[
+        H(x,y) \ge \max \{ H(x), H(y) \}
+    \]
+\end{proof}
+
+Passiamo ora al \textit{limite superiore}:
+
+\begin{proof}
+    Consideriamo la quantità seguente:
+    \[
+        \begin{aligned}
+            H(x,y) - H(x) - H(y) &= \mathbb{E}[i(x,y) - i(x) - i(y)] \\ 
+                &= \mathbb{E} \left[ \log_{2} \frac{p_x(x) p_y(y)}{p_{x,y}(x,y)} \right]
+        \end{aligned}
+    \]
+    Applichiamo la disuguaglianza di Jensen:
+    \[
+        \mathbb{E} \left[ \log_{2} \frac{p_x(x) p_y(y)}{p_{x,y}(x,y)} \right]
+        \le \log_{2} \mathbb{E} \left[ \frac{p(x)p(y)}{p(x,y)} \right] 
+    \]
+    Ma:
+    \[
+        \begin{aligned}
+        \log_{2} \mathbb{E} \left[ \frac{p(x)p(y)}{p(x,y)} \right]
+        &= \log_{2} \sum_{\substack{a\in \mathcal{A}_x \\ b \in \mathcal{A}_y}} 
+            p_{x,y}(a,b) \frac{p_x(a)p_y(b)}{p_{x,y}(a,b)} \\ 
+        &= \log_{2} \sum_{\substack{a\in \mathcal{A}_x \\ b \in \mathcal{A}_y}} 
+            p_x(a) p_y(b) \\ 
+        &= \log_{2} \cancelto{1}{ \sum_{a \in \mathcal{A}_x} p_x(a) } \cdot  
+            \cancelto{1}{ \sum_{b \in \mathcal{A}_y} p_y(b) } \\ 
+        &= \log_{2} 1 = 0
+        \end{aligned}
+    \]
+    Abbiamo quindi:
+    \[
+        H(x,y) - H(x) - H(y) = \mathbb{E} \left[ \log_{2} \frac{p_x(x) p_y(y)}{p_{x,y}(x,y)} \right]
+        \le 0
+    \] 
+    Da cui ricaviamo:
+    \[
+        H(x,y) \le H(x) + H(y)
+    \] 
+\end{proof}
+
+\section{Sequenze di simboli}
+
+Abbiamo fin'ora parlato solo di \textbf{\textit{simboli}} e di \textbf{\textit{alfabeti}}.
+Vediamo ora come applicare i concetti discussi e definiti sopra a delle
+\textbf{\textit{sequenze} di simboli} 
+
+\subsection{Entropia di una sequenza indefinita}
+
+Per cominciare, consideriamo ora una sequenza di \textbf{\textit{lunghezza finita}} $N$
+di \textbf{simboli} $x_i$, tutti appartenenti allo \textit{stesso alfabeto} $\mathcal{A}$
+di cardinalità $M$:
+\[
+    \mathbf{x} = x_{1},x_{2},\ldots , x_N \;\; x_i \in \mathcal{A}=\{a_{1},a_{2},\ldots, a_M\}  
+\]
+I simboli hanno tutti la stessa entropia $H(x_i) \coloneqq H(x)$.
+Abbiamo quindi:
+\[
+    H(\mathbf{x}) \le H(x_{1}) + \ldots + H(x_N) = NH(x_i)
+\] 
+
+Chiaramente, l'\textbf{uguaglianza} si verifica se e solo se i simboli sono 
+tutti \textbf{indipendenti}. Facciamo però attenzione al fatto che si tratta
+di un'assunzione davvero forte; infatti:
+
+\begin{warning}
+    Generalmente, in una \textbf{sequenza di simboli}, ciascun \textbf{simbolo}
+    è \textbf{fortemente correlato ai precedenti}.
+\end{warning}
+
+Consideriamo ora la sequenza seguente:
+\[
+    \mathbf{x} = x_{-N},\ldots, x_{-1}, x_{0},x_{1}, x_{2},\ldots , x_N
+\]
+In questo caso abbiamo:
+\[
+    H(\mathbf{x}) = H(x_{-N},\ldots , x_N) \le \sum_{i=-N}^N H(x_i) = (2N+1)H(x)
+\]
+Abbiamo allora un'\textbf{entropia \textit{per simbolo}} data da:
+\[
+    H_S(\mathbf{x}) = \frac{H(\mathbf{x})}{2N+1} \le H(x)
+\]
+A questo punto è facile capire che per generalizzare il risultato ad una sequenza 
+di \textbf{lunghezza \textit{indefinita}} sarà sufficiente considerare il \textit{limite}
+per $N\to \infty$.
+Data:
+\[
+    \mathbf{x} = \ldots x_{-1}, x_{0}, x_{1},\ldots 
+\]
+abbiamo infatti:
+\[
+    H_S(\mathbf{x}) = \lim_{N \to \infty} \frac{H(\mathbf{x})}{2N+1} 
+        = \lim_{N \to \infty} \frac{H(x_{-N},\ldots , x_N)}{2N+1} \le H(x)
+\]
+
+Ciò significa che, \textit{indipendentemente dalla lunghezza della sequenza}, abbiamo:
+\[
+    0 \le H_S(\mathbf{x}) \le H(x) \le \log_{2}M
+\]
+
+\begin{remark}
+    La disguaglianza $H_S(\mathbf{x}) \le H(x)$ è in accordo con la precisazione fatta 
+    sopra: l'\textbf{entropia \textit{per simbolo}} $H_S(\mathbf{x})$ \textbf{coincide}
+    con l'\textbf{entropia dei simboli} (presi singolarmente) $H(x)$ \textbf{\textit{se e solo se}}
+    questi sono \textbf{tutti \textit{indipendenti}}.
+\end{remark}
+
+\subsection{Efficienza della sorgente}
+
+Consideriamo una sorgente di simboli $x$ con \textit{periodo di simbolo} $T$ e
+alfabeto di cardinalità $M$. Il \textbf{\textit{rate informativo}} della sorgente è
+\[
+    R_I(x) = \frac{1}{T}H_S(x) \qquad [\text{bit/s}]
+\]
+dove $H_S(x)$ è l'entropia per simbolo.
+Il \textbf{rate \textit{nominale}} associato all'alfabeto è invece:
+\[
+    R_b \equiv R = \frac{1}{T}\log_2 M \qquad [\text{bit/s}].
+\]
+
+\begin{remark}
+    Il \textbf{rate \textit{nominale}} è il rate che si avrebbe 
+    \textbf{se i simboli fossero \textit{equiprobabili}} ed \textbf{\textit{incorrelati}}.
+\end{remark}
+
+Possiamo allora definire l'\textbf{efficienza della sorgente} come rapporto
+tra questi rate:
+
+\begin{definition}[EFFICIENZA DELLA SORGENTE]
+    \[
+        \eta_x \coloneqq \frac{R_I(x)}{R} =\frac{H_S(x)}{\log_2 M} \le 1
+    \]
+\end{definition}
+
+Nello schema di figura~\ref{fig:09_02_CodificaSorgente} 
+l'\textit{informazione alla sorgente} $x$, caratterizzata da symbol-rate $F_x$ 
+e alfabeto $M_x$, viene \textbf{trasformata} in un messaggio $y$ con 
+symbol-rate $F_y$ e alfabeto $M_y$.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        block/.style={
+            draw=nord0,
+            fill=nord14!20,
+            rectangle,
+            minimum height=1.2cm,
+            minimum width=2.2cm,
+            align=center,
+            font=\small\bfseries,
+            text=nord0,
+            rounded corners=2pt
+        }
+    ]
+        \node[block] (cod) at (0,0) {COD};
+
+        \draw[->] (-3,0) -- (cod.west)
+            node[midway, above, font=\small] {\(x\)}
+            node[midway, below, font=\small] {\(F_x,\ M_x\)};
+
+        \draw[->] (cod.east) -- (3,0)
+            node[midway, above, font=\small] {\(y\)}
+            node[midway, below, font=\small] {\(F_y,\ M_y\)};
+    \end{tikzpicture}
+    \caption{Schema di codifica di sorgente}
+    \label{fig:09_02_CodificaSorgente}
+\end{figure}
+
+Si tratta di un sistema con \textbf{codifica di sorgente}, il cui
+obiettivo è \textbf{aumentare l'efficienza della sorgente}, pur 
+\textbf{mantenendo l'informazione} (codifica \textit{loss-less}).
+
+\begin{remark}[OBIETTIVO DELLA CODIFICA DI SORGENTE]
+    Raggiungere un'\textbf{efficienza migliore} permette di \textbf{sfruttare meglio il bit
+    rate nominale del canale}.
+\end{remark}
+
+Poiché la codifica è loss-less, il \textit{rate informativo viene preservato};
+si ha allora:
+\[
+    R_I(y) = F_y H_S(y) = F_x H_S(x) = R_I(x)
+\]
+Prima di proseguire, facciamo una precisazione:
+
+\begin{remark}
+    Stiamo considerando una \textbf{sorgente \textit{non deterministica}}.
+    In caso contrario, avremmo una \textit{distribuzione degenere} del tipo:
+    \[
+        p(a^*) = 1 \quad p(a) = 0 \; \forall a \ne a^*
+    \] 
+    Per cui risulterebbe:
+    \[
+        H(x) = - \sum_{a\in \mathcal{A}} p(a) \log_{2}p(a) = 0
+        \implies H_S(x) = 0 \implies R_I(x) = 0
+    \] 
+\end{remark}
+
+Come abbiamo detto, vogliamo introdurre una codifica che ci permetta di ottenere:
+\[
+    \eta_y > \eta_x
+\]
+Deve allora valere:
+\[
+    \frac{R_I(y)}{R_y} > \frac{R_I(x)}{R_x}
+\]
+Ma $R_I(y)=R_I(x)$, per cui:
+\[
+    \frac{1}{R_y} > \frac{1}{R_x} \implies R_y < R_x
+\]
+Da cui ricaviamo allora:
+
+\begin{prop}[CONDIZIONE CARATTERISTICA DELLA CODIFICA DI SORGENTE]
+    \[
+        F_y \log_{2}M_y < F_x \log_{2}M_x
+    \]
+\end{prop}
+
+\subsection{Codifica con alfabeto latino}
+
+Per capire meglio, consideriamo una \textit{sequenza di lunghezza indefinita} 
+di simboli nell'\textbf{alfabeto latino}:
+\[
+    \mathcal{A} = \{ A, B, \ldots, Z, \ldots \}  
+\]
+A cui aggiungiamo, per comodità, dei simobli per arrivare ad avere $M=32$.
+
+Chiaramente, in una determinata lingua \textbf{non tutte le lettere sono equiprobabili};
+per esempio in quella italiana:
+\[
+    p(A) > p(Z) \; \; p(A) > p(J)
+\] 
+Se \textit{non utilizzassimo una codifica di sorgente}, avendo $M=32$
+avremmo bisogno di \textbf{parole} tutte di \textbf{lunghezza 5 bit}.
+
+\begin{remark}[IDEA]
+    Potremmo invece sfruttare l'\textit{ordinamento della probabilità di ciascun simbolo}
+    ed associare a ognuno delle \textbf{codifiche a lunghezza variabile}.
+\end{remark}
+
+Avremmo allora, per esempio:
+\[
+    \begin{aligned}
+        A &\longrightarrow [b_{1}b_{2}b_{3}] \\ 
+        \vdots &\longrightarrow \vdots \\
+        J &\longrightarrow [b_{1}b_{2}b_{3}b_{4}b_{5}b_{6}b_{7}b_{8}]
+    \end{aligned}
+\]
+In questo caso, la \textbf{lunghezza media delle parole} risulta:
+\[
+    L_y = \sum_{\alpha\in \mathcal{A}} = l(\alpha) p(\alpha) 
+\]
+Dove $l(a)$ è la lunghezza della codifica associata ad $a\in \mathcal{A}$.
+
+\begin{remark}
+    Se la codifica viene fatta in \textit{"maniera intelligente"}, ci aspettiamo che
+    le \textit{parole con codifica più lunga} sia \textit{poco probabili} e quindi
+    abbiano un \textit{"peso ridotto" nella sommatoria}, garantendo così $L_y < 5$.
+\end{remark}
+
+\subsection{Codifica a lunghezza variabile}
+
+Formalizziamo ora il concetto intuito nell'esempio precedente. Consideriamo una
+\textbf{parola} $x$ a lunghezza variabile, caratterizzata dalla terna
+\[
+    (\mathcal{L}_x, \mathcal{A}_x, \mathcal{D}_x),
+\]
+dove:
+\begin{itemize}
+    \item $\mathcal{L}_x$ è l'insieme delle possibili lunghezze;
+    \item $\mathcal{A}_x$ è l'alfabeto dei simboli, di cardinalità $M_x$;
+    \item $\mathcal{D}_x$ è il \textbf{dizionario} di $x$, cioè un sottoinsieme
+        di tutte le possibili parole formate dai simboli di $\mathcal{A}_x$ e
+        di tutte le possibili lunghezze in $\mathcal{L}_x$:
+        \[
+            \mathcal{D}_x
+            \subset
+            \bigcup_{l\in\mathcal{L}_x} \mathcal{A}_x^l
+        \]
+\end{itemize}
+
+La \textbf{lunghezza media} delle parole del dizionario è:
+\[
+    L_x = \sum_{a\in\mathcal{D}_x} L(a)\,p(a) = \mathbb{E}[L(x)]
+\]
+dove $L(a)$ è la lunghezza della parola $a\in\mathcal{D}_x$ e $p(a)$ è la
+sua probabilità.
+
+In questo caso l'\textbf{entropia per simbolo} è data da:
+\[
+    H_S(x) = \frac{H(x)}{L_x},
+\]
+dove $H(x)$ è l'entropia della parola $x$. L'efficienza risulta quindi:
+\[
+    \eta_x = \frac{H_S(x)}{\log_2 M_x} = \frac{H(x)}{L_x \log_2 M_x}
+\]
+
+L'idea introdotta sopra di \textit{assegnare codifiche di lunghezza variabile} alle
+possibili parole può essere formalizzata come segue:
+
+\begin{definition}[CODIFICA A LUNGHEZZA VARIABILE]
+    Una \textbf{codifica a lunghezza variabile} è una mappa
+    \[
+        \mu \colon \mathcal{D}_x \to \mathcal{D}_y
+    \]
+    che associa a ogni elemento di $\mathcal{D}_x$ un elemento di $\mathcal{D}_y$.
+\end{definition}
+
+Lo schema è riportato in figura~\ref{fig:09_03_CodificaLunghezzaVariabile}:
+la sorgente $x$, con terna
+$(\mathcal{L}_x,\mathcal{A}_x,\mathcal{D}_x)$, viene trasformata nel
+messaggio $y$, con terna
+$(\mathcal{L}_y,\mathcal{A}_y,\mathcal{D}_y)$.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        block/.style={
+            draw=nord0,
+            fill=nord14!20,
+            rectangle,
+            minimum height=1.2cm,
+            minimum width=2.2cm,
+            align=center,
+            font=\small\bfseries,
+            text=nord0,
+            rounded corners=2pt
+        }
+    ]
+        \node[block] (cod) at (0,0) {COD};
+
+        \draw[->] (-3.5,0) -- (cod.west)
+            node[midway, above, font=\small] {\(x\)}
+            node[midway, below, font=\small]
+                {\((\mathcal{L}_x,\mathcal{A}_x,\mathcal{D}_x)\)};
+
+        \draw[->] (cod.east) -- (3.5,0)
+            node[midway, above, font=\small] {\(y\)}
+            node[midway, below, font=\small]
+                {\((\mathcal{L}_y,\mathcal{A}_y,\mathcal{D}_y)\)};
+    \end{tikzpicture}
+    \caption{Codifica a lunghezza variabile}
+    \label{fig:09_03_CodificaLunghezzaVariabile}
+\end{figure}
+
+\begin{remark}
+    La codifica $\mu$ associa a ogni elemento di $\mathcal{D}_x$ un elemento
+    di $\mathcal{D}_y$; l'obiettivo è \textbf{aumentare l'efficienza della sorgente}
+    mantenendo l'informazione (codifica loss-less), come discusso nella
+    sezione precedente.
+\end{remark}
+
+Per capire meglio, consideriamo:
+\[
+    x\in \mathcal{A}_x = \{0,1,2,3\} \quad M_x = 4 \quad \mathcal{L}_x = \{1\} 
+    \quad \mathcal{D}_x =\{0,1,2,3\} 
+\]
+A cui sono associate le probabilità seguenti:
+\[
+    p(0) = \frac{1}{2} \quad 
+    p(1) = \frac{1}{4} \quad
+    p(2) = p(3) = \frac{1}{8}
+\]
+Consideriamo inoltre il \textbf{messaggio codificato} $y$, con
+\[
+    \mathcal{L}_y=\{1,2\} \qquad \mathcal{A}_y=\{0,1\} 
+    \qquad M_y=2 \qquad \mathcal{D}_y=\{0,1,01,11\}
+\]
+
+Possiamo definire una \textbf{codifica a lunghezza variabile}
+$\mu\colon\mathcal{D}_x\to\mathcal{D}_y$ come segue:
+\[
+    \begin{aligned}
+        0 &\longmapsto 0 \\
+        1 &\longmapsto 1 \\
+        2 &\longmapsto 01 \\
+        3 &\longmapsto 11
+    \end{aligned}
+\]
+
+Poiché la codifica è loss-less, l’entropia del messaggio codificato coincide
+con quella della sorgente:
+\[
+    \begin{aligned}
+        H(x) = H(y) &= \frac{1}{2}\log_2 2 + \frac{1}{4}\log_2 4 + \frac{1}{8}\log_2 8 + \frac{1}{8}\log_2 8 \\
+            &= \frac{1}{2} + \frac{1}{2} + \frac{3}{8}+ \frac{3}{8} = \frac{7}{4} \quad[\text{bit}]
+    \end{aligned}
+\]
+
+Le lunghezze medie sono invece $L_x=1$ perché ogni simbolo di $x$ ha lunghezza $1$, e
+\[
+    \begin{aligned}
+        L_y &= \sum_{a\in\mathcal{D}_x} L(\mu(a))\,p(a) \\
+            &= \frac{1}{2}\cdot 1 + \frac{1}{4}\cdot 1 + 2\cdot\frac{1}{8} + 2\cdot\frac{1}{8} \\
+            &= \frac{1}{2} + \frac{1}{4} + \frac{1}{4} + \frac{1}{4} = \frac{5}{4}
+    \end{aligned}
+\]
+
+Quindi $y$ usa \textbf{in media} $5/4$ \textbf{simboli binari per rappresentare un simbolo
+della sorgente} $x$, mentre un sistema \textit{senza codifica} ne \textit{avrebbe impiegati 2}.
+
+Facciamo però attenzione:
+
+\begin{warning}
+    Notiamo che con la codifica dell'esempio abbiamo:
+    \[
+        L_y=\frac{5}{4}<\frac{7}{4}=H(x)
+    \]
+    Questo fa si che la codifica \textbf{\textit{non} sia univocamente decodificabile}:
+    capiamo quindi per una codifica \textit{"corretta"} saranno necessarie ulteriori condizioni.
+\end{warning}

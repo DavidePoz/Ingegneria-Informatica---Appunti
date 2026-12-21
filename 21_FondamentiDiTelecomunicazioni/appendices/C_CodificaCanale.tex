@@ -9,6 +9,10 @@
 Consideriamo \textbf{blocchi} $\mathbf{b}$ di \textbf{7 bit} ($k=7$), a cui aggiungiamo un
 \textbf{bit di parità} $c_{8}$ come segue:
 \[
+    c_{8} = b_{1} \oplus b_{2} \oplus \ldots \oplus b_{7}
+\]
+Abbiamo quindi:
+\[
     c_{8} = \begin{cases}
         1 & \text{se} \; w_H(\mathbf{b}) \text{ è dispari} \\ 
         0 & \text{altrimenti}
@@ -25,9 +29,49 @@ Consideriamo \textbf{blocchi} $\mathbf{b}$ di \textbf{7 bit} ($k=7$), a cui aggi
 
 \paragraph{Punto 1}
 
+Osserviamo che \textbf{\textit{i primi 7 bit}} della parola di codice
+\textbf{\textit{coincidono con il messaggio}}, per cui sicuramente
+abbiamo:
+\[
+    G = \begin{bmatrix} I_7 \\ A \end{bmatrix} 
+\]
+
+\begin{remark}
+    Il codice è \textbf{sistematico}.
+\end{remark}
+
+Inoltre, siccome il \textbf{bit di parità} è ottenuto semplicemente
+\textbf{sommando} (in modulo due) \textbf{i bit precedenti},
+la matrice $A\in \mathbb{F}_2^{1\times 7}$ è una \textit{riga di 1}.
+Abbiamo quindi:
+\[
+    G = \begin{bmatrix} 
+        1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 & 0 & 0 & 0 \\
+        0 & 0 & 1 & 0 & 0 & 0 & 0 \\
+        0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+        0 & 0 & 0 & 0 & 1 & 0 & 0 \\
+        0 & 0 & 0 & 0 & 0 & 1 & 0 \\
+        0 & 0 & 0 & 0 & 0 & 0 & 1 \\
+        1 & 1 & 1 & 1 & 1 & 1 & 1 
+    \end{bmatrix} 
+\]
+E infatti, con tale $G$ abbiamo:
+\[
+    G \mathbf{b} = 
+        \begin{bmatrix} b_{1} \\ b_{2} \\ b_{3} \\ b_{4} \\ b_{5} \\ b_{6} \\ b_{7} \\ 
+        b_{1} \oplus b_{2} \oplus \ldots \oplus b_{7} \end{bmatrix} 
+\]
+
 \paragraph{Punto 2}
 
-\section{Esercizio 2 - Hmm}
+Essendo il codice \textbf{sistematico}, possiamo ottenere $H$ molto facilmente:
+\[
+    H = \begin{bmatrix} A & I_{n-k} \end{bmatrix} 
+        = \begin{bmatrix} 1 & 1 & 1 & 1 & 1 & 1 & 1 & | & 1 \end{bmatrix} \in \mathbb{F}_2^{1\times 8}
+\]
+
+\section{Esercizio 2 - Codice non lineare}
 
 Consideriamo:
 \[
@@ -40,7 +84,7 @@ Dove:
 \[
     c_i = \begin{cases}
         b_i & i = 1,2 \\ 
-        1 & \|c_{1}\ldots c_{i-1}\| < 2 \\ 
+        1 & w_H(c_{1}\ldots c_{i-1}) < 2 \\ 
         0 & \text{altrimenti}
     \end{cases}
 \]
@@ -58,7 +102,7 @@ Dove:
     \end{enumerate}
 \end{exa}
 
-Per prima cosa, scriviamo le \textbf{parole di codice}:
+Le parole di codice sono:
 \[
     \begin{aligned}
         [00] &\longrightarrow [0011] = \gamma_{1} \\ 
@@ -69,62 +113,113 @@ Per prima cosa, scriviamo le \textbf{parole di codice}:
 \]
 
 \paragraph{Punto 1}
-Il codice \textbf{è sistematico} perchè ...
+Il codice \textbf{è sistematico}: infatti i primi $k=2$ bit della parola di
+codice coincidono con i bit del messaggio,
+\[
+    c_1=b_1
+    \qquad
+    c_2=b_2
+\]
 
 \paragraph{Punto 2}
-Il codice \textbf{non è lineare}, infatti:
+Il codice \textbf{\textit{non} è lineare}. Infatti la parola nulla non appartiene al
+codice:
 \[
-    \underline{0} \not\in \mathcal{C}
+    \underline{0}=0000 \notin \mathcal{C}
 \]
-Per cui la \textbf{matrice generatice non esiste}.
+Equivalentemente, si può osservare che
+\[
+    \gamma_1\oplus\gamma_2 = 0011\oplus0110 = 0101 \notin\mathcal{C}
+\]
+Pertanto la \textbf{matrice generatrice non esiste}.
 
 \paragraph{Punto 3}
-Dato che il codice \textbf{\textit{non è lineare}}, \textit{non possiamo determinare la distanza minima}
-a partire dal \textit{peso minimo}; dobbiamo allora \textit{verificare manualmente}:
+Dato che il codice \textbf{non è lineare}, non possiamo determinare la distanza
+minima a partire dal peso minimo: dobbiamo calcolare tutte le distanze di
+Hamming tra le coppie di parole di codice:
 \[
     \begin{aligned}
-        d(\gamma_{1}, \gamma_{2}) = 2 \\ 
-        d(\gamma_{1}, \gamma_{3}) = 2 \\ 
-        d(\gamma_{1}, \gamma_{4}) = 4 \\ 
-        d(\gamma_{2}, \gamma_{3}) = 2 \\ 
-        d(\gamma_{3}, \gamma_{4}) = 2 \\ 
-        d(\gamma_{3}, \gamma_{4}) = 2
+        d_H(\gamma_1,\gamma_2) &= 2, \\
+        d_H(\gamma_1,\gamma_3) &= 2, \\
+        d_H(\gamma_1,\gamma_4) &= 4, \\
+        d_H(\gamma_2,\gamma_3) &= 2, \\
+        d_H(\gamma_2,\gamma_4) &= 2, \\
+        d_H(\gamma_3,\gamma_4) &= 2
     \end{aligned}
 \]
-E abbiamo quindi:
+La distanza minima è quindi
 \[
-    d_{\text{min}} = 2
+    d_{\min}=2
 \]
 
 \paragraph{Punto 4}
-Per quanto riguarda la \textbf{probabilità di \textit{undetection}}, osserviamo che:
+La probabilità di \textit{undetection} è la \textbf{probabilità} che un 
+\textbf{errore trasformi una parola di codice in \textit{un'altra} parola di codice}.
+Come nel resto del corso, assumiamo \textit{messaggi equiprobabili} e \textit{canale BSC} 
+con \textit{probabilità di errore sul bit} $P_{\text{bit}}=P$.
 
-\begin{remark}
-    Se \textbf{passiamo da una parola ammissibile ad un'altra}, sicuramente
-    \textbf{non ci accorgiamo dell'errore}.
-\end{remark}
-
-Ciò accade, per esempio, se trasmettiamo $\gamma_{1}$, si verificano \textit{due errori}
-e riceviamo $\gamma_{2}$.
-In \textit{buona approssimazione}, possiamo dire:
+Dalla tabella delle distanze, le coppie di parole di codice a distanza $2$
+sono $5$, mentre la coppia a distanza $4$ è una sola. 
+Mediando sulle $4$ parole di codice equiprobabili troviamo quindi:
 \[
     \begin{aligned}
-        P_{\text{undet.}} &= P[\text{err. non rivelati}] \\ 
-            &\approx P[d_{\text{min}}\; \text{errori}] \\ 
-            &= P[\text{2 errori su 4 bit}] = \binom{4}{2}
+        P_{\text{undet}} &= \frac{1}{4} \sum_{i=1}^{4} \sum_{\substack{j=1\\ j\ne i}}^{4} 
+            P^{d_H(\gamma_i,\gamma_j)} (1-P)^{4-d_H(\gamma_i,\gamma_j)} \\
+            &= \frac{10}{4}P^2(1-P)^2 + \frac{2}{4}P^4 \\
+            &= \frac{5}{2}P^2(1-P)^2 + \frac{1}{2}P^4
     \end{aligned}
 \]
+Per $P$ piccolo, \textit{possiamo trascurare il termine} $P^4$:
+\[
+    P_{\text{undet}} \approx \frac{5}{2}P^2
+\]
+Facciamo ora attenzione ad un dettaglio.
+Avremmo potuto pensare di effettuare la seguente stima grossolana:
+\[
+    \binom{4}{2}P^2(1-P)^2
+\] 
 
-\begin{remark}
-    Ci aspettiamo infatti che la \textit{probabilità di ottenere più di 2 errori}
-    sia \textit{trascurabile}.
-\end{remark}
+\begin{warning}
+    Si tratta di una \textbf{stima per eccesso}: considera \textit{tutti i possibili pattern 
+    di due errori}, ma nel nostro codice \textit{solo alcuni di essi portano effettivamente 
+    ad un'altra parola di codice}.
+\end{warning}
+
+\paragraph{Punto 5}
+Poiché
+\[
+    d_{\min}=2,
+\]
+il numero di errori correggibili è
+\[
+    t_c = \left\lfloor\frac{d_{\min}-1}{2}\right\rfloor 
+    = \left\lfloor\frac{2-1}{2}\right\rfloor = 0
+\]
+Il codice \textbf{non corregge alcun errore}: può solo rivelarne alcuni.
+Di conseguenza, se non è previsto un meccanismo di ritrasmissione, la
+probabilità di errore su bit dopo la decodifica non migliora:
+\[
+    P_{\text{bit,COD}}=P_{\text{bit}}.
+\]
+Infine, facciamo attenzione al fatto che la formula generale
+\[
+    P_{\text{bit,COD}} \approx \frac{d_{\min}}{n} \binom{n}{t_c+1}
+        P_{\text{bit}}^{t_c+1} (1-P_{\text{bit}})^{n-t_c-1}
+\]
+è stata ricavata assumendo che $t_c+1$ errori portino da una parola valida a
+un'altra. 
+
+\begin{warning}
+    Qui, con $t_c=0$ e $d_{\min}=2$, un \textbf{singolo errore \textit{non porta a
+    un'altra parola di codice}}, quindi tale formula \textbf{non è applicabile}.
+\end{warning}
 
 \section{Esercizio 3 - Controllo di parità}
 
-Consideriamo ora un codice con la \textbf{matrice di controllo di parità} seguente:
+Consideriamo ora un \textbf{codice sistematico lineare} con la 
+\textbf{matrice di controllo di parità} seguente:
 \[
-    \begin{bmatrix} 
+    H = \begin{bmatrix} 
         0 & 1 & 1 & 1 & | & 1 & 0 & 0 & 0 \\ 
         1 & 0 & 1 & 1 & | & 0 & 1 & 0 & 0 \\ 
         1 & 1 & 0 & 1 & | & 0 & 0 & 1 & 0 \\ 
@@ -136,65 +231,98 @@ Consideriamo ora un codice con la \textbf{matrice di controllo di parità} segue
     Vogliamo:
     \begin{enumerate}
         \item Determinare il \textbf{rate del codice}.
-        \item Determinare la \textbf{matrice generatice} $H$.
+        \item Determinare la \textbf{matrice generatice} $G$.
         \item Determinare la \textbf{distanza minima} tra
             le parole del codice.
     \end{enumerate}
 \end{exa}
 
-\paragraph{Prime osservazioni}
-
-Per cominciare, notiamo che abbiamo:
-\[
-    A = \begin{bmatrix} 
-            0 & 1 & 1 & 1 \\
-            1 & 0 & 1 & 1 \\
-            1 & 1 & 0 & 1 \\
-            1 & 1 & 1 & 0
-        \end{bmatrix} \;\;
-    I_k = \begin{bmatrix} 
-            1 & 0 & 0 & 0 \\
-            0 & 1 & 0 & 0 \\
-            0 & 0 & 1 & 0 \\
-            0 & 0 & 0 & 1 \\
-        \end{bmatrix} 
-\]
-
 \paragraph{Punto 1}
-Sappiamo che, in generale:
+Sappiamo che, in generale, per una matrice di controllo di parità vale
 \[
-    H \in \mathbb{F}^{(n-k)\times n}
+    H \in \mathbb{F}_2^{(n-k)\times n}.
 \]
-Per cui in questo caso abbiamo $n=8$ e $n-k=4 \implies k=4$.
-Il \textbf{rate del codice} è quindi:
+In questo caso $H$ ha $4$ righe e $8$ colonne, quindi
 \[
-    r = \frac{4}{8} = \frac{1}{2}
+    n=8
+    \qquad
+    n-k=4 \implies k=4
+\]
+Il \textbf{rate del codice} è dunque
+\[
+    r=\frac{k}{n}=\frac{4}{8}=\frac{1}{2}
 \]
 
 \paragraph{Punto 2}
-
-....
-
-E troviamo:
+La matrice di controllo di parità è nella forma
 \[
-    H = \begin{bmatrix} 0 \\ 1 \\ 1 \\ 0 \end{bmatrix} 
+    H=\begin{bmatrix}A & I_4\end{bmatrix}
+\]
+con
+\[
+    A=
+    \begin{bmatrix}
+        0&1&1&1\\
+        1&0&1&1\\
+        1&1&0&1\\
+        1&1&1&0
+    \end{bmatrix}
+\]
+Per un codice sistematico, si ha:
+\[
+    G=\begin{bmatrix}I_4\\ A\end{bmatrix}
+\]
+Pertanto la matrice generatrice è
+\[
+    G=
+    \begin{bmatrix}
+        1&0&0&0\\
+        0&1&0&0\\
+        0&0&1&0\\
+        0&0&0&1\\
+        0&1&1&1\\
+        1&0&1&1\\
+        1&1&0&1\\
+        1&1&1&0
+    \end{bmatrix}
 \]
 
 \paragraph{Punto 3}
-Essendo il \textbf{codice lineare}, abbiamo:
+Essendo il codice lineare, abbiamo
 \[
-    d_{\text{min}} = \min w_{H}
+    d_{\min}=\min_{\gamma\in\mathcal{C},\,\gamma\ne\underline{0}} w_H(\gamma)
+\]
+Equivalentemente, abbiamo visto che $d_{\min}$ è anche il 
+\textbf{numero minimo di colonne di $H$} che, sommate in $\mathbb{F}_2$, 
+\textbf{danno il vettore nullo}.
+
+Le colonne di $H$ sono:
+\[
+    \begin{aligned}
+        h_1&=(0,1,1,1)^\top,&
+        h_2&=(1,0,1,1)^\top,&
+        h_3&=(1,1,0,1)^\top,&
+        h_4&=(1,1,1,0)^\top,\\
+        h_5&=(1,0,0,0)^\top,&
+        h_6&=(0,1,0,0)^\top,&
+        h_7&=(0,0,1,0)^\top,&
+        h_8&=(0,0,0,1)^\top
+    \end{aligned}
 \]
 
 Osserviamo ora che:
-
-\begin{remark}
-    Il \textbf{peso minimo} è anche il \textbf{numero minimo di colonne}
-    della \textbf{matrice di controllo di parità} $H$ che
-    \textbf{dobbiamo sommare} per \textbf{ottenere zero} ($\underline{0}$).
-\end{remark}
-
-Ora, sicuramente questo numero è \textit{maggiore di due}; se fosse due, infatti,
-avremmo \textit{due parole di codice uguali}.
-
-Nel nostro caso, abbiamo:
+\begin{itemize}
+    \item Nessuna colonna è nulla, quindi non esistono parole di codice di peso $1$.
+    \item Tutte le colonne sono distinte, quindi non esistono parole di codice di peso $2$.
+    \item Non esistono tre colonne che sommano a zero (la verifica è banale).
+    \item \textbf{Esistono quattro colonne che sommano a zero}:
+        \[
+            h_1+h_6+h_7+h_8=0
+        \]
+        poiché $h_1=e_2+e_3+e_4=h_6+h_7+h_8$.
+\end{itemize}
+Quindi \textbf{esiste una parola di codice di peso 4} e 
+\textbf{non esistono parole di peso minore}. Concludiamo allora che
+\[
+    d_{\min}=4
+\]
