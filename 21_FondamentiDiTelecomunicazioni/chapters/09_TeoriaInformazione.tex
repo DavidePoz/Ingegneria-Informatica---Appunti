@@ -116,7 +116,7 @@ consideriamo come semplice esempio un \textbf{alfabeto binario}:
     però visto che la \textit{"natura"} dei simboli \textit{non è rilevante}.
 \end{remark}
 
-Assumemdo che $P[x=0]=p$, abbiamo conseguentemente $P[x=1] = 1-p$.
+Assumendo che $P[x=0]=p$, abbiamo conseguentemente $P[x=1] = 1-p$.
 \[
     i(0) = -\log_{2}p \quad i(1) = -\log_{2}(1-p)
 \]
@@ -184,8 +184,8 @@ assume \textbf{valore massimo} quando i \textbf{simboli sono equiprobabili}.
 
 Per dimostrare la seconda osservazione fatta sopra, consideriamo la seguente disuguaglianza:
 
-\begin{theorem}[DISGUAGLIANZA DI JENSEN]
-    Data una \textbf{funzione concava} $h$, vale la seguente disuguaglianza:
+\begin{theorem}[DISUGUAGLIANZA DI JENSEN]
+    Data una \textbf{funzione concava} $g$, vale la seguente disuguaglianza:
     \[
         \mathbb{E}[g(x)] \le g\left( \mathbb{E}[x] \right)
     \] 
@@ -338,7 +338,7 @@ Passiamo ora al \textit{limite superiore}:
     \] 
 \end{proof}
 
-\section{Sequenze di simboli}
+\section{Codifica di sorgente}
 
 Abbiamo fin'ora parlato solo di \textbf{\textit{simboli}} e di \textbf{\textit{alfabeti}}.
 Vediamo ora come applicare i concetti discussi e definiti sopra a delle
@@ -355,7 +355,7 @@ di cardinalità $M$:
 I simboli hanno tutti la stessa entropia $H(x_i) \coloneqq H(x)$.
 Abbiamo quindi:
 \[
-    H(\mathbf{x}) \le H(x_{1}) + \ldots + H(x_N) = NH(x_i)
+    H(\mathbf{x}) \le H(x_{1}) + \ldots + H(x_N) = NH(x)
 \] 
 
 Chiaramente, l'\textbf{uguaglianza} si verifica se e solo se i simboli sono 
@@ -398,7 +398,7 @@ Ciò significa che, \textit{indipendentemente dalla lunghezza della sequenza}, a
 \]
 
 \begin{remark}
-    La disguaglianza $H_S(\mathbf{x}) \le H(x)$ è in accordo con la precisazione fatta 
+    La disuguaglianza $H_S(\mathbf{x}) \le H(x)$ è in accordo con la precisazione fatta 
     sopra: l'\textbf{entropia \textit{per simbolo}} $H_S(\mathbf{x})$ \textbf{coincide}
     con l'\textbf{entropia dei simboli} (presi singolarmente) $H(x)$ \textbf{\textit{se e solo se}}
     questi sono \textbf{tutti \textit{indipendenti}}.
@@ -414,7 +414,7 @@ alfabeto di cardinalità $M$. Il \textbf{\textit{rate informativo}} della sorgen
 dove $H_S(x)$ è l'entropia per simbolo.
 Il \textbf{rate \textit{nominale}} associato all'alfabeto è invece:
 \[
-    R_b \equiv R = \frac{1}{T}\log_2 M \qquad [\text{bit/s}].
+    R_b \equiv R_x = \frac{1}{T}\log_2 M \qquad [\text{bit/s}].
 \]
 
 \begin{remark}
@@ -427,7 +427,7 @@ tra questi rate:
 
 \begin{definition}[EFFICIENZA DELLA SORGENTE]
     \[
-        \eta_x \coloneqq \frac{R_I(x)}{R} =\frac{H_S(x)}{\log_2 M} \le 1
+        \eta_x \coloneqq \frac{R_I(x)}{R_x} =\frac{H_S(\mathbf{x})}{\log_2 M} \le 1
     \]
 \end{definition}
 
@@ -473,10 +473,10 @@ obiettivo è \textbf{aumentare l'efficienza della sorgente}, pur
 
 \begin{remark}[OBIETTIVO DELLA CODIFICA DI SORGENTE]
     Raggiungere un'\textbf{efficienza migliore} permette di \textbf{sfruttare meglio il bit
-    rate nominale del canale}.
+    rate nominale della sorgente}.
 \end{remark}
 
-Poiché la codifica è loss-less, il \textit{rate informativo viene preservato};
+Essendo la mappa biettiva, il \textit{rate informativo viene preservato};
 si ha allora:
 \[
     R_I(y) = F_y H_S(y) = F_x H_S(x) = R_I(x)
@@ -523,7 +523,7 @@ di simboli nell'\textbf{alfabeto latino}:
 \[
     \mathcal{A} = \{ A, B, \ldots, Z, \ldots \}  
 \]
-A cui aggiungiamo, per comodità, dei simobli per arrivare ad avere $M=32$.
+A cui aggiungiamo, per comodità, dei simboli per arrivare ad avere $M=32$.
 
 Chiaramente, in una determinata lingua \textbf{non tutte le lettere sono equiprobabili};
 per esempio in quella italiana:
@@ -548,7 +548,7 @@ Avremmo allora, per esempio:
 \]
 In questo caso, la \textbf{lunghezza media delle parole} risulta:
 \[
-    L_y = \sum_{\alpha\in \mathcal{A}} = l(\alpha) p(\alpha) 
+    L_y = \sum_{\alpha\in \mathcal{A}} l(\alpha) p(\alpha) 
 \]
 Dove $l(a)$ è la lunghezza della codifica associata ad $a\in \mathcal{A}$.
 
@@ -588,11 +588,11 @@ sua probabilità.
 
 In questo caso l'\textbf{entropia per simbolo} è data da:
 \[
-    H_S(x) = \frac{H(x)}{L_x},
+    H_S(\mathbf{x}) = \frac{H(\mathbf{x})}{L_x},
 \]
-dove $H(x)$ è l'entropia della parola $x$. L'efficienza risulta quindi:
+dove $H(\mathbf{x})$ è l'entropia della parola $\mathbf{x}$. L'efficienza risulta quindi:
 \[
-    \eta_x = \frac{H_S(x)}{\log_2 M_x} = \frac{H(x)}{L_x \log_2 M_x}
+    \eta_x = \frac{H_S(\mathbf{x})}{\log_2 M_x} = \frac{H(\mathbf{x})}{L_x \log_2 M_x}
 \]
 
 L'idea introdotta sopra di \textit{assegnare codifiche di lunghezza variabile} alle
@@ -704,10 +704,457 @@ della sorgente} $x$, mentre un sistema \textit{senza codifica} ne \textit{avrebb
 Facciamo però attenzione:
 
 \begin{warning}
-    Notiamo che con la codifica dell'esempio abbiamo:
-    \[
-        L_y=\frac{5}{4}<\frac{7}{4}=H(x)
-    \]
-    Questo fa si che la codifica \textbf{\textit{non} sia univocamente decodificabile}:
-    capiamo quindi per una codifica \textit{"corretta"} saranno necessarie ulteriori condizioni.
+    Questo codice \textbf{\textit{non} è univocamente decodificabile}.
 \end{warning}
+
+Per capire come mai, supponiamo di ricevere una sequenza come la seguente:
+\[
+    0111 \ldots 
+\]
+Questa potrebbe essere \textit{interpretata} in entrambi i modi seguenti:
+\[
+    [0][1][1][1] \quad [01][11]
+\]
+
+\section{Decodificabilità}
+
+Il problema visto nell'esempio sopra ci fa capire che \textbf{\textit{non tutti i codici sono decodificabili}}.
+
+In particolare, perchè un codice possa essere \textit{univocamente decodificato}, deve essere
+un \textbf{codice a prefisso}:
+
+\begin{definition}[CODICE A PREFISSO]
+    Un \textbf{codice} si dice \textbf{\textit{a prefisso}} se
+    \textbf{\textit{nessuna parola di codice è il prefisso di un'altra}}.
+\end{definition}
+
+E' infatti facile intuire che, se nessuna parola di codice è prefisso di un'altra,
+allora \textbf{\textit{non vi sono ambiguità}} in fase di \textbf{decodifica}.
+
+\subsection{Teorema di McMillan-Kraft}
+
+Inoltre, è possibile dimostrare che i \textbf{codici decodificabili} soddisfano
+il seguente teorema:
+
+\begin{theorem}[McMILLAN-KRAFT]
+    Perchè un \textbf{codice} sia \textbf{decodificabile}, deve valere:
+    \[
+        \sum_{\beta \in \mathcal{C}} \left( \frac{1}{M_y} \right)^{l(\beta)} \le 1
+    \] 
+    Dove $\mathcal{C}= \mu(\mathcal{D}_x)$ e $l(\beta)$ è la 
+    lunghezza associata a $\beta \in \mathcal{C}$.
+\end{theorem}
+
+Nell'esempio visto sopra, infatti, la condizione non era rispetta:
+\[
+    \left( \frac{1}{2} \right)^1 + \left( \frac{1}{2} \right)^1 +
+    \left( \frac{1}{2} \right)^2 + \left( \frac{1}{2} \right)^2 = \frac{3}{2} > 1
+\]
+
+E' interessante sottolineare che vale anche il viceversa, ovvero:
+
+\begin{theorem}[VICEVERSA]
+    Data una \textit{sorgente} con \textit{dizionario} $\mathcal{D}_x =\{\mathbf{a}_{1},\ldots ,\mathbf{a}_N\}$,
+    se $\{l_{1},\ldots ,l_N\}$ e $M$ sono \textit{interi} tali che:
+    \[
+        \sum_{i=1}^N \frac{1}{M^{l_i}} \le 1
+    \] 
+    Allora è \textbf{possibile trovare un codice a prefisso} con alfabeto con
+    $M_y=M$ tale che $\mathbf{b}_i = \mu(\mathbf{a}_i)$ ha \textit{lunghezza}
+    $L(\mathbf{b}_i) = l_i$.
+\end{theorem}
+
+\subsection{Teorema di Shannon}
+
+Continuiamo la discussione sui codici decodificabili introducendo
+il teorema di Shannon:
+
+\begin{theorem}[SHANNON]
+    La \textbf{lunghezza media} di un \textit{codice decodificabile} $\mathcal{C}$
+    con \textit{alfabeto} con $M_y$ elementi soddisfa:
+    \[
+        L_y \ge \frac{H(\mathbf{x})}{\log_{2} M_y} \\ 
+    \] 
+    Ed è \textbf{possibile trovare codici a prefisso} con:
+    \[
+        L_y < \frac{H(\mathbf{x})}{\log_{2} M_y} + 1
+    \] 
+\end{theorem}
+
+Vediamone la dimostrazione, cominciando con la prima parte del teorema:
+
+\begin{proof}
+    Sappiamo che:
+    \[
+        \text{Codice decodificabile } \Longleftrightarrow \text{ Th. McMillan-Kraft}
+    \] 
+    Possiamo allora riscrivere la condizione di \textit{McMillan-Kraft} come segue:
+    \[
+        \sum_{\beta \in \mathcal{C}} p(\beta) \frac{1}{p(\beta) M_y^{l(\beta)}} \le 1
+    \] 
+    Notiamo che la quantità a sinistra è un'aspettazione. Scriviamo quindi:
+    \[
+        \sum_{\beta \in \mathcal{C}} p(\beta) \frac{1}{p(\beta) M_y^{l(\beta)}}
+        = \mathbb{E} \left[ \frac{1}{p(\mathbf{y}) M_y^{l(\mathbf{y})}} \right] \le 1
+    \] 
+    Applichiamo il logaritmo in base $1/M_y$ e troviamo:
+    \[
+        \log_{\frac{1}{M_y}} \left\{ \mathbb{E} \left[ \frac{1}{p(\mathbf{y}) 
+            M_y^{l(\mathbf{y})}} \right] \right\} \ge 0
+    \] 
+    Per la disuguaglianza di Jensen (notiamo che in questo caso il verso della 
+    disuguaglianza cambia essendo la funzione convessa) risulta:
+    \[
+        0 \le \log_{\frac{1}{M_y}} \left\{ \mathbb{E} 
+            \left[ \frac{1}{p(\mathbf{y}) M_y^{l(\mathbf{y})}} \right] \right\}
+        \le \mathbb{E} \left\{ \log_{\frac{1}{M_y}} \left[ 
+            \frac{1}{p(\mathbf{y}) M_y^{l(\mathbf{y})}} \right] \right\}
+    \] 
+    Osserviamo ora che:
+    \[
+        \begin{aligned}
+            \log_{\frac{1}{M_y}} \frac{1}{p(\mathbf{y})M_y^{l(\mathbf{y})}} &= 
+                \log_{\frac{1}{M_y}} \frac{1}{M_y^{l(\mathbf{y})}} +
+                \log_{\frac{1}{M_y}} \frac{1}{p(\mathbf{y})} \\ 
+            &= l(\mathbf{y}) - \log_{\frac{1}{M_y}} p(\mathbf{y})
+        \end{aligned}
+    \]
+    Prendendone l'aspettazione troviamo:
+    \[
+        \begin{aligned}
+            \mathbb{E}[l(\mathbf{y})] &= L_y \\
+            -\mathbb{E}[\log_{\frac{1}{M_y}} p(\mathbf{y})] &=
+                \frac{\mathbb{E}[\log_{2} p(\mathbf{y})]}{\log_{2}M_y} = - \frac{H(\mathbf{x})}{\log_{2}M_y}
+        \end{aligned}
+    \] 
+    E concludiamo quindi:
+    \[
+        0 \le L_y - \frac{H(\mathbf{x})}{\log_{2}M_y} \Longrightarrow L_y \ge \frac{H(\mathbf{x})}{\log_{2}M_y}
+    \] 
+\end{proof}
+
+Dimostriamo ora anche la seconda parte del teorema:
+
+\begin{proof}
+    Definiamo, per ogni simbolo $a_i$ della sorgente, la lunghezza
+    \[
+        l_i = \left\lceil \log_{1/M_y}p(a_i)\right\rceil = 
+            \left\lceil \frac{-\log_2 p(a_i)}{\log_2 M_y}\right\rceil, 
+            \qquad i=1,\dots,N
+    \]
+    Per definizione di $\lceil\cdot\rceil$ abbiamo:
+    \[
+        l_i \ge \log_{1/M_y}p(a_i)
+    \]
+    Inoltre, poiché $M_y\ge 2$, la funzione $u\mapsto (1/M_y)^u$ è decrescente;
+    per cui vale:
+    \[
+        \left(\frac{1}{M_y}\right)^{l_i} \le
+            \left(\frac{1}{M_y}\right)^{\log_{1/M_y}p(a_i)} = p(a_i)
+    \]
+    cioè
+    \[
+        \frac{1}{M_y^{l_i}}\le p(a_i).
+    \]
+    Ora, sommando su tutti i simboli della sorgente troviamo:
+    \[
+        \sum_{i=1}^{N}\frac{1}{M_y^{l_i}} \le \sum_{i=1}^{N}p(a_i) = 1
+    \]
+    Ma questa è la condizione del teorema di McMillan-Kraft, per cui
+    esiste un \textbf{codice a prefisso} le lunghezze $l_i$.
+
+    Inoltre, sempre per la definizione di ceiling, vale:
+    \[
+        l_i < \log_{1/M_y}p(a_i)+1 = \frac{-\log_2 p(a_i)}{\log_2 M_y}+1
+    \]
+    Infine, prendendo l'aspettazione rispetto alla distribuzione della sorgente concludiamo:
+    \[
+        \begin{aligned}
+            L_y &= \sum_{i=1}^{N}p(a_i)l_i \\
+            &< \sum_{i=1}^{N}p(a_i) \frac{-\log_2 p(a_i)}{\log_2 M_y} + \sum_{i=1}^{N}p(a_i) \\
+            &= \frac{H(\mathbf{x})}{\log_2 M_y}+1
+        \end{aligned}
+    \]
+\end{proof}
+
+Per concludere, chiariamo meglio le due affermazioni del teorema:
+
+\begin{remark}
+    Il teorema afferma che:
+    \begin{enumerate}
+        \item Nessun codice decodificabile può avere \textit{lunghezza media} 
+            inferiore a $H(\mathbf{x})/\log_2 M_y$.
+        \item Esiste un codice a prefisso (detto \textbf{codifica di Shannon}) la cui 
+            \textit{lunghezza media} supera il limite inferiore di meno di un bit.
+    \end{enumerate}
+\end{remark}
+
+Nell'esempio sopra avevamo già visto che il codice \textit{non era a prefisso}.
+Inoltre, avevamo trovato anche:
+\[
+    L_y = \frac{5}{4} < \frac{H(x)}{\log_{2} 2} = H(x) = \frac{7}{4}
+\]
+Per cui il codice \textit{non rispettava} neanche il \textit{limite di Shannon}.
+
+\subsection{Efficienza della codifica di Shannon}
+
+Per il messaggio codificato $y$ l'efficienza risulta:
+\[
+    \eta_y = \frac{H(\mathbf{y})}{L_y\log_2 M_y}
+\]
+Essendo la codifica loss-less, abbiamo $H(\mathbf{y})=H(\mathbf{x})$, e quindi:
+\[
+    \eta_y = \frac{H(\mathbf{x})}{L_y\log_2 M_y}
+\]
+Per la seconda parte del teorema di Shannon deve valere:
+\[
+    L_y<\frac{H(\mathbf{x})}{\log_2 M_y}+1
+\]
+Da cui ricaviamo:
+\[
+    L_y\log_2 M_y < H(\mathbf{x})+\log_2 M_y
+\]
+Di conseguenza vale:
+\[
+    \eta_y > \frac{H(\mathbf{x})}{H(\mathbf{x})+\log_2 M_y}
+    = \frac{1}{1+ \frac{\log_{2} M_y}{H(\mathbf{x})}}
+\]
+Poiché per $a>0$ vale $1/(1+a)>1-a$, con
+$a=\log_2 M_y/H(\mathbf{x})$ otteniamo un bound più semplice:
+\[
+    \eta_y>1-\frac{\log_2 M_y}{H(\mathbf{x})}
+\]
+D'altra parte, dalla prima parte del teorema di Shannon:
+\[
+    L_y \ge \frac{H(\mathbf{x})}{\log_2 M_y} \implies L_y \log_{2}M_y \ge H(\mathbf{x}) 
+    \implies \eta_y = \frac{H(\mathbf{x})}{L_y\log_2 M_y} \le 1
+\]
+Complessivamente, abbiamo quindi:
+
+\begin{prop}[EFFICIENZA DELLA CODIFICA DI SHANNON]
+    \[
+        1-\frac{\log_2 M_y}{H(\mathbf{x})} < \eta_y \le 1
+    \]
+\end{prop}
+
+Possiamo allora fare alcune considerazioni con lo scopo di \textit{aumentare l'efficienza} di
+una sorgente che adotta una \textit{codifica di Shannon}:
+
+\begin{remark}[AUMENTARE L'EFFICIENZA]
+    Conviene:
+    \begin{itemize}
+        \item Scegliere $M_y$ un \textbf{alfabeto più piccolo possibile}, e quindi 
+            usare \textit{codici binari}, almeno ove possibile.
+        \item \textbf{Aumentare l'entropia della sorgente} $H(\mathbf{x})$, ottenibile 
+            \textit{codificando parole più lunghe}.
+    \end{itemize}
+\end{remark}
+
+\subsection{Codifica ottima - Codici di Huffman}
+
+Per concludere il corso, parliamo di \textbf{codifica di sorgente ottima}.
+
+\begin{definition}[CODICE OTTIMO]
+    Un \textbf{codice} $\mathcal{C}$ si dice \textbf{ottimo} se:
+    \begin{itemize}
+        \item \[
+                p_y(\mathbf{b}_1) < p_y(\mathbf{b}_2) \implies L(\mathbf{b}_1) \ge L(\mathbf{b}_2)
+                \quad \forall \mathbf{b}_1, \mathbf{b}_2 \in \mathcal{C}
+        \] 
+        \item In $\mathcal{C}$ ci sono \textbf{due parole a lunghezza massima}
+            che \textbf{differiscono di \textit{un solo simbolo}}.
+    \end{itemize}
+\end{definition}
+
+La \textbf{codifica di Huffman} è una \textbf{codifica ottima} che si può ottenere
+con la procedura seguente:
+
+\begin{definition}[CODIFICA DI HUFFMAN]
+    Si procede come segue:
+    \begin{enumerate}
+        \item Si \textbf{ordinano i simboli} in ordine di \textbf{probabilità decrescente}.
+        \item Agli \textbf{ultimi due} (i \textit{meno probabili}) si associano
+            \textbf{due rami} di un \textbf{albero binario} etichettati con $0$ e $1$
+            (es. 0 a destra e 1 a sinistra, ma anche il contrario è una scelta valida).
+        \item Si considera un \textbf{simbolo equivalente} con probabilità pari alla
+            \textbf{somma dei due simboli considerati}.
+        \item Si \textbf{ripetono} i passaggi dal punto 1.
+    \end{enumerate}
+    Una volta \textbf{esauriti i simboli}, le \textbf{codifiche binarie} sono ottenute
+    leggendo le \textbf{etichette dei rami}, \textbf{\textit{dalla radice alle foglie}}.
+\end{definition}
+
+Per capire meglio, consideriamo l'esempio seguente:
+
+\begin{exa}
+    Consideriamo l'\textit{alfabeto}:
+    \[
+        \mathcal{A} = \{A,B,C,D,E,F,G\}
+    \] 
+    Ogni 100 simboli, mediamente si trovano:
+    \begin{itemize}
+        \item 40 simboli 'A': $p(A) = 0.4$.
+        \item 16 simboli 'B': $p(B) = 0.16$.
+        \item 15 simboli 'C': $p(C) = 0.15$.
+        \item 10 simboli 'D': $p(D) = 0.10$.
+        \item 8 simboli 'E': $p(E) = 0.08$.
+        \item 6 simboli 'F': $p(F) = 0.06$.
+        \item 5 simboli 'G': $p(G) = 0.05$.
+    \end{itemize}
+\end{exa}
+
+Assumiamo che i \textbf{\textit{simboli siano indipendenti}}. Abbiamo quindi:
+\[
+    H_S(\mathbf{x}) = H(x) = -\sum_{a \in \mathcal{A}} p(a) \log_{2} p(a) = 2.445
+\]
+
+Per il teorema di Shannon:
+\begin{itemize}
+    \item \textit{Non} esistono codifiche con lunghezza media $L_y < 2.445$.
+    \item Esistono codifiche con $L_y < 3.445$.
+\end{itemize}
+
+Determiniamo una di queste codifiche usando la procedura di Huffman.
+Per prima cosa, ordiniamo i simboli in \textit{ordine decrescente di probabilità}:
+\[
+    \begin{matrix}
+        A & B & C & D & E & F & G \\
+        0.4 & 0.16 & 0.15 & 0.10 & 0.08 & 0.06 & 0.05 
+    \end{matrix} 
+\]
+
+A partire da questi simboli, costruiamo l'\textit{\textbf{albero binario}} come
+mostrato in figura~\ref{fig:09_04_CodiceHuffman}.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth,
+        thick,
+        leaf/.style={
+            font=\small,
+            text=nord0,
+            align=center,
+            inner sep=1pt
+        },
+        val/.style={
+            font=\small,
+            text=nord0,
+            fill=white,
+            inner sep=1.5pt
+        },
+        b0/.style={
+            font=\scriptsize,
+            text=nord10,
+            inner sep=1pt
+        },
+        b1/.style={
+            font=\scriptsize,
+            text=nord11,
+            inner sep=1pt
+        }
+        ]
+
+        % ==========================================
+        % FOGLIE: tutte alla stessa quota y = 4
+        % ==========================================
+        \coordinate (A) at (0.0, 4);
+        \coordinate (D) at (2.0, 4);
+        \coordinate (E) at (3.0, 4);
+        \coordinate (B) at (4.5, 4);
+        \coordinate (C) at (6.0, 4);
+        \coordinate (F) at (7.0, 4);
+        \coordinate (G) at (8.0, 4);
+
+        % ==========================================
+        % NODI INTERNI
+        % ==========================================
+        \coordinate (DE)   at (2.5, 3);
+        \coordinate (FG)   at (7.5, 3);
+        \coordinate (DEB)  at (3.5, 2);
+        \coordinate (CFG)  at (6.75, 2);
+        \coordinate (main) at (5.125, 1);
+        \coordinate (root) at (2.56, 0);
+
+        % ==========================================
+        % ARCHI CON ETICHETTE 0 / 1
+        % ==========================================
+        % Root -> A, main
+        \draw[->, nord0] (root) -- (A)
+            node[midway, left=2pt, b0] {0};
+        \draw[->, nord0] (root) -- (main)
+            node[midway, right=2pt, b1] {1};
+
+        % main -> DEB, CFG
+        \draw[->, nord0] (main) -- (DEB)
+            node[midway, left=2pt, b0] {0};
+        \draw[->, nord0] (main) -- (CFG)
+            node[midway, right=2pt, b1] {1};
+
+        % DEB -> DE, B
+        \draw[->, nord0] (DEB) -- (DE)
+            node[midway, left=2pt, b0] {0};
+        \draw[->, nord0] (DEB) -- (B)
+            node[midway, right=2pt, b1] {1};
+
+        % DE -> D, E
+        \draw[->, nord0] (DE) -- (D)
+            node[midway, left=2pt, b0] {0};
+        \draw[->, nord0] (DE) -- (E)
+            node[midway, right=2pt, b1] {1};
+
+        % CFG -> C, FG
+        \draw[->, nord0] (CFG) -- (C)
+            node[midway, left=2pt, b0] {0};
+        \draw[->, nord0] (CFG) -- (FG)
+            node[midway, right=2pt, b1] {1};
+
+        % FG -> F, G
+        \draw[->, nord0] (FG) -- (F)
+            node[midway, left=2pt, b0] {0};
+        \draw[->, nord0] (FG) -- (G)
+            node[midway, right=2pt, b1] {1};
+
+        % ==========================================
+        % ETICHETTE NODI INTERNI
+        % ==========================================
+        \node[val] at (root) {\(1\)};
+        \node[val] at (main) {\(0.6\)};
+        \node[val] at (DEB)  {\(0.34\)};
+        \node[val] at (CFG)  {\(0.26\)};
+        \node[val] at (DE)   {\(0.18\)};
+        \node[val] at (FG)   {\(0.11\)};
+
+        % ==========================================
+        % ETICHETTE FOGLIE
+        % ==========================================
+        \node[leaf, above=1pt] at (A) {\(A\)\\[-2pt]\footnotesize \(0.4\)};
+        \node[leaf, above=1pt] at (B) {\(B\)\\[-2pt]\footnotesize \(0.16\)};
+        \node[leaf, above=1pt] at (C) {\(C\)\\[-2pt]\footnotesize \(0.15\)};
+        \node[leaf, above=1pt] at (D) {\(D\)\\[-2pt]\footnotesize \(0.1\)};
+        \node[leaf, above=1pt] at (E) {\(E\)\\[-2pt]\footnotesize \(0.08\)};
+        \node[leaf, above=1pt] at (F) {\(F\)\\[-2pt]\footnotesize \(0.06\)};
+        \node[leaf, above=1pt] at (G) {\(G\)\\[-2pt]\footnotesize \(0.05\)};
+
+    \end{tikzpicture}
+    \caption{Esempio di albero binario per la codifica di Huffman}
+    \label{fig:09_04_CodiceHuffman}
+\end{figure}
+
+Leggendo le \textbf{etichette} sui rami troviamo le seguenti \textbf{codifiche}:
+\[
+    \begin{aligned}
+        A &\longrightarrow [0] \\ 
+        B &\longrightarrow [101] \\ 
+        C &\longrightarrow [110] \\ 
+        D &\longrightarrow [1000] \\ 
+        E &\longrightarrow [1001] \\ 
+        F &\longrightarrow [1110] \\ 
+        G &\longrightarrow [1111] \\ 
+    \end{aligned}
+\]
+E la \textbf{lunghezza media} risulta essere:
+\[
+    L_y = 1\cdot 0.4 + 3\cdot (0.16+0.15) + 4\cdot (0.1+0.08+0.06+0.05) = 2.49
+\]
+Che rispetta i limiti del teorema di Shannon, come ci aspettavamo.
